@@ -8,7 +8,7 @@
 
 'use strict';
 
-const { get, set, patch, subscribe } = window.OfferVaultState;
+const { get: a11yGet, set: a11ySet, patch: a11yPatch, subscribe: a11ySubscribe } = window.OfferVaultState;
 
 /* =========================================================
    THEME MANAGEMENT
@@ -47,7 +47,7 @@ function applyTheme(theme) {
  * @param {'light'|'dark'|'system'} theme
  */
 function setTheme(theme) {
-  set('theme', theme);
+  a11ySet('theme', theme);
   applyTheme(theme);
 }
 
@@ -74,7 +74,7 @@ function applyFontSize(size) {
  * @param {'default'|'large'|'larger'} size
  */
 function setFontSize(size) {
-  set('fontSize', size);
+  a11ySet('fontSize', size);
   applyFontSize(size);
 }
 
@@ -101,7 +101,7 @@ function applyReduceMotion(reduce) {
  * @param {boolean} reduce
  */
 function setReduceMotion(reduce) {
-  set('reduceMotion', reduce);
+  a11ySet('reduceMotion', reduce);
   applyReduceMotion(reduce);
 }
 
@@ -128,7 +128,7 @@ function applyHighContrast(highContrast) {
  * @param {boolean} highContrast
  */
 function setHighContrast(highContrast) {
-  set('highContrast', highContrast);
+  a11ySet('highContrast', highContrast);
   applyHighContrast(highContrast);
 }
 
@@ -236,13 +236,13 @@ function initSidebarKeyboard() {
 function initSystemListeners() {
   // Dark mode OS preference
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (get('theme') === 'system') applyTheme('system');
+    if (a11yGet('theme') === 'system') applyTheme('system');
   });
 
   // Reduced motion OS preference
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
     // Only override if user hasn't set a manual preference
-    if (!get('reduceMotion') && e.matches) applyReduceMotion(true);
+    if (!a11yGet('reduceMotion') && e.matches) applyReduceMotion(true);
   });
 }
 

@@ -518,9 +518,9 @@
         btnText.textContent = 'Creating account…';
 
         try {
-          const result = await window.OfferVaultAuth.register({
+          const result = await window.OfferVaultAuth.signup({
             name, email, password, role,
-            companyName: company || undefined,
+            company: company || undefined,
           });
 
           if (result.success) {
@@ -528,7 +528,7 @@
             sucBox.style.display = 'block';
             setTimeout(() => redirectByRole(role), 1200);
           } else {
-            showError(result.message || 'Registration failed. Please try again.');
+            showError(result.error || result.message || 'Registration failed. Please try again.');
           }
         } catch (err) {
           showError('Unable to create account. Please try again.');

@@ -15,10 +15,10 @@ const { get, set, patch, addAuditEntry, findUserByEmail } = window.OfferVaultSta
  * @type {Record<string, string>}
  */
 const ROLE_DASHBOARDS = {
-  candidate: '/frontend/candidate/dashboard.html',
-  hr:        '/frontend/hr/dashboard.html',
-  company:   '/frontend/company/dashboard.html',
-  admin:     '/frontend/admin/dashboard.html',
+  candidate: '/candidate/dashboard.html',
+  hr:        '/hr/dashboard.html',
+  company:   '/company/dashboard.html',
+  admin:     '/admin/dashboard.html',
 };
 
 /* =========================================================
@@ -153,13 +153,13 @@ function requireAuth(requiredRole) {
   const user = getCurrentUser();
   if (!user) {
     sessionStorage.setItem('ovault_redirect', window.location.pathname);
-    window.location.href = '/frontend/auth/login.html';
+    window.location.href = '/pages/login.html';
     return;
   }
   if (requiredRole) {
     const allowed = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
     if (!allowed.includes(user.role)) {
-      window.location.href = ROLE_DASHBOARDS[user.role] || '/frontend/index.html';
+      window.location.href = ROLE_DASHBOARDS[user.role] || '/index.html';
     }
   }
 }
@@ -172,7 +172,7 @@ function redirectIfLoggedIn() {
   if (user) {
     const dest = sessionStorage.getItem('ovault_redirect') || ROLE_DASHBOARDS[user.role];
     sessionStorage.removeItem('ovault_redirect');
-    window.location.href = dest || '/frontend/index.html';
+    window.location.href = dest || '/index.html';
   }
 }
 
@@ -256,7 +256,11 @@ async function signup({ name, email, password, role, company }) {
   stateSet('users', prev => [...(prev || []), newUser]);
   addAuditEntry('SIGNUP', 'auth', `New ${role} account: ${cleanEmail}`);
 
-  return { success: true };
+  // Sign the new user in immediately so the dashboard redirect works
+  const { passwordHash: _ph, ...safeNewUser } = newUser;
+  stateSet('currentUser', safeNewUser);
+
+  return { success: true, user: safeNewUser };
 }
 
 /* =========================================================
@@ -270,7 +274,7 @@ function logout() {
   const user = getCurrentUser();
   if (user) addAuditEntry('LOGOUT', 'auth', `Logged out: ${user.email}`);
   set('currentUser', null);
-  window.location.href = '/frontend/index.html';
+  window.location.href = '/index.html';
 }
 
 /* =========================================================
@@ -382,7 +386,7 @@ function wireSignupForm() {
 
     if (result.success) {
       window.OfferVaultUI?.toast('Account created! Please log in.', 'success');
-      setTimeout(() => { window.location.href = '/frontend/auth/login.html'; }, 1500);
+      setTimeout(() => { window.location.href = '/pages/login.html'; }, 1500);
     } else {
       btn.classList.remove('is-loading');
       btn.disabled = false;

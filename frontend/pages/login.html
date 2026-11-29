@@ -351,7 +351,7 @@
       window.OfferVaultAccessibility?.applyStoredPreferences?.();
 
       /* Redirect if already logged in */
-      const session = window.OfferVaultAuth?.getSession?.();
+      const session = window.OfferVaultAuth?.getCurrentUser?.();
       if (session) redirectByRole(session.role);
 
       /* Password toggle */
@@ -401,9 +401,9 @@
         try {
           const result = await window.OfferVaultAuth.login(email, password);
           if (result.success) {
-            redirectByRole(result.role);
+            redirectByRole(result.user.role);
           } else {
-            showError(result.message || 'Invalid credentials. Please try again.');
+            showError(result.error || 'Invalid credentials. Please try again.');
           }
         } catch (err) {
           showError('Unable to sign in. Please try again.');

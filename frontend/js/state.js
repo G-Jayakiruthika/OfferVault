@@ -6,6 +6,8 @@
 
 'use strict';
 
+(function () {
+
 /** @type {string} LocalStorage key for all app data */
 const STORAGE_KEY = 'offervault_v1';
 
@@ -374,3 +376,5 @@ window.OfferVaultState = {
   addAuditEntry,
   addLifecycleEvent,
 };
+
+})();
