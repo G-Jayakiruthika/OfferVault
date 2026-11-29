@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Blacklist Registry — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=11d806ee3f">
-  <link rel="stylesheet" href="../css/theme.min.css?v=11d806ee3f" />
-  <script src="../js/min/display.min.js?v=11d806ee3f"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=40a85ef515">
+  <link rel="stylesheet" href="../css/theme.min.css?v=40a85ef515" />
+  <script src="../js/min/display.min.js?v=40a85ef515"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
@@ -170,13 +170,13 @@
     </div>
   </footer>
 
-  <script src="../js/min/state.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/auth.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/verification.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/ui.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/accessibility.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/api.min.js?v=11d806ee3f"></script>
-  <script src="../js/min/appeals.min.js?v=11d806ee3f"></script>
+  <script src="../js/min/state.min.js?v=40a85ef515"></script>
+  <script src="../js/min/auth.min.js?v=40a85ef515"></script>
+  <script src="../js/min/verification.min.js?v=40a85ef515"></script>
+  <script src="../js/min/ui.min.js?v=40a85ef515"></script>
+  <script src="../js/min/accessibility.min.js?v=40a85ef515"></script>
+  <script src="../js/min/api.min.js?v=40a85ef515"></script>
+  <script src="../js/min/appeals.min.js?v=40a85ef515"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       window.OfferVaultA11y.applyStoredPreferences();
@@ -195,6 +195,15 @@
        * @param {Array} entries - Blacklist entries to display
        */
       function renderBlacklist(entries) {
+        const appeals = window.OfferVaultAppeals ? window.OfferVaultAppeals.list().map(a => a.id + a.status) : [];
+        window.OfferVaultUI.renderIfChanged(document.getElementById('blacklist-tbody'), { entries, appeals }, () => drawBlacklist(entries));
+      }
+
+      /**
+       * Draws the blacklist table rows (all user text via textContent).
+       * @param {Array} entries - Blacklist entries to display
+       */
+      function drawBlacklist(entries) {
         const tbody = document.getElementById('blacklist-tbody');
         const countEl = document.getElementById('blacklist-count');
         tbody.innerHTML = '';
@@ -354,6 +363,6 @@
       }
     });
   </script>
-  <script src="../js/min/reveal.min.js?v=11d806ee3f"></script>
+  <script src="../js/min/reveal.min.js?v=40a85ef515"></script>
 </body>
 </html>

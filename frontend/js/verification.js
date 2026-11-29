@@ -12,16 +12,25 @@
    SHA-256 FINGERPRINTING (Web Crypto API)
    ========================================================= */
 
+/** @type {Map<string, Promise<string>>} memoised digests (bounded LRU-style) */
+const _shaCache = new Map();
+const SHA_CACHE_MAX = 500;
+
 /**
- * Computes SHA-256 hash of a string using the Web Crypto API.
+ * Computes SHA-256 hash of a string using the Web Crypto API (memoised).
  * Used for duplicate offer letter detection.
  * @param {string} text - Canonicalized offer content
  * @returns {Promise<string>} Hex-encoded SHA-256 digest
  */
 async function sha256(text) {
-  const enc = new TextEncoder();
-  const buffer = await crypto.subtle.digest('SHA-256', enc.encode(text));
-  return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = String(text);
+  const hit = _shaCache.get(key);
+  if (hit) return hit;
+  const pending = crypto.subtle.digest('SHA-256', new TextEncoder().encode(key))
+    .then(buffer => Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join(''));
+  _shaCache.set(key, pending);
+  if (_shaCache.size > SHA_CACHE_MAX) _shaCache.delete(_shaCache.keys().next().value);
+  return pending;
 }
 
 /**

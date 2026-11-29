@@ -68,3 +68,13 @@ temp/
 *.p12
 *.pfx
 secrets/
+
+# ─── Python / legacy prototype (not part of the Vercel app) ───────────────────
+__pycache__/
+*.pyc
+database.py
+requirements.txt
+/utils/
+/static/
+/templates/
+/uploads/

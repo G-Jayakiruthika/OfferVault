@@ -64,12 +64,31 @@ async function handler(req, res) {
   return S.send(res, 405, { error: 'Method not allowed' });
 }
 
+/** Fields returned by the list endpoint — full detail (lifecycle, notes) only via GET /:orn. */
+const SUMMARY_FIELDS = ['orn', 'companyName', 'candidateEmail', 'roleTitle', 'status', 'joiningDate', 'issuedAt', 'fingerprint', 'ctcBand', 'ctc'];
+
+/**
+ * Trim an offer view to the summary fields a table needs.
+ * @param {Object} o - Role-shaped offer view
+ * @returns {Object}
+ */
+function summary(o) {
+  const out = {};
+  SUMMARY_FIELDS.forEach(k => { if (o[k] !== undefined) out[k] = o[k]; });
+  out.consentShared = Boolean(o.consent && o.consent.shareExactCtc);
+  return out;
+}
+
+/**
+ * List offers scoped to the caller (index lookups, summary payload).
+ * @param {Object} res @param {{email:string, role:string}} user
+ */
 function listOffers(res, user) {
   let offers;
   if (user.role === 'candidate') offers = store.offersFor('candidate', user.email);
   else if (user.role === 'hr') offers = store.offersFor('issuer', user.email);
   else offers = [...store.offers.values()];
-  return S.send(res, 200, { offers: offers.map(o => view(o, user)), total: offers.length });
+  return S.send(res, 200, { offers: offers.map(o => summary(view(o, user))), total: offers.length });
 }
 
 function findOffer(res, orn) {

@@ -80,6 +80,9 @@ describe('Lifecycle statuses', async () => {
 describe('Consent-gated compensation', async () => {
   const list = await call(offers, { method: 'GET', url: '/api/offers', token: T.candidate });
   assert('candidate sees own offers only', list.body.offers.every(o => o.candidateEmail === 'candidate@demo.com'));
+  assert('list payload trimmed (no lifecycle / notes)', list.body.offers.every(o => o.lifecycle === undefined && o.notes === undefined));
+  const one = await call(offers, { method: 'GET', url: `/api/offers/${T.orn}`, token: T.candidate });
+  assert('detail endpoint keeps full lifecycle', Array.isArray(one.body.offer.lifecycle) && one.body.offer.lifecycle.length >= 4);
   const v1 = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
   assert('public verify shows band, not exact CTC', v1.body.offer.ctcBand === '₹10–15 LPA' && v1.body.offer.ctc === undefined);
   const notMine = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}/consent`, token: T.hr, body: { shareExactCtc: true } });

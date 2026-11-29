@@ -11,7 +11,7 @@
 const API_BASE = '/api';
 
 /** @type {number} Default request timeout in ms */
-const DEFAULT_TIMEOUT = 10_000;
+const DEFAULT_TIMEOUT = 6_000; // fail fast → local demo fallback, UI never hangs
 
 /* =========================================================
    CORE FETCH WRAPPER

@@ -95,6 +95,7 @@ function submitReport(res, user, body) {
     appeal: null,
   };
   store.reports.push(report);
+  store.reportsChanged();
   store.audit(user.email, 'FRAUD_REPORTED', report.id);
   const { reportedBy: _hidden, ...pub } = report;
   return S.send(res, 201, { report: pub });
@@ -130,6 +131,7 @@ function review(res, user, id, body) {
   r.reviewNote = note.valid ? note.value : r.reviewNote;
   r.reviewedBy = user.email;
   r.reviewedAt = new Date().toISOString();
+  store.reportsChanged();
   store.audit(user.email, `FRAUD_${status.toUpperCase()}`, r.id);
   return S.send(res, 200, { report: r });
 }
@@ -149,6 +151,7 @@ function submitAppeal(res, user, id, body) {
     evidence: evidence.value, evidenceHash: crypto.createHash('sha256').update(evidence.value).digest('hex'), outcome: null,
   };
   r.status = 'appealed';
+  store.reportsChanged();
   store.audit(user.email, 'APPEAL_FILED', r.id);
   return S.send(res, 201, { id: r.id, status: r.status, appeal: r.appeal });
 }

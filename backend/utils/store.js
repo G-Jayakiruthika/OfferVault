@@ -155,12 +155,21 @@ function reassignCandidate(from, to) {
  * @returns {boolean}
  */
 function isBlacklisted(companyName) {
-  const key = String(companyName || '').toLowerCase();
-  return db.reports.some(r => (r.status === 'confirmed' || r.status === 'appealed') && r.reportedCompany.toLowerCase() === key);
+  if (!db.blacklist) {
+    db.blacklist = new Set(db.reports
+      .filter(r => r.status === 'confirmed' || r.status === 'appealed')
+      .map(r => r.reportedCompany.toLowerCase()));
+  }
+  return db.blacklist.has(String(companyName || '').toLowerCase());
+}
+
+/** Invalidate the memoised blacklist after any fraud-report change. */
+function reportsChanged() {
+  db.blacklist = null;
 }
 
 module.exports = {
-  addOffer, findByFingerprint, offersFor, reassignCandidate, isBlacklisted,
+  addOffer, findByFingerprint, offersFor, reassignCandidate, isBlacklisted, reportsChanged,
   OFFER_STATUSES, TRANSITIONS, REPORT_STATUSES, MAX_OFFERS, MAX_REPORTS,
   fingerprintOf, ctcToBand, audit,
   get offers() { return db.offers; },

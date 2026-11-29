@@ -134,13 +134,13 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 465 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 467 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
 | Unit — verification, consent, state (frontend) | `testing/unit/{verification,consent,state}.test.js` | 81 |
 | Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
-| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 59 |
+| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
 | Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets | `testing/security/security.test.js` | 54 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
 | Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 28 |
@@ -161,7 +161,10 @@ Fixes made: favicon, meta descriptions, non-blocking Google Fonts (`media="print
 ### Code quality & efficiency
 - **Lint:** ESLint (`eslint:recommended` + `eqeqeq`, `prefer-const`, `no-var`, `no-eval`) across backend, tests, build script and frontend JS. It runs first in `npm test` with `--max-warnings 0`.
 - **Structure:** one shared security module and one repository module for all API functions (no copy-pasted auth/CORS/header code). Handlers are small, single-purpose and documented with JSDoc.
-- **Indexed data access:** O(1) hash-map indexes for duplicate fingerprints and per-candidate / per-issuer offers, so no full-registry scans on hot paths.
+- **Indexed data access:** O(1) hash-map indexes for duplicate fingerprints and per-candidate / per-issuer offers, so no full-registry scans on hot paths. The blacklist is memoised as a Set and invalidated on every fraud-report change.
+- **Lean payloads:** `GET /api/offers` returns summary fields only (no lifecycle / notes). Full detail comes from `GET /api/offers/:orn`, and public verification returns a band-only record.
+- **Never-hanging UI:** every API call has a 6-second `AbortController` timeout with an instant rule-based local fallback. Core actions (issue offer, report fraud, verify ORN) lock their button with a busy label and ignore double clicks (`OfferVaultUI.withBusy`).
+- **Caching in the browser:** SHA-256 digests are memoised (bounded cache). The blacklist table re-renders only when its data changes (`OfferVaultUI.renderIfChanged`).
 - **Build:** `npm run build` (esbuild) minifies CSS 146 KB → 108 KB (6 requests → 2) and JS 95 KB → 49 KB. Pages load content-hashed URLs, so Vercel serves them with a one-year `immutable` cache and Brotli compression.
 - **Front-end performance:** non-blocking web fonts; three.js is loaded only on desktop, after idle and never with reduced motion; the demo video uses `preload="none"`; animations are composited-only.
 

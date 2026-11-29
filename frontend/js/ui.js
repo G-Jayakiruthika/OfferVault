@@ -199,56 +199,56 @@ function trapFocus(e) {
 }
 
 /* =========================================================
-   SKELETON LOADING
+   BUSY STATE + RENDER CACHE
    ========================================================= */
 
 /**
- * Shows skeleton placeholders in a container.
- * @param {HTMLElement} container
- * @param {number} [count=3]
- * @param {string} [template='card'] - 'card'|'row'|'text'
+ * Runs an async action with the button disabled and a visible busy label,
+ * so a slow network can never leave the user clicking a frozen control.
+ * @template T
+ * @param {HTMLButtonElement|null} button - Control to lock while working
+ * @param {() => Promise<T>} action - Work to perform
+ * @param {string} [busyLabel='Working…'] - Text shown while busy
+ * @returns {Promise<T|undefined>}
  */
-function showSkeleton(container, count = 3, template = 'card') {
-  if (!container) return;
-  container.innerHTML = '';
-
-  for (let i = 0; i < count; i++) {
-    const skel = document.createElement('div');
-    skel.className = `skeleton skeleton--${template}`;
-    skel.setAttribute('aria-hidden', 'true');
-
-    if (template === 'card') {
-      skel.innerHTML = `
-        <div class="skeleton__header"></div>
-        <div class="skeleton__line" style="width:60%"></div>
-        <div class="skeleton__line" style="width:80%"></div>
-        <div class="skeleton__line" style="width:40%"></div>
-      `;
-    } else if (template === 'row') {
-      skel.innerHTML = `
-        <div class="skeleton__cell" style="width:120px"></div>
-        <div class="skeleton__cell" style="width:200px"></div>
-        <div class="skeleton__cell" style="width:80px"></div>
-      `;
-    } else {
-      skel.innerHTML = `
-        <div class="skeleton__line"></div>
-        <div class="skeleton__line" style="width:85%"></div>
-        <div class="skeleton__line" style="width:70%"></div>
-      `;
+async function withBusy(button, action, busyLabel = 'Working…') {
+  if (button && button.dataset.busy === 'true') return undefined; // ignore double clicks
+  const original = button ? button.textContent : '';
+  if (button) {
+    button.dataset.busy = 'true';
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.textContent = busyLabel;
+  }
+  try {
+    return await action();
+  } finally {
+    if (button) {
+      button.textContent = original;
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      delete button.dataset.busy;
     }
-
-    container.appendChild(skel);
   }
 }
 
+/** @type {WeakMap<HTMLElement, string>} last rendered signature per container */
+const _renderSignatures = new WeakMap();
+
 /**
- * Removes skeleton elements from a container.
- * @param {HTMLElement} container
+ * Re-renders a container only when its data actually changed.
+ * @param {HTMLElement|null} container
+ * @param {*} data - Serialisable data the render depends on
+ * @param {(data: *) => void} render - Renders `data` into the container
+ * @returns {boolean} true if a render happened
  */
-function hideSkeleton(container) {
-  if (!container) return;
-  container.querySelectorAll('.skeleton').forEach(el => el.remove());
+function renderIfChanged(container, data, render) {
+  if (!container) return false;
+  const signature = JSON.stringify(data);
+  if (_renderSignatures.get(container) === signature) return false;
+  _renderSignatures.set(container, signature);
+  render(data);
+  return true;
 }
 
 /* =========================================================
@@ -462,8 +462,8 @@ window.OfferVaultUI = {
   toast,
   openModal,
   closeModal,
-  showSkeleton,
-  hideSkeleton,
+  withBusy,
+  renderIfChanged,
   initScrollReveal,
   initRipple,
   initCounters,
