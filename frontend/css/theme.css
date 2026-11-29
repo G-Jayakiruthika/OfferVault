@@ -1135,3 +1135,42 @@ html[data-theme="light"] .sidebar__link--danger:hover { color: #881337; backgrou
 html[data-theme="light"] .footer, html[data-theme="light"] .footer p, html[data-theme="light"] .footer a { color: var(--text-secondary); }
 html[data-theme="light"] .footer__heading { color: var(--text-primary); }
 html[data-theme="light"] .cta-banner__title, html[data-theme="light"] .cta-banner__sub { color: #fff; }
+
+/* =====================================================
+   HIGH CONTRAST  (Settings → High Contrast)
+   ===================================================== */
+html[data-high-contrast="true"] {
+  --bg-primary: #000000; --bg-surface: #000000; --bg-elevated: #0a0a0a; --bg-sunken: #000000;
+  --text-primary: #ffffff; --text-secondary: #ffffff; --text-muted: #e6e6e6;
+  --border-color: #ffffff; --border-strong: #ffffff;
+}
+html[data-high-contrast="true"] body { background: #000; }
+html[data-high-contrast="true"] body::before, html[data-high-contrast="true"] body::after { display: none; }
+html[data-high-contrast="true"] .navbar, html[data-high-contrast="true"] .sidebar, html[data-high-contrast="true"] .footer,
+html[data-high-contrast="true"] .settings-panel, html[data-high-contrast="true"] .modal__content { background: #000; border-color: #fff; }
+html[data-high-contrast="true"] .section-card, html[data-high-contrast="true"] .card, html[data-high-contrast="true"] .stat-card,
+html[data-high-contrast="true"] .feature-card, html[data-high-contrast="true"] .role-card-lg, html[data-high-contrast="true"] .workflow-step,
+html[data-high-contrast="true"] .auth-box, html[data-high-contrast="true"] .hero-stat, html[data-high-contrast="true"] .sidebar__user {
+  background: #000; border: 2px solid #fff; box-shadow: none; backdrop-filter: none;
+}
+html[data-high-contrast="true"] input, html[data-high-contrast="true"] select, html[data-high-contrast="true"] textarea {
+  background: #000; color: #fff; border: 2px solid #fff;
+}
+html[data-high-contrast="true"] a { color: #ffff00; text-decoration: underline; }
+html[data-high-contrast="true"] .btn-primary, html[data-high-contrast="true"] .btn--primary,
+html[data-high-contrast="true"] a.btn-primary, html[data-high-contrast="true"] a.btn--primary {
+  background: #ffff00; color: #000; border: 2px solid #fff; box-shadow: none; text-decoration: none;
+}
+html[data-high-contrast="true"] .btn-ghost, html[data-high-contrast="true"] .btn--ghost,
+html[data-high-contrast="true"] .btn-outline, html[data-high-contrast="true"] .btn--outline { background: #000; color: #fff; border: 2px solid #fff; }
+html[data-high-contrast="true"] .badge { background: #000; color: #fff; border: 2px solid #fff; }
+html[data-high-contrast="true"] .hero__title span, html[data-high-contrast="true"] .page-hero__title,
+html[data-high-contrast="true"] .hero__title em { -webkit-text-fill-color: #fff; color: #fff; background: none; }
+html[data-high-contrast="true"] .tab-btn.active, html[data-high-contrast="true"] .pipeline-tab--active,
+html[data-high-contrast="true"] .sidebar__link--active { background: #ffff00; color: #000; }
+html[data-high-contrast="true"] :focus-visible { outline: 3px solid #ffff00; outline-offset: 2px; }
+
+/* Reduce Motion also stops the 3D scene and floating orbs */
+html[data-reduce-motion="true"] .cube3d, html[data-reduce-motion="true"] .ring3d,
+html[data-reduce-motion="true"] .float-chip, html[data-reduce-motion="true"] body::before,
+html[data-reduce-motion="true"] body::after { animation: none !important; }

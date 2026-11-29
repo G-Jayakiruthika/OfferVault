@@ -117,13 +117,15 @@ function wireSettingsPanel() {
   if (_settingsWired) return;
   _settingsWired = true;
   // Motion toggle
-  document.getElementById('motion-toggle')?.addEventListener('change', (e) => {
-    setReduceMotion(e.target.checked);
+  document.getElementById('motion-toggle')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    setReduceMotion(btn.getAttribute('aria-checked') !== 'true');
   });
 
   // High contrast toggle
-  document.getElementById('contrast-toggle')?.addEventListener('change', (e) => {
-    setHighContrast(e.target.checked);
+  document.getElementById('contrast-toggle')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    setHighContrast(btn.getAttribute('aria-checked') !== 'true');
   });
 
   // Settings panel tab switching
