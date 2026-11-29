@@ -1269,3 +1269,15 @@ html[data-theme="light"] input.form-input, html[data-theme="light"] .form-input 
 .file-drop-zone { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .file-drop-zone.focus { outline: 3px solid var(--ov-cyan, #22d3ee); outline-offset: 3px; }
 .table-wrapper:focus-visible, .table-responsive:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
+
+/* auth pages: brand panel stays one screen tall and pinned, so its content is never pushed below the fold */
+@media (min-width: 861px) {
+  .auth-layout { align-items: start; }
+  .auth-panel--brand {
+    position: sticky; top: 0; height: 100vh; min-height: 0; overflow: hidden;
+    justify-content: center; gap: 1rem; padding: 2rem 2.5rem !important;
+  }
+  .auth-panel--brand .brand-shield { font-size: 3.6rem; margin-bottom: 0.25rem; }
+  .auth-panel--brand .brand-tagline { margin-bottom: 0.25rem; }
+  .auth-panel--brand .brand-steps { gap: 0.9rem; }
+}
