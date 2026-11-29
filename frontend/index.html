@@ -940,7 +940,7 @@
       camera.position.z = 4;
 
       /* Octahedron — shield metaphor */
-      const geo  = new THREE.OctahedronGeometry(1.2, 0);
+      const geo  = new THREE.OctahedronGeometry(0.85, 0);
       const mat  = new THREE.MeshStandardMaterial({
         color      : 0xff4fa3,
         metalness  : 0.6,
@@ -959,7 +959,7 @@
       scene.add(wireMesh);
 
       /* Orbital ring */
-      const ringGeo = new THREE.TorusGeometry(1.8, 0.015, 8, 80);
+      const ringGeo = new THREE.TorusGeometry(1.4, 0.015, 8, 80);
       const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
       const ring    = new THREE.Mesh(ringGeo, ringMat);
       ring.rotation.x = Math.PI / 3;

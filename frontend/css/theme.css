@@ -1068,7 +1068,9 @@ html[data-theme="light"] .naitei-preview, html[data-theme="light"] .naitei-resul
 html[data-theme="light"] .settings-panel, html[data-theme="light"] .modal__content { background: #ffffff; color: var(--text-primary); }
 html[data-theme="light"] .toggle-btn, html[data-theme="light"] .toggle-track { background: rgba(60, 35, 120, 0.25); }
 html[data-theme="light"] .toast { background: #ffffff; color: var(--text-primary); }
-html[data-theme="light"] .navbar__menu, html[data-theme="light"] .navbar__links { background: rgba(255, 255, 255, 0.98); }
+@media (max-width: 900px) {
+  html[data-theme="light"] .navbar__menu, html[data-theme="light"] .navbar__links { background: rgba(255, 255, 255, 0.98); }
+}
 
 /* strong text that was hard-coded white for the dark theme */
 html[data-theme="light"] .hero__title,
@@ -1103,4 +1105,6 @@ html[data-theme="light"] .badge, html[data-theme="light"] .navbar__actions .btn 
 
 /* floating 3D chips + cube labels stay readable on a bright page */
 html[data-theme="light"] .float-chip { background: rgba(255, 255, 255, 0.95); color: var(--text-primary); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
-html[data-theme="light"] .hero__canvas { opacity: 0.55; }
+html[data-theme="light"] .hero__canvas { opacity: 0.3; }
+html[data-theme="light"] .hero__eyebrow { color: #9d174d; background: rgba(255, 79, 163, 0.14); border-color: rgba(190, 24, 93, 0.45); }
+html[data-theme="light"] .eyebrow, html[data-theme="light"] .section-eyebrow, html[data-theme="light"] .section-label { color: #9d174d; }
