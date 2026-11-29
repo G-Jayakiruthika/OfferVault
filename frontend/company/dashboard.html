@@ -235,7 +235,7 @@
 
           const cells = [
             { code: offer.orn || 'Pending' },
-            { text: offer.candidateName || offer.candidateEmail || offer.candidateId },
+            { text: offer.candidateName || (window.OfferVaultState.get('users') || []).find(u => u.id === offer.candidateId)?.name || offer.candidateEmail || offer.candidateId || '—' },
             { text: offer.role },
             { badge: offer.status, cls: statusClass },
             { text: offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—' },
@@ -269,7 +269,7 @@
           const viewBtn = document.createElement('button');
           viewBtn.className = 'btn btn-ghost btn--xs';
           viewBtn.textContent = 'Details';
-          viewBtn.addEventListener('click', () => window.OfferVaultUI.toast(`ORN: ${offer.orn || 'pending'} | CTC: ${offer.ctcLpa} LPA`, 'info'));
+          viewBtn.addEventListener('click', () => window.OfferVaultUI.toast(`ORN: ${offer.orn || 'pending'} | CTC band: ${window.OfferVaultVerification.salaryBandLabel(offer)}`, 'info'));
           actionTd.appendChild(viewBtn);
           tr.appendChild(actionTd);
           tbody.appendChild(tr);
@@ -289,20 +289,21 @@
       });
 
       // Audit log
-      const auditLogs = window.OfferVaultState.get('auditLogs') || [];
+      const auditLogs = window.OfferVaultState.get('auditLog') || [];
+      const allUsers = window.OfferVaultState.get('users') || [];
       const companyLogs = auditLogs.filter(l => l.companyId === user.id || l.companyId === user.companyId || !l.companyId);
       const auditTbody = document.getElementById('audit-tbody');
       const auditEmpty = document.getElementById('audit-empty');
       auditEmpty.hidden = companyLogs.length > 0;
 
-      companyLogs.slice().reverse().slice(0, 50).forEach(log => {
+      companyLogs.slice(0, 50).forEach(log => {
         const tr = document.createElement('tr');
         [
           new Date(log.timestamp).toLocaleString(),
           log.action || log.event,
-          log.actor || log.actorId || '—',
-          log.target || log.targetId || '—',
-          log.orn || '—'
+          (allUsers.find(u => u.id === log.userId) || {}).email || log.actor || log.userId || '—',
+          log.resource || log.target || '—',
+          log.orn || log.detail || '—'
         ].forEach(text => {
           const td = document.createElement('td');
           td.textContent = text;

@@ -435,7 +435,8 @@
         const orn = document.getElementById('fraud-orn').value.trim();
         const desc = document.getElementById('fraud-desc').value.trim();
         if (!company || !desc) { window.OfferVaultUI.toast('Please fill required fields.', 'error'); return; }
-        await window.OfferVaultAPI.submitFraudReport({ company, orn, description: desc, reporterId: user.id });
+        const sent = await window.OfferVaultAPI.submitFraudReport({ company, reportedCompany: company, orn, description: desc, reporterId: user.id });
+        if (!sent || !sent.success) { window.OfferVaultUI.toast((sent && sent.error) || 'Could not submit the report.', 'error'); return; }
         window.OfferVaultUI.closeModal(fraudModal);
         window.OfferVaultUI.toast('Fraud report submitted. Thank you.', 'success');
         e.target.reset();

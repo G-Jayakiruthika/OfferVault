@@ -275,7 +275,7 @@
 
       // Load offers
       const offers = await window.OfferVaultAPI.getOffers();
-      const myOffers = (offers || []).filter(o => o.hrId === user.id || o.companyId === user.companyId);
+      const myOffers = (offers || []).filter(o => o.hrId === user.id);
 
       document.getElementById('stat-issued').textContent = myOffers.length;
       document.getElementById('stat-accepted').textContent = myOffers.filter(o => ['accepted','joined'].includes(o.status)).length;
@@ -359,11 +359,13 @@
           return;
         }
 
-        const orn = window.OfferVaultVerification.generateOrn(user.companyName || 'DEMO');
+        const orn = window.OfferVaultVerification.generateOrn(user.companyName || user.company || 'DEMO');
         const offerData = {
           orn, candidateEmail, candidateName, role, department, ctcLpa,
           joiningDate, probationMonths, workLocation, notes, hasJoiningBonus, hasVariablePay,
-          hrId: user.id, companyId: user.companyId, companyName: user.companyName || 'Demo Corp',
+          hrId: user.id,
+          companyId: user.companyId || ((window.OfferVaultState.get('users') || []).find(u => u.role === 'company' && u.company === user.company) || {}).id,
+          companyName: user.companyName || user.company || 'Demo Corp',
           status: 'offered', issuedAt: new Date().toISOString()
         };
 
