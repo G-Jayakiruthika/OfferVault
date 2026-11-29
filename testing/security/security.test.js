@@ -121,7 +121,7 @@ describe('Security headers', async () => {
   const r = await call(verify, { method: 'GET', url: '/api/verify?orn=ORN-2024-TECH-0001-XJ7K' });
   ['x-content-type-options', 'x-frame-options', 'strict-transport-security', 'content-security-policy', 'referrer-policy', 'permissions-policy'].forEach(h => assert(`API sets ${h}`, Boolean(r.headers[h])));
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
-  const all = JSON.stringify(v.headers);
+  const all = JSON.stringify(v.routes);
   ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Frame-Options', 'frame-ancestors', 'Permissions-Policy'].forEach(h => assert(`site header ${h}`, all.includes(h)));
 });
 

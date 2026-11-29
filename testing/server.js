@@ -20,10 +20,8 @@ const handlers = {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 
 function applyHeaders(urlPath, res) {
-  cfg.headers.forEach(rule => {
-    const re = new RegExp(`^${rule.source.replace(/\(\.\*\)/g, '.*')}$`);
-    if (re.test(urlPath)) rule.headers.forEach(h => res.setHeader(h.key, h.value));
-  });
+  const rule = cfg.routes.find(r => new RegExp(`^${r.src}$`).test(urlPath));
+  if (rule && rule.headers) Object.entries(rule.headers).forEach(([k, v]) => res.setHeader(k, v));
 }
 
 function server() {
