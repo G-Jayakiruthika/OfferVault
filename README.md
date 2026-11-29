@@ -1,340 +1,180 @@
-# OfferVault 🛡️
+# OfferVault 🛡️ — India's Offer Letter Trust & Verification Platform
 
-> **International Offer Letter Trust & Verification Platform**  
-> *PromptWars 2026 · Hack2Skill · Codex Monarch Community*
+**PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://offervault.vercel.app)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen?logo=node.js)](https://nodejs.org)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
-[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-green)](https://www.w3.org/WAI/WCAG21/quickref/)
+🔗 **Live app:** https://offervault-theta.vercel.app  
+▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
+📦 **Repository:** https://github.com/G-Jayakiruthika/OfferVault
 
 ---
 
-## Table of Contents
-
-1. [Problem Statement](#1-problem-statement)
-2. [Solution Overview](#2-solution-overview)
-3. [Features](#3-features)
-4. [Architecture & Tech Stack](#4-architecture--tech-stack)
-5. [Installation & Setup](#5-installation--setup)
-6. [Usage Guide](#6-usage-guide)
-7. [Security & Compliance](#7-security--compliance)
-
----
-
-## 1. Problem Statement
-
-The modern hiring ecosystem is plagued by a trust deficit that harms all parties:
-
-- **Candidates** receive informal verbal offers (common in India, from fake recruiters to inflated CTC claims) that differ significantly from final written terms — variable pay ratios, hidden probation clauses, and joining-bonus clawbacks catch them off guard.
-- **HR teams and companies** face duplicate offer fraud, candidates holding multiple competing offers simultaneously, and no tamper-proof audit trail.
-- **The ecosystem** lacks a transparent, standards-based mechanism for candidates to share verified compensation data without exposing private salary figures to unauthorized parties.
-- **Regulators and auditors** cannot verify offer authenticity or track the lifecycle of offers from issuance to onboarding.
-
-No existing platform combines **offer verification**, **selective data disclosure**, **lifecycle tracking**, and **fraud reporting** into a single, standards-aligned product.
+## Table of contents
+1. [Problem](#1-problem)
+2. [Solution](#2-solution)
+3. [Demo credentials](#3-demo-credentials)
+4. [PromptWars requirement coverage](#4-promptwars-requirement-coverage)
+5. [Architecture](#5-architecture)
+6. [API reference](#6-api-reference)
+7. [Security report](#7-security-report)
+8. [Verification report (tests, Lighthouse, accessibility)](#8-verification-report)
+9. [Run locally](#9-run-locally)
+10. [Deploying to Vercel](#10-deploying-to-vercel)
+11. [Known limitations](#11-known-limitations)
 
 ---
 
-## 2. Solution Overview
+## 1. Problem
+Fake job offers are a common scam in India. Candidates receive letters on forged letterheads, are asked for a "training deposit", or find out that the WhatsApp promise (₹15 LPA, Bengaluru) differs from the written terms (30% fixed pay, 12-month probation, clawback on the joining bonus). Candidates have no neutral place to check an offer, and genuine employers have no way to prove an offer is real.
 
-**OfferVault** is a web platform that integrates three international legal/trust frameworks into a unified offer letter ecosystem:
+## 2. Solution
+OfferVault gives every offer letter an **ORN (Offer Registration Number)**, modelled on India's GST IRN, plus a **SHA-256 fingerprint** of its binding terms. Then:
 
-| Framework | What It Solves |
-|-----------|---------------|
-| 🔐 **DPDP-style Selective Disclosure** | Candidates share only the fields they consent to — salary is always returned as a band/range, never the raw CTC figure |
-| 🔎 **Fake-Offer Gap Scanner** | Flags gaps between informal offers and binding written terms (LOW_FIXED_RATIO, LONG_PROBATION, JOINING_BONUS_CLAWBACK, HIDDEN_OFFICE_CLAUSE, VARIABLE_DISCREPANCY) |
-| 🌐 **OfferEscrow Lifecycle Tracker** | Tracks the full offer lifecycle — `offered → accepted → pre_joining → joined / delayed / revoked` — with tamper-evident timestamps and actor attribution |
+| Who | What they get |
+|---|---|
+| **Candidate** | All their offers with a **salary band** only (exact CTC never shown unless they consent), accept/decline, DPDP-style consent controls, evidence-backed fraud reports, data export and account erasure |
+| **HR** | Issue offers with a live **fake-offer risk pre-scan**, automatic ORN + fingerprint, duplicate blocking, pipeline tracking |
+| **Company** | Company-wide pipeline across all lifecycle stages, SHA-256 column, audit log, can **appeal** a blacklist listing with evidence |
+| **Admin** | User management, fraud-report review queue, blacklist decisions, **appeals queue**, system audit log |
+| **Public (no login)** | ORN lookup, file fingerprint check, risk scanner, **Transparency dashboard**, **public blacklist** |
 
-Every offer is assigned an **OfferIRN (ORN)** — a unique reference number in the format `ORN-{YEAR}-{COMP4}-{RAND4}-{RAND4}` — inspired by India's GST Invoice Reference Number system, adapted for employment offers.
+## 3. Demo credentials
+All demo accounts use the password **`demo123`**. You can also click a role on the [Live Demo page](https://offervault-theta.vercel.app/pages/demo.html) to sign in without typing.
 
----
+| Role | Email | Password |
+|---|---|---|
+| Candidate (Arjun Sharma) | `candidate@demo.com` | `demo123` |
+| HR (Priya Mehra, TechCorp India Ltd) | `hr@demo.com` | `demo123` |
+| Company (TechCorp India) | `company@demo.com` | `demo123` |
+| Admin | `admin@demo.com` | `demo123` |
 
-## 3. Features
+**Sample data:** ORNs `ORN-2024-TECH-0001-XJ7K` and `ORN-2024-FINK-0017-MN3P` are genuine. `ORN-2024-FAKE-0099-ZZ0Z` belongs to a blacklisted issuer. **Settings → Reset Demo Data** restores the sample data.
 
-### Role-Based Dashboards
+You can also create your own Candidate, HR or Company account on **Sign Up**. Admin accounts cannot be self-registered.
 
-| Role | Capabilities |
-|------|-------------|
-| **Candidate** | View personal offers, manage consent/disclosure, download data (DPDP Act 2023), track lifecycle |
-| **HR** | Issue offers with live Offer-gap pre-scan, generate ORNs, manage offer pipeline |
-| **Company** | View all company offers, SHA-256 fingerprint dedup column, full audit log |
-| **Admin** | User management, fraud report queue, system-wide audit log, manual status overrides |
+## 4. PromptWars requirement coverage
 
-### Public Pages
+| Requirement | Where | Status |
+|---|---|---|
+| Candidate portal | `candidate/dashboard.html` — offers, band, consent, lifecycle, fraud report | ✅ |
+| HR / Company portals | `hr/dashboard.html`, `company/dashboard.html` | ✅ |
+| Admin portal | `admin/dashboard.html` — users, fraud queue, appeals, audit | ✅ |
+| All offer statuses | `offered, accepted, declined, withdrawn, pre_joining, joined, delayed, revoked, expired`, enforced by a role-aware state machine (`backend/utils/store.js`) | ✅ |
+| Verification statuses | `VERIFIED, REVOKED, EXPIRED, BLACKLISTED_ISSUER, NOT_FOUND, INVALID` (`/api/verify`) | ✅ |
+| Duplicate offer detection | SHA-256 over normalised terms. Duplicates are blocked with `409` plus the existing ORN, in both the API and the browser demo | ✅ |
+| Fake-offer detection | Risk scanner flags `LOW_FIXED_RATIO, LONG_PROBATION, JOINING_BONUS_CLAWBACK, HIDDEN_OFFICE_CLAUSE, VARIABLE_DISCREPANCY, UPFRONT_FEE` → LOW / MEDIUM / HIGH; blacklisted issuers cannot issue offers | ✅ |
+| Consent-gated compensation sharing | Only a band is shown by default. The exact CTC is revealed only after the candidate sets `PATCH /api/offers/:orn/consent {shareExactCtc:true}`, and consent can be withdrawn | ✅ |
+| Transparency dashboard | `pages/transparency.html` — status distribution, risk-flag frequency, CTC bands, fraud stats (anonymised) | ✅ |
+| Evidence-backed fraud reporting | An evidence description (≥ 20 chars) is required. An optional evidence file is validated (type, magic bytes, ≤ 2 MB) and stored **only as a SHA-256 fingerprint** | ✅ |
+| Appeals | The company files an appeal with a statement + evidence → listing shows "Under appeal" → admin upholds (delists) or rejects. Every step is audited | ✅ |
+| ISO-aligned Data Privacy tab | `pages/privacy.html` — ISO/IEC 27701 PIMS overview, rights, consent controls, cookies, my data (linked from the footer) | ✅ |
+| Legal / consent / deletion controls | Consent required at sign-up; JSON data export; account erasure that pseudonymises offers so ORNs stay verifiable (DPDP Act 2023 §11–12) | ✅ |
+| High-traffic / DB stability | Rate limits, bounded stores, memory guard, `/api/health`; load test: 2,000 concurrent verifications, 300 parallel issuances, 6,000 unique clients | ✅ |
 
-| Page | Purpose |
-|------|---------|
-| `/pages/verification.html` | Public ORN lookup + SHA-256 fingerprint checker + Offer-gap scanner |
-| `/pages/transparency.html` | Aggregated stats portal with accessible bar charts |
-| `/pages/blacklist.html` | Fraud registry with company search and evidence-based reporting |
-| `/pages/privacy.html` | ISO 27701 / DPDP Act 2023 rights portal — 5 tabs: Overview, Rights, Process, Data Map, Contact |
-
-### Key Technical Differentiators
-
-- 🔐 **Argon2id** password hashing (memory=64 MiB, timeCost=3, parallelism=4) — OWASP 2024
-- 🧮 **SHA-256 fingerprinting** via Web Crypto API for deterministic duplicate detection
-- 🔒 **DPDP-style Selective Disclosure** — `salary_band` range only, raw CTC never exposed
-- 🕵️ **Offer-gap Diff Scanner** — 5 risk flags with LOW/MEDIUM/HIGH scoring
-- ♿ **WCAG 2.1 AA** — full keyboard nav, ARIA live regions, focus traps, high-contrast mode
-- 🌙 **Light / Dark / High-Contrast** themes via CSS custom properties (`data-theme`)
-- 🎨 **Three.js 3D hero** — rotating octahedron shield with orbital ring and particle field
-- 📦 **Demo mode** — all API calls fall back to localStorage when server is unavailable
-- 🏃 **Zero build step** — pure HTML/CSS/JS + Vercel serverless functions
-
----
-
-## 4. Architecture & Tech Stack
-
-```
-offervault/
-├── frontend/                    # Static HTML/CSS/JS (served by Vercel CDN)
-│   ├── css/
-│   │   ├── variables.css        # CSS custom properties, light/dark themes
-│   │   ├── base.css             # Reset, Inter + JetBrains Mono typography
-│   │   ├── components.css       # Full component library
-│   │   ├── animations.css       # Keyframes, Three.js canvas, scroll reveal
-│   │   └── accessibility.css   # focus-visible, ARIA regions, high contrast
-│   ├── js/
-│   │   ├── state.js             # localStorage-backed state store with pub/sub
-│   │   ├── auth.js              # RBAC + PBKDF2-SHA256 (210k iterations) demo
-│   │   ├── verification.js      # SHA-256 fingerprint, ORN generator, Offer-gap scan
-│   │   ├── consent.js           # DPDP-style Selective Disclosure engine
-│   │   ├── ui.js                # XSS-safe helpers (textContent only), toasts
-│   │   ├── accessibility.js     # Theme + font-size management
-│   │   └── api.js               # AbortController timeout, demo fallback
-│   ├── candidate/dashboard.html
-│   ├── hr/dashboard.html
-│   ├── company/dashboard.html
-│   ├── admin/dashboard.html
-│   ├── pages/
-│   │   ├── verification.html
-│   │   ├── transparency.html
-│   │   ├── blacklist.html
-│   │   ├── privacy.html
-│   │   ├── login.html
-│   │   └── signup.html
-│   └── index.html               # Landing page with Three.js 3D hero
-│
-├── backend/                     # Vercel serverless functions (Node.js 18)
-│   ├── api/
-│   │   ├── auth.js              # POST /api/auth (login/register)
-│   │   ├── offers.js            # GET/POST/PATCH /api/offers
-│   │   ├── verify.js            # GET /api/verify (public, no auth)
-│   │   └── fraud.js             # GET/POST/PATCH /api/fraud
-│   └── utils/
-│       ├── hash.js              # Argon2id hashing (OWASP params)
-│       └── validation.js        # Allowlist-based input validation
-│
-├── testing/                     # Test suite (Node.js built-ins only)
-│   ├── unit/
-│   │   ├── verification.test.js # ORN, Offer-gap, SHA-256, salary bands
-│   │   ├── consent.test.js      # DPDP consent disclosure packet + adversarial
-│   │   └── state.test.js        # State store pub/sub + CRUD
-│   ├── integration/
-│   │   └── api.test.js          # Direct handler invocation tests
-│   └── e2e/
-│       └── workflow.test.js     # 5 complete user journey tests
-│
-├── vercel.json                  # Routing + security headers
-├── package.json
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-### Data Flow
+## 5. Architecture
 
 ```
-Browser → Vercel CDN (static)
-       → /api/* → Vercel Serverless (Node.js 18)
-                → In-memory Maps (demo) / DB (production)
+frontend/  (static HTML/CSS/JS — no framework, no build step)
+  index.html · pages/{demo,verification,transparency,blacklist,privacy,login,signup}.html
+  candidate/ hr/ company/ admin/ dashboards
+  js/  state.js (demo store) · auth.js · api.js · verification.js · consent.js · appeals.js · display.js · accessibility.js
+backend/  (Vercel serverless functions, Node 18+)
+  api/auth.js · offers.js · verify.js · fraud.js · privacy.js
+  utils/security.js  — tokens, cookies, CORS, CSRF, rate limiting, headers, body validation
+  utils/store.js     — repository (statuses, transitions, fingerprints, hash-chained audit)
+  utils/validation.js · utils/hash.js (Argon2id)
+testing/  unit · integration · security · load · e2e (browser) · a11y (axe) · server.js
 ```
 
-### Security Headers (all routes)
+**Two layers:**
+- **Hardened REST API** (`/api/*`): the production security model. It is fully covered by the integration, security and load tests.
+- **Browser demo mode:** the UI keeps demo data in `localStorage` so judges can click through every role with no backend state. When the API returns `401` (no session), the UI falls back to this demo store. All user text is rendered with `textContent`.
 
-```
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-Referrer-Policy: strict-origin-when-cross-origin
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-Content-Security-Policy: default-src 'self'; script-src 'self' cdnjs + unpkg
-```
+## 6. API reference
 
----
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/auth` | — | Login → signed token + HttpOnly cookie |
+| POST | `/api/auth/register` | — | Register (candidate / hr / company; consent required) |
+| POST | `/api/auth/logout` · GET `/api/auth/me` | cookie/Bearer | Session |
+| GET | `/api/offers` · `/api/offers/:orn` | any role (scoped) | List / read (exact CTC only for issuer/company/admin) |
+| POST | `/api/offers` | hr, company | Issue offer (ORN + SHA-256, duplicate + blacklist checks) |
+| PATCH | `/api/offers/:orn` | role-aware | Lifecycle transition |
+| PATCH | `/api/offers/:orn/consent` | candidate (owner) | Grant / withdraw exact-CTC sharing |
+| GET | `/api/verify?orn=` · `?fingerprint=` | public | Verification status |
+| POST | `/api/verify/naitei` | public | Fake-offer risk scan |
+| GET | `/api/fraud?q=` | public | Blacklist (reporter identity never exposed) |
+| POST | `/api/fraud` | candidate, hr | Evidence-backed report |
+| GET | `/api/fraud/queue` · PATCH `/api/fraud/:id` | admin | Review (decision note required) |
+| POST | `/api/fraud/:id/appeal` | company, hr | Appeal with statement + evidence |
+| GET | `/api/privacy/export` · DELETE `/api/privacy/erase` | owner | DPDP access / erasure |
+| GET | `/api/privacy/audit` | admin | Hash-chained audit log |
+| GET | `/api/health` | public | Liveness |
 
-## 5. Installation & Setup
+## 7. Security report
 
-### Prerequisites
+| Control | Implementation | Verified by |
+|---|---|---|
+| **Secrets** | No secrets in code. `JWT_SECRET`, `ALLOWED_ORIGIN` and `DEMO_PASSWORD` come from environment variables (`.env.example` lists placeholders only). If `JWT_SECRET` is missing, a random per-instance key is generated, so tokens can never be signed with a known value | `security.test.js` scans every tracked file for AWS/GitHub/Slack/Google/Stripe keys and private keys; `.env`/`*.pem` are git-ignored |
+| **Password hashing** | **Argon2id**, m = 65,536 KiB, t = 3, p = 4 (OWASP), salted, automatic rehash. Demo users are hashed at cold start. The old plaintext "stub" fallback was removed (memory-hard scrypt is used only if native argon2 cannot load) | Hash format and params asserted; salts differ |
+| **Tokens** | HS256 JWT signed with HMAC-SHA256, `alg` pinned (blocks `alg:none`), `exp` enforced, timing-safe comparison, role allow-list | Forged role-escalation token → 401; `alg:none` and expired tokens rejected |
+| **Cookies** | `ov_session`: `HttpOnly; Secure; SameSite=Strict; Path=/api` | Asserted on login |
+| **CSRF** | Cookie-authenticated writes must be `application/json` (HTML forms can't send it cross-site) **and** come from an allowed Origin/Referer | Form-post and foreign-Referer attacks → 403 |
+| **Auth / RBAC** | Every route checks role + ownership. No admin self-registration. Candidates can only read/act on their own offers (IDOR blocked) | 403 tests for each role boundary |
+| **Brute force** | 10 login attempts/min/IP (429 + `Retry-After`); account lockout after 5 failures for 15 min (423); identical errors and timing for unknown user vs wrong password | Rate-limit + lockout tests |
+| **Rate limits** | Per-IP sliding window on every API (auth 10/min, fraud 20/min, offers 60/min, verify/blacklist 120/min); bucket memory guard | Load test: single-IP flood throttled at exactly 120 |
+| **CORS** | Explicit allow-list (no `*`) plus strict same-origin; disallowed origins → 403 | CORS tests |
+| **HTTPS / headers** | HSTS (2 years, preload), CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `upgrade-insecure-requests`), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP; API responses `Cache-Control: no-store` | Header tests (API + `vercel.json`) |
+| **SQLi** | No SQL is built from strings anywhere; all lookups are keyed by validated values. A future DB adapter must use parameterised queries | `store.js` scanned for SQL strings; SQLi payloads rejected by validators |
+| **XSS** | Strict allow-list validation (ORN regex, email, lengths); APIs return JSON only; UI renders user data with `textContent` (never `innerHTML`); CSP | XSS payload tests |
+| **Input / price validation** | CTC must be a positive number ≤ ₹10 crore; bonus ≤ CTC; probation 0–24; body ≤ 16 KB; JSON object only; `__proto__`/`constructor` keys rejected | Negative/huge/non-numeric CTC, oversized body, prototype-pollution tests |
+| **File validation** | Evidence files: PDF/PNG/JPEG only, ≤ 2 MB, **magic bytes must match** the declared type; only the SHA-256 is stored; verify-page uploads ≤ 10 MB and hashed locally | Spoofed `.pdf` rejected in E2E |
+| **Error handling / debug** | `NODE_ENV=production`; every handler is wrapped so errors return a generic 500 with no stack trace; no `console.log`, `debugger` or `eval` in API code | Static checks |
+| **Audit** | Hash-chained audit log (each entry stores the previous entry's SHA-256) for logins, issuance, duplicates blocked, status changes, consent, fraud decisions, appeals, export, erasure | Chain-integrity test |
+| **Privacy** | Salary bands by default; exact CTC only with candidate consent; reporter identity hidden; erasure pseudonymises personal data while keeping the public ORN registry intact | Consent + erasure tests |
 
-- Node.js 18+
-- npm 9+
-- Vercel CLI (`npm i -g vercel`)
+## 8. Verification report
 
-### Quick Start
+**Automated tests — `npm test` (401 checks, all passing):**
+
+| Suite | File | Checks |
+|---|---|---|
+| Unit — verification, consent, state | `testing/unit/*.test.js` | 80 |
+| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 58 |
+| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets | `testing/security/security.test.js` | 54 |
+| Load & resilience | `testing/load/load.test.js` | 11 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 28 |
+| Accessibility — axe-core WCAG 2.1 A/AA on 12 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 170 |
+
+**Lighthouse 12 (mobile + desktop) on all 8 public pages:**
+- Accessibility **100**
+- SEO **100**
+- Best Practices **100**
+- Performance **91–100**, measured on an uncompressed local server (Vercel adds Brotli in production)
+
+The four signed-in dashboards are audited with axe-core in the a11y suite (0 WCAG A/AA violations, 0 console errors).
+
+Fixes made: favicon, meta descriptions, non-blocking Google Fonts (`media="print"` swap; the CSS `@import` was removed), three.js lazy-loaded after idle (skipped on mobile and reduced-motion), non-composited `ovGradientShift` animations removed, ARIA role / label-name / contrast / focusable-scroll-region issues.
+
+## 9. Run locally
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-org/offervault.git
-cd offervault
-
-# 2. Install dependencies (argon2 + dev tools)
-npm install
-
-# 3. Configure environment
-cp .env.example .env
-# Edit .env — set JWT_SECRET to a random 32-char hex string
-
-# 4. Run tests (no external services needed)
-npm test
-
-# 5. Start local development server
-npm run dev
-# → http://localhost:3000
+git clone https://github.com/G-Jayakiruthika/OfferVault.git
+cd OfferVault
+npm install                      # argon2 + test tooling
+cp .env.example .env             # set JWT_SECRET (node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+node testing/server.js 8080      # production-like server (frontend + real API + vercel.json headers)
+npm test                         # all suites (browser suites use your installed Chrome; set CHROME_PATH if needed)
 ```
 
-### Demo Accounts
+## 10. Deploying to Vercel
+Pushing to `main` deploys automatically. In **Vercel → Project → Settings → Environment Variables** set:
+- `JWT_SECRET` — 64 random hex characters. **Required** so tokens issued by `/api/auth` verify in the other functions.
+- `ALLOWED_ORIGIN` — optional, extra comma-separated origins.
 
-| Email | Password | Role |
-|-------|----------|------|
-| `candidate@demo.com` | `demo123` | Candidate |
-| `hr@demo.com` | `demo123` | HR |
-| `company@demo.com` | `demo123` | Company |
-| `admin@demo.com` | `demo123` | Admin |
-
-> **Note:** Demo mode uses localStorage for persistence. All API calls fall back gracefully when the backend is unavailable.
-
-### Deploy to Vercel
-
-```bash
-# First deploy (creates project)
-vercel
-
-# Production deploy
-vercel --prod
-```
+## 11. Known limitations
+- The API's repository is **in-memory per serverless instance** (the interface is ready for Postgres via `DATABASE_URL`). The browser demo uses `localStorage`, so data is per-browser. Use **Reset Demo Data** to restore it.
+- The browser demo store hashes sign-up passwords with salted PBKDF2-SHA256 (Web Crypto, 210k iterations). Argon2id runs on the server API.
+- Rate limits are per instance. A shared store (e.g. Upstash Redis) is the next step for multi-region limits.
 
 ---
-
-## 6. Usage Guide
-
-### For Candidates
-
-1. **Sign up / Log in** at `/pages/login.html`
-2. **View your offers** on the dashboard — lifecycle timeline shown per offer
-3. **Manage consent** — choose exactly which fields to share (DPDP consent Selective Disclosure)
-4. **Accept or decline** offers directly from the dashboard
-5. **Export your data** as JSON (DPDP Act 2023 Data Portability)
-
-### For HR Teams
-
-1. **Issue offers** using the HR dashboard form
-   - Live Offer-gap pre-scan fires before submission
-   - SHA-256 fingerprint computed automatically to prevent duplicates
-   - ORN generated on successful issue
-2. **Track pipeline** — filter by status (offered / accepted / pre_joining / joined / revoked)
-3. **View audit log** for all actions on company offers
-
-### For Administrators
-
-1. **User management** — view all accounts, force role changes if needed
-2. **Fraud report queue** — review pending reports, mark as investigating / confirmed / dismissed
-3. **System audit log** — full tamper-evident record of all mutations
-
-### Public Verification (No Account Required)
-
-Navigate to `/pages/verification.html` to:
-
-- **Look up an ORN** — verify any offer reference number
-- **Check a fingerprint** — paste a SHA-256 hash to detect duplicates
-- **Run a Offer-gap scan** — paste offer JSON to get a risk assessment
-
----
-
-## 7. Security & Compliance
-
-### Password Security
-
-| Layer | Algorithm | Parameters |
-|-------|-----------|-----------|
-| Frontend demo | PBKDF2-SHA256 | 210,000 iterations (NIST 2024) |
-| Backend (production) | Argon2id | memory=64 MiB, timeCost=3, parallelism=4 |
-
-### XSS Prevention
-
-All user-supplied strings are set via `textContent` — **never `innerHTML`**. The `sanitizeText()` utility in `backend/utils/validation.js` strips HTML tags via regex allowlist before any string reaches storage or logs.
-
-### Anti-Enumeration
-
-Login and registration endpoints add a **constant-time delay** (200 ms + random jitter) for failed attempts. This prevents timing-based email enumeration attacks.
-
-### Input Validation
-
-`backend/utils/validation.js` provides allowlist-based validators for every input type:
-
-- `validateEmail()` — RFC 5321 format
-- `validatePassword()` — NIST 800-63B length + entropy
-- `validateOrn()` — `ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}`
-- `validateOfferPayload()` — full offer schema with CTC range checks
-- `sanitizeText()` — strips HTML/script tags
-
-### DPDP-style Selective Disclosure
-
-The consent engine (`frontend/js/consent.js`) implements the core principle of DPDP consent Selective Disclosure:
-
-- Candidates explicitly consent to each field before it is shared
-- **Raw CTC is never disclosed** — only `salary_band` (a computed range) is in the DISCLOSABLE_FIELDS array
-- Disclosure packets include version, timestamp, and framework reference (`EU_EIDAS2_SD_1.0`)
-- Adversarial test: attacker consenting to field `ctc` still never receives the raw value
-
-### Offer Gap Scanner (India fake-offer fraud)
-
-The Offer-gap diff scanner detects 5 high-risk patterns in offer letters:
-
-| Flag | Condition | Risk |
-|------|-----------|------|
-| `LOW_FIXED_RATIO` | Fixed pay < 60% of total CTC | Medium |
-| `LONG_PROBATION` | Probation > 6 months | Medium |
-| `JOINING_BONUS_CLAWBACK` | Joining bonus present (clawback risk) | High |
-| `HIDDEN_OFFICE_CLAUSE` | Office location not specified | Low |
-| `VARIABLE_DISCREPANCY` | Variable component > 40% of total CTC | High |
-
-**Risk Level:** LOW (0 flags), MEDIUM (1–2 flags), HIGH (3+ flags)
-
-### ISO/IEC 27701 Privacy Information Management
-
-The Privacy Portal (`/pages/privacy.html`) implements the full DPDP Act 2023 rights suite aligned with ISO 27701:
-
-- **Art. 15** — Right to Access
-- **Art. 16** — Right to Rectification
-- **Art. 17** — Right to Erasure ("Right to be Forgotten")
-- **Art. 18** — Right to Restrict Processing
-- **Art. 20** — Right to Data Portability (JSON export)
-- **Art. 21** — Right to Object
-- **Art. 22** — Rights regarding automated decision-making
-
-### WCAG 2.1 AA Accessibility
-
-- Full keyboard navigation with visible focus indicators (3px outline)
-- ARIA live regions for dynamic content updates
-- Focus trap inside modals
-- Skip-to-content link
-- High-contrast mode (forced-colors / prefers-contrast)
-- Font-size scaling (small / medium / large / x-large)
-- All interactive elements meet 44×44 px touch target requirement
-- Color is never the sole means of conveying information
-
----
-
-## Acknowledgements
-
-Built for **PromptWars 2026** · **Hack2Skill** · **Codex Monarch Community**  
-Hackathon deadline: **29 November 2026, 5:00 PM IST**
-
-Frameworks referenced:
-- DPDP consent Regulation (Selective Disclosure Credentials)
-- India Digital Personal Data Protection Act, 2023 (MeitY)
-- DigiLocker consent-based document sharing
-- India GST Invoice Reference Number (IRN) system — adapted for OfferIRN
-- ISO/IEC 27701:2019 — Privacy Information Management
-- OWASP Password Storage Cheat Sheet (Argon2id parameters)
-- WCAG 2.1 Level AA — W3C Web Accessibility Initiative
+Built for India 🇮🇳 — DPDP Act 2023 · ISO/IEC 27701 · WCAG 2.1 AA · MIT License
