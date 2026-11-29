@@ -19,34 +19,15 @@ const { get: a11yGet, set: a11ySet, patch: a11yPatch, subscribe: a11ySubscribe }
  * @param {'light'|'dark'|'system'} theme
  */
 function applyTheme(theme) {
-  const root = document.documentElement;
-  // OfferVault ships one vibrant dark theme; light/system modes are not offered.
-  let resolved = 'dark';
-
-  root.setAttribute('data-theme', resolved);
-
-  // Update theme-color meta for browser chrome
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', resolved === 'dark' ? '#070D1A' : '#F0F4F8');
-  }
-
-  // Update toggle buttons active state
-  document.querySelectorAll('.theme-btn').forEach(btn => {
-    const isActive = btn.dataset.theme === theme;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-pressed', String(isActive));
-  });
+  if (window.OfferVaultDisplay) { window.OfferVaultDisplay.setTheme(theme); return; }
+  document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
 }
 
 /**
  * Sets and persists the theme.
  * @param {'light'|'dark'|'system'} theme
  */
-function setTheme(theme) {
-  a11ySet('theme', theme);
-  applyTheme(theme);
-}
+function setTheme(theme) { applyTheme(theme); }
 
 /* =========================================================
    FONT SIZE SCALING
@@ -57,23 +38,15 @@ function setTheme(theme) {
  * @param {'default'|'large'|'larger'} size
  */
 function applyFontSize(size) {
+  if (window.OfferVaultDisplay) { window.OfferVaultDisplay.setFontSize(size); return; }
   document.documentElement.setAttribute('data-font-size', size);
-
-  document.querySelectorAll('.font-size-btn').forEach(btn => {
-    const isActive = btn.dataset.size === size;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-pressed', String(isActive));
-  });
 }
 
 /**
  * Sets and persists the font size preference.
  * @param {'default'|'large'|'larger'} size
  */
-function setFontSize(size) {
-  a11ySet('fontSize', size);
-  applyFontSize(size);
-}
+function setFontSize(size) { applyFontSize(size); }
 
 /* =========================================================
    MOTION REDUCTION
@@ -143,16 +116,6 @@ let _resetWired = false;
 function wireSettingsPanel() {
   if (_settingsWired) return;
   _settingsWired = true;
-  // Theme buttons
-  document.querySelectorAll('.theme-btn').forEach(btn => {
-    btn.addEventListener('click', () => setTheme(btn.dataset.theme));
-  });
-
-  // Font size buttons
-  document.querySelectorAll('.font-size-btn').forEach(btn => {
-    btn.addEventListener('click', () => setFontSize(btn.dataset.size));
-  });
-
   // Motion toggle
   document.getElementById('motion-toggle')?.addEventListener('change', (e) => {
     setReduceMotion(e.target.checked);
@@ -236,11 +199,6 @@ function initSidebarKeyboard() {
  * Listens for OS-level preference changes and syncs if set to 'system'.
  */
 function initSystemListeners() {
-  // Dark mode OS preference
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (a11yGet('theme') === 'system') applyTheme('system');
-  });
-
   // Reduced motion OS preference
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
     // Only override if user hasn't set a manual preference
@@ -318,8 +276,7 @@ function wireResetButton() {
  */
 function applyStoredPreferences() {
   const state = window.OfferVaultState;
-  applyTheme(state.get('theme') || 'light');
-  applyFontSize(state.get('fontSize') || 'default');
+  // theme and text size are owned by display.js (applied before first paint)
   applyReduceMotion(state.get('reduceMotion') || false);
   applyHighContrast(state.get('highContrast') || false);
 }

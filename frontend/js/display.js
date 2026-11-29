@@ -1,0 +1,94 @@
+/**
+ * @fileoverview OfferVault display controls — theme (dark / light / system)
+ * and text size (A+). Dependency-free; loaded in <head> on every page so the
+ * saved look is applied before first paint. Controls are wired by event
+ * delegation, so navbar buttons and the settings panel work on every page.
+ */
+(function () {
+  'use strict';
+  var KEY = 'offervault_display';
+  var SIZES = ['default', 'large', 'larger'];
+  var root = document.documentElement;
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  var prefs = load();
+  if (!prefs.theme) prefs.theme = 'dark';
+  if (SIZES.indexOf(prefs.fontSize) < 0) prefs.fontSize = 'default';
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ } }
+
+  function resolveTheme() {
+    if (prefs.theme === 'system') {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    return prefs.theme === 'light' ? 'light' : 'dark';
+  }
+
+  function syncControls() {
+    var theme = resolveTheme();
+    document.querySelectorAll('#theme-toggle').forEach(function (b) {
+      b.textContent = theme === 'dark' ? '☀️' : '🌙';
+      b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      b.title = b.getAttribute('aria-label');
+    });
+    document.querySelectorAll('.theme-btn').forEach(function (b) {
+      var on = b.getAttribute('data-theme') === prefs.theme;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    var label = { 'default': 'A+', large: 'A++', larger: 'A−' }[prefs.fontSize];
+    document.querySelectorAll('#font-size-toggle').forEach(function (b) {
+      b.textContent = label;
+      b.setAttribute('aria-label', 'Text size: ' + prefs.fontSize + '. Click to change.');
+      b.title = b.getAttribute('aria-label');
+    });
+    document.querySelectorAll('.font-size-btn').forEach(function (b) {
+      var on = b.getAttribute('data-size') === prefs.fontSize;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function apply() {
+    var theme = resolveTheme();
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    root.setAttribute('data-font-size', prefs.fontSize);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0717' : '#f6f3ff');
+    syncControls();
+  }
+
+  function setTheme(t) { prefs.theme = t; save(); apply(); }
+  function setFontSize(s) { prefs.fontSize = SIZES.indexOf(s) < 0 ? 'default' : s; save(); apply(); }
+  function toggleTheme() { setTheme(resolveTheme() === 'dark' ? 'light' : 'dark'); }
+  function cycleFontSize() { setFontSize(SIZES[(SIZES.indexOf(prefs.fontSize) + 1) % SIZES.length]); }
+
+  apply(); // before first paint
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el;
+    if ((el = t.closest('#theme-toggle'))) { e.preventDefault(); toggleTheme(); }
+    else if ((el = t.closest('#font-size-toggle'))) { e.preventDefault(); cycleFontSize(); }
+    else if ((el = t.closest('.theme-btn'))) { setTheme(el.getAttribute('data-theme')); }
+    else if ((el = t.closest('.font-size-btn'))) { setFontSize(el.getAttribute('data-size')); }
+  });
+
+  document.addEventListener('DOMContentLoaded', syncControls);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: light)');
+    var onChange = function () { if (prefs.theme === 'system') apply(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+  }
+
+  window.OfferVaultDisplay = {
+    getTheme: function () { return prefs.theme; },
+    getFontSize: function () { return prefs.fontSize; },
+    setTheme: setTheme, setFontSize: setFontSize,
+    toggleTheme: toggleTheme, cycleFontSize: cycleFontSize, apply: apply,
+  };
+})();

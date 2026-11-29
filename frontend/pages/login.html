@@ -199,6 +199,7 @@
     .auth-link a:hover { text-decoration: underline; }
   </style>
   <link rel="stylesheet" href="../css/theme.css" />
+  <script src="../js/display.js"></script>
 </head>
 <body>
   <a href="#main-form" class="skip-to-content">Skip to sign-in form</a>
@@ -414,13 +415,6 @@
         }
       });
 
-      /* Theme toggle */
-      document.getElementById('theme-toggle').addEventListener('click', () => {
-        const html = document.documentElement;
-        const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
-        html.dataset.theme = next;
-        localStorage.setItem('offervault_theme', next);
-      });
     }
 
     function showError(msg) {

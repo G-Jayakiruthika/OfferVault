@@ -487,6 +487,7 @@
     .footer__badge--green { color: #059669; border-color: rgba(5,150,105,0.3); background: rgba(5,150,105,0.07); }
   </style>
   <link rel="stylesheet" href="css/theme.css" />
+  <script src="js/display.js"></script>
 </head>
 <body>
 
@@ -590,12 +591,12 @@
             <div class="ring3d ring3d--a"></div>
             <div class="ring3d ring3d--b"></div>
             <div class="cube3d">
-              <span class="cube3d__face">DPDP Consent</span>
-              <span class="cube3d__face">OFFER GAP</span>
+              <span class="cube3d__face">DPDP</span>
+              <span class="cube3d__face">RISK SCAN</span>
               <span class="cube3d__face">ORN</span>
               <span class="cube3d__face">SHA-256</span>
               <span class="cube3d__face">ESCROW</span>
-              <span class="cube3d__face">DPDP Act</span>
+              <span class="cube3d__face">INDIA</span>
             </div>
             <span class="float-chip float-chip--1">✓ ORN verified</span>
             <span class="float-chip float-chip--2">🔒 Salary band ₹10–15 LPA</span>
@@ -905,23 +906,6 @@
 
     /* ── Theme ── */
     function initTheme() {
-      const btn  = document.getElementById('theme-toggle');
-      const html = document.documentElement;
-      const stored = localStorage.getItem('offervault_theme');
-      if (stored) html.dataset.theme = stored;
-
-      btn.addEventListener('click', () => {
-        const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
-        html.dataset.theme = next;
-        localStorage.setItem('offervault_theme', next);
-        btn.textContent = next === 'dark' ? '☀️' : '🌙';
-        btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-      });
-
-      /* Font size toggle */
-      document.getElementById('font-size-toggle').addEventListener('click', () => {
-        window.OfferVaultAccessibility?.cycleFontSize?.();
-      });
     }
 
     /* ── Scroll Reveal ── */
