@@ -939,3 +939,11 @@ main, nav, footer, .layout { position: relative; z-index: 1; }
   body::before, body::after, .cube3d, .ring3d, .float-chip, .cta-banner, .btn--primary, .btn-primary { animation: none !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* sidebar brand: logo + wordmark on one row */
+.sidebar__brand a { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
+.sidebar__brand svg { width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--ov-grad); padding: 5px; }
+.sidebar__brand svg rect { fill: transparent; }
+.sidebar__brand svg path { stroke: #fff; }
+.sidebar__brand-text { display: inline-block; border: 0; }
+.sidebar__brand a:hover .sidebar__brand-text { text-decoration: none; }

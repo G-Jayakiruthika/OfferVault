@@ -295,7 +295,7 @@
 
           const cells = [
             { code: offer.orn || 'Pending' },
-            { text: offer.candidateName || offer.candidateId },
+            { text: offer.candidateName || (window.OfferVaultState.get('users') || []).find(u => u.id === offer.candidateId)?.name || offer.candidateEmail || offer.candidateId || '—' },
             { text: offer.role },
             { text: window.OfferVaultVerification.salaryBandLabel(offer) },
             { text: offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—' },
@@ -367,8 +367,12 @@
           status: 'offered', issuedAt: new Date().toISOString()
         };
 
-        const { data } = await window.OfferVaultAPI.createOffer(offerData);
-        window.OfferVaultUI.toast(`Offer issued! ORN: ${orn}`, 'success');
+        const created = await window.OfferVaultAPI.createOffer(offerData);
+        if (!created || !created.success) {
+          window.OfferVaultUI.toast((created && created.error) || 'Could not issue the offer.', 'error');
+          return;
+        }
+        window.OfferVaultUI.toast(`Offer issued! ORN: ${created.offer.orn || orn}`, 'success');
         e.target.reset();
         setTimeout(() => location.reload(), 1500);
       });

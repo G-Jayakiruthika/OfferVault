@@ -118,6 +118,11 @@ async function apiSignup(userData) {
    OFFERS ENDPOINTS
    ========================================================= */
 
+/** Demo accounts have no server session, so auth/availability failures use local demo state. */
+function isDemoStatus(ok, status) {
+  return !ok && [401, 403, 404, 405, 500, 502, 503].includes(status);
+}
+
 /**
  * Fetches all offers visible to the current user.
  * @returns {Promise<Object[]>}
@@ -139,18 +144,23 @@ async function getOffers() {
  * @returns {Promise<{ success: boolean, offer?: Object, error?: string }>}
  */
 async function createOffer(offerData) {
-  const { data, ok, isDemoFallback } = await apiFetch('/offers', {
+  const { data, ok, status: httpStatus, isDemoFallback } = await apiFetch('/offers', {
     method: 'POST',
     body: JSON.stringify(offerData),
   });
 
-  if (isDemoFallback) {
-    // Local demo create
+  if (isDemoFallback || isDemoStatus(ok, httpStatus)) {
+    // Local demo create (no real session token / API unavailable)
     const { generateOrn, fingerprintOffer } = window.OfferVaultVerification;
-    const orn = generateOrn(offerData.companyName);
+    const orn = offerData.orn || generateOrn(offerData.companyName);
+    const candidate = window.OfferVaultState.findUserByEmail
+      ? window.OfferVaultState.findUserByEmail(offerData.candidateEmail) : null;
     const fingerprint = await fingerprintOffer(offerData);
     const newOffer = {
       ...offerData,
+      candidateId: offerData.candidateId || (candidate ? candidate.id : null),
+      ctcHeadline: offerData.ctcHeadline || offerData.ctcLpa,
+      role: offerData.role || offerData.roleTitle,
       id: 'off' + Date.now(),
       orn,
       fingerprint,
@@ -176,12 +186,12 @@ async function createOffer(offerData) {
  * @returns {Promise<{ success: boolean }>}
  */
 async function updateOfferStatus(offerId, status, note = '') {
-  const { data, ok, isDemoFallback } = await apiFetch(`/offers/${offerId}/status`, {
+  const { data, ok, status: httpStatus, isDemoFallback } = await apiFetch(`/offers/${offerId}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status, note }),
   });
 
-  if (isDemoFallback) {
+  if (isDemoFallback || isDemoStatus(ok, httpStatus)) {
     window.OfferVaultState.set('offers', prev =>
       (prev || []).map(o => o.id === offerId ? { ...o, status, updatedAt: new Date().toISOString() } : o)
     );
@@ -202,11 +212,11 @@ async function updateOfferStatus(offerId, status, note = '') {
  * @returns {Promise<{ success: boolean, orn?: string, flags?: Array }>}
  */
 async function submitForVerification(offerId) {
-  const { data, ok, isDemoFallback } = await apiFetch(`/verify/${offerId}`, {
+  const { data, ok, status: httpStatus, isDemoFallback } = await apiFetch(`/verify/${offerId}`, {
     method: 'POST',
   });
 
-  if (isDemoFallback) {
+  if (isDemoFallback || isDemoStatus(ok, httpStatus)) {
     const offers = window.OfferVaultState.get('offers') || [];
     const offer = offers.find(o => o.id === offerId);
     if (!offer) return { success: false, error: 'Offer not found.' };
@@ -235,12 +245,12 @@ async function submitForVerification(offerId) {
  * @returns {Promise<{ success: boolean }>}
  */
 async function submitFraudReport(report) {
-  const { data, ok, isDemoFallback } = await apiFetch('/fraud', {
+  const { data, ok, status: httpStatus, isDemoFallback } = await apiFetch('/fraud', {
     method: 'POST',
     body: JSON.stringify(report),
   });
 
-  if (isDemoFallback) {
+  if (isDemoFallback || isDemoStatus(ok, httpStatus)) {
     const newReport = {
       ...report,
       id: 'fr' + Date.now(),
