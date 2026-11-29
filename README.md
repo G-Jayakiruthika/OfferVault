@@ -101,7 +101,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | PATCH | `/api/offers/:orn` | role-aware | Lifecycle transition |
 | PATCH | `/api/offers/:orn/consent` | candidate (owner) | Grant / withdraw exact-CTC sharing |
 | GET | `/api/verify?orn=` · `?fingerprint=` | public | Verification status |
-| POST | `/api/verify/naitei` | public | Fake-offer risk scan |
+| POST | `/api/verify/offer-gap` (alias `/naitei`) | public | Fake-offer risk scan |
 | GET | `/api/fraud?q=` | public | Blacklist (reporter identity never exposed) |
 | POST | `/api/fraud` | candidate, hr | Evidence-backed report |
 | GET | `/api/fraud/queue` · PATCH `/api/fraud/:id` | admin | Review (decision note required) |
@@ -134,16 +134,19 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 402 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 465 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
-| Unit — verification, consent, state | `testing/unit/*.test.js` | 81 |
-| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 58 |
+| Unit — verification, consent, state (frontend) | `testing/unit/{verification,consent,state}.test.js` | 81 |
+| Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
+| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 59 |
 | Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets | `testing/security/security.test.js` | 54 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
 | Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 28 |
 | Accessibility — axe-core WCAG 2.1 A/AA on 12 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 170 |
+
+**Backend coverage (`npm run test:coverage`, c8):** 97.2% lines · 98.7% functions · 80.6% branches.
 
 **Lighthouse 12 (mobile + desktop) on all 8 public pages:**
 - Accessibility **100**
@@ -185,4 +188,4 @@ Pushing to `main` deploys automatically. In **Vercel → Project → Settings �
 - Rate limits are per instance. A shared store (e.g. Upstash Redis) is the next step for multi-region limits.
 
 ---
-Built for India 🇮🇳 — DPDP Act 2023 · ISO/IEC 27701 · WCAG 2.1 AA · MIT License
+Built for India 🇮🇳 — DPDP Act 2023 · ISO/IEC 27701 · WCAG 2.1 AA · [MIT License](LICENSE)

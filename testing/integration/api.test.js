@@ -105,6 +105,8 @@ describe('Public verification statuses', async () => {
   const fp = await call(verify, { method: 'GET', url: `/api/verify?fingerprint=${T.fp}` });
   assert('fingerprint lookup finds ORN', fp.statusCode === 200 && fp.body.orn === T.orn);
   const scan = await call(verify, { method: 'POST', url: '/api/verify/naitei', body: { ctc: 1200000, fixedCtc: 360000, probationMonths: 12, joiningBonus: 100000, feeAmount: 25000 } });
+  const alias = await call(verify, { method: 'POST', url: '/api/verify/offer-gap', body: { ctc: 900000, officeLocation: 'Pune' } });
+  assert('/api/verify/offer-gap alias → LOW risk for clean offer', alias.statusCode === 200 && alias.body.riskLevel === 'LOW');
   assert('risk scan → HIGH with fee flag', scan.body.riskLevel === 'HIGH' && scan.body.flags.some(f => f.flag === 'UPFRONT_FEE'));
 });
 

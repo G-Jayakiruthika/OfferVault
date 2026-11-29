@@ -1,6 +1,6 @@
 /**
- * @fileoverview OfferVault — EU eIDAS 2 Selective Disclosure Module
- * Field-level consent management, EUDI Wallet model for offer data sharing.
+ * @fileoverview OfferVault — DPDP Act 2023 consent & selective disclosure module
+ * Field-level consent management (DigiLocker-style consent artefacts) for offer data sharing.
  * Candidates choose exactly which fields to disclose; companies request fields;
  * the module enforces consent checks before any data leaves.
  * @module consent

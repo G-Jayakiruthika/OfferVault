@@ -78,7 +78,7 @@ async function handler(req, res) {
     const rec = publicRecord(o);
     return S.send(res, 200, { verified: rec.verificationStatus === 'VERIFIED', orn: o.orn, offer: rec });
   }
-  if (req.method === 'POST' && url.includes('/naitei')) {
+  if (req.method === 'POST' && (url.includes('/offer-gap') || url.includes('/naitei'))) {
     if (!S.csrfOk(req, false)) return S.send(res, 415, { error: 'Content-Type must be application/json' });
     const parsed = S.readJsonBody(req);
     if (!parsed.ok) return S.send(res, 400, { error: parsed.error });
@@ -88,8 +88,9 @@ async function handler(req, res) {
     const riskLevel = flags.length === 0 ? 'LOW' : flags.length <= 2 ? 'MEDIUM' : 'HIGH';
     return S.send(res, 200, { flags, riskLevel, scannedAt: new Date().toISOString() });
   }
-  return S.send(res, 400, { error: 'Provide ?orn=... or ?fingerprint=... or POST /naitei' });
+  return S.send(res, 400, { error: 'Provide ?orn=... or ?fingerprint=... or POST /offer-gap' });
 }
 
 module.exports = S.safeHandler(handler);
 module.exports.naiteiDiffScan = naiteiDiffScan;
+module.exports.offerGapScan = naiteiDiffScan;

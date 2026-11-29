@@ -1,7 +1,8 @@
 /**
  * @fileoverview OfferVault — Offer Verification Module
  * SHA-256 fingerprinting, duplicate detection, ORN generation,
- * Naitei diff-scanner (Japan offer-vs-terms gap analysis).
+ * Offer Gap risk scanner (promised offer vs binding written terms).
+ * Identifiers keep the historical `naitei` prefix for backwards compatibility.
  * @module verification
  */
 
@@ -107,8 +108,9 @@ function computeSalaryBand(ctcRupees) {
 }
 
 /* =========================================================
-   NAITEI DIFF SCANNER
-   Japan model: informal offer (naitei) vs binding written terms
+   OFFER GAP RISK SCANNER
+   Promised (verbal / WhatsApp) offer vs binding written terms — a common
+   fake-offer pattern in India
    Flags gaps between headline CTC and fixed pay, hidden clawbacks,
    excessive probation, work-mode switches, etc.
    ========================================================= */
@@ -318,6 +320,7 @@ window.OfferVaultVerification = {
   generateOrn,
   computeSalaryBand,
   naiteiDiffScan,
+  offerGapScan: naiteiDiffScan,
   verifyOffer,
   renderDiffFlags,
 };

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Unit tests for EU eIDAS 2 selective disclosure (consent.js).
+ * @fileoverview Unit tests for DPDP Act 2023 selective disclosure (consent.js).
  * Tests: DISCLOSABLE_FIELDS, buildDisclosurePacket(), salary band privacy,
  *        field-level consent toggle, and consent bundle serialization.
  * Run: npm test -- testing/unit/consent.test.js
@@ -58,7 +58,7 @@ const DISCLOSABLE_FIELDS = [
  * @returns {Object} Redacted disclosure packet
  */
 function buildDisclosurePacket(offer, consentMap) {
-  const packet = { _schema: 'eIDAS2-SD-v1', _generatedAt: new Date().toISOString() };
+  const packet = { _schema: 'DPDP-SD-v1', _generatedAt: new Date().toISOString() };
   for (const field of DISCLOSABLE_FIELDS) {
     if (!consentMap[field.key] && !field.required) continue; // skip non-consented optional fields
     if (field.key === 'ctcBand') {
@@ -91,7 +91,7 @@ function serializeConsent(consentMap, candidateEmail) {
     candidateEmail,
     consents: consentMap,
     timestamp: new Date().toISOString(),
-    framework: 'EU eIDAS 2 Selective Disclosure',
+    framework: 'DPDP Act 2023 Selective Disclosure',
   };
 }
 
@@ -124,7 +124,7 @@ describe('buildDisclosurePacket() — required fields always included', () => {
   assert('companyName always present', 'companyName' in packet);
   assert('roleTitle always present', 'roleTitle' in packet);
   assert('raw ctc NEVER in packet', !('ctc' in packet));
-  assert('has _schema field', packet._schema === 'eIDAS2-SD-v1');
+  assert('has _schema field', packet._schema === 'DPDP-SD-v1');
 });
 
 describe('buildDisclosurePacket() — salary band privacy', () => {
@@ -178,7 +178,7 @@ describe('serializeConsent()', () => {
   assert('has version', bundle.version === '1.0');
   assert('has candidateEmail', bundle.candidateEmail === 'test@example.com');
   assert('has timestamp', typeof bundle.timestamp === 'string');
-  assert('references eIDAS 2', bundle.framework.includes('eIDAS 2'));
+  assert('references DPDP Act 2023', bundle.framework.includes('DPDP Act 2023'));
   assert('consents object preserved', JSON.stringify(bundle.consents) === JSON.stringify(consentMap));
 });
 
