@@ -37,6 +37,9 @@ async function apiFetch(path, options = {}, timeout = DEFAULT_TIMEOUT) {
       'X-Requested-With': 'XMLHttpRequest',  // CSRF hint
     },
     signal: controller.signal,
+    // The browser demo authenticates with its own session; never let a stray
+    // server cookie switch the UI to a different data source.
+    credentials: 'omit',
   };
 
   // Attach session token if available
