@@ -969,3 +969,6 @@ td .btn--xs { white-space: nowrap; }
 /* single vibrant dark theme: hide the (non-functional) light/dark switchers */
 #theme-toggle, .theme-btn { display: none !important; }
 .settings-section:has(.theme-btn) { display: none; }
+
+.sidebar__user-info { min-width: 0; }
+.sidebar__user-role { font-size: 0.66rem; padding: 0.2rem 0.55rem; max-width: 100%; white-space: nowrap; letter-spacing: 0.02em; }
