@@ -27,7 +27,7 @@ async function handler(req, res) {
   if (!S.rateLimit(req, res, 'privacy', 20, 60 * 1000)) return S.send(res, 429, { error: 'Too many requests' });
 
   if (req.method === 'GET' && path.endsWith('/export')) {
-    const mine = [...store.offers.values()].filter(o => o.candidateEmail === user.email || o.issuedBy === user.email);
+    const mine = [...new Set([...store.offersFor('candidate', user.email), ...store.offersFor('issuer', user.email)])];
     const reports = store.reports.filter(r => r.reportedBy === user.email);
     store.audit(user.email, 'DATA_EXPORTED', user.email);
     return S.send(res, 200, { exportedAt: new Date().toISOString(), user, offers: mine, fraudReports: reports, legalBasis: 'DPDP Act 2023 §11 — right to access' });
@@ -35,15 +35,11 @@ async function handler(req, res) {
 
   if (req.method === 'DELETE' && path.endsWith('/erase')) {
     if (viaCookie) {
-      const src = req.headers.origin || req.headers.referer || '';
       if (!S.csrfOk({ method: 'DELETE', headers: { ...req.headers, 'content-type': 'application/json' } }, true)) return S.send(res, 403, { error: 'CSRF check failed' });
     }
     if (user.role === 'admin') return S.send(res, 403, { error: 'Admin accounts are erased by a second admin' });
     const alias = `erased-${crypto.createHash('sha256').update(user.email).digest('hex').slice(0, 12)}@redacted.invalid`;
-    let count = 0;
-    store.offers.forEach(o => {
-      if (o.candidateEmail === user.email) { o.candidateEmail = alias; o.notes = null; o.consent = { shareExactCtc: false, updatedAt: new Date().toISOString() }; count += 1; }
-    });
+    const count = store.reassignCandidate(user.email, alias);
     store.reports.forEach(r => { if (r.reportedBy === user.email) r.reportedBy = alias; });
     store.erased.add(user.email);
     store.audit(alias, 'DATA_ERASED', `${count} offers pseudonymised`);

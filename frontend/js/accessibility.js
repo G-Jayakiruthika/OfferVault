@@ -8,7 +8,7 @@
 
 'use strict';
 
-const { get: a11yGet, set: a11ySet, patch: a11yPatch, subscribe: a11ySubscribe } = window.OfferVaultState;
+const { get: a11yGet, set: a11ySet } = window.OfferVaultState;
 
 /* =========================================================
    THEME MANAGEMENT

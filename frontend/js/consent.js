@@ -37,7 +37,7 @@ const DISCLOSABLE_FIELDS = [
  * @returns {Object} Consent request record
  */
 function createConsentRequest(offerId, requesterId, candidateId, requestedFields) {
-  const { get, set } = window.OfferVaultState;
+  const { set } = window.OfferVaultState;
 
   const fields = {};
   requestedFields.forEach(k => { fields[k] = false; }); // default: not approved

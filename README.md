@@ -134,11 +134,11 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (401 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 402 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
-| Unit — verification, consent, state | `testing/unit/*.test.js` | 80 |
+| Unit — verification, consent, state | `testing/unit/*.test.js` | 81 |
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 58 |
 | Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets | `testing/security/security.test.js` | 54 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
@@ -155,6 +155,13 @@ The four signed-in dashboards are audited with axe-core in the a11y suite (0 WCA
 
 Fixes made: favicon, meta descriptions, non-blocking Google Fonts (`media="print"` swap; the CSS `@import` was removed), three.js lazy-loaded after idle (skipped on mobile and reduced-motion), non-composited `ovGradientShift` animations removed, ARIA role / label-name / contrast / focusable-scroll-region issues.
 
+### Code quality & efficiency
+- **Lint:** ESLint (`eslint:recommended` + `eqeqeq`, `prefer-const`, `no-var`, `no-eval`) across backend, tests, build script and frontend JS. It runs first in `npm test` with `--max-warnings 0`.
+- **Structure:** one shared security module and one repository module for all API functions (no copy-pasted auth/CORS/header code). Handlers are small, single-purpose and documented with JSDoc.
+- **Indexed data access:** O(1) hash-map indexes for duplicate fingerprints and per-candidate / per-issuer offers, so no full-registry scans on hot paths.
+- **Build:** `npm run build` (esbuild) minifies CSS 146 KB → 108 KB (6 requests → 2) and JS 95 KB → 49 KB. Pages load content-hashed URLs, so Vercel serves them with a one-year `immutable` cache and Brotli compression.
+- **Front-end performance:** non-blocking web fonts; three.js is loaded only on desktop, after idle and never with reduced motion; the demo video uses `preload="none"`; animations are composited-only.
+
 ## 9. Run locally
 
 ```bash
@@ -163,7 +170,8 @@ cd OfferVault
 npm install                      # argon2 + test tooling
 cp .env.example .env             # set JWT_SECRET (node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 node testing/server.js 8080      # production-like server (frontend + real API + vercel.json headers)
-npm test                         # all suites (browser suites use your installed Chrome; set CHROME_PATH if needed)
+npm run build                    # minify CSS/JS + update asset URLs (after editing frontend/css or frontend/js)
+npm test                         # lint + all suites (browser suites use your installed Chrome; set CHROME_PATH if needed)
 ```
 
 ## 10. Deploying to Vercel

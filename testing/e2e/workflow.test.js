@@ -78,7 +78,7 @@ describe('Candidate sees band, reports fraud with evidence', async () => {
   await page.fill('#fraud-evidence', 'short');
   await page.click('#fraud-form button[type=submit]');
   await page.waitForTimeout(300);
-  let reports = await page.evaluate(() => (window.OfferVaultState.get('fraudReports') || []).filter(r => r.reportedCompany === 'QuickJobs Pvt Ltd').length);
+  const reports = await page.evaluate(() => (window.OfferVaultState.get('fraudReports') || []).filter(r => r.reportedCompany === 'QuickJobs Pvt Ltd').length);
   assert('report without real evidence is refused', reports === 0);
   await page.fill('#fraud-evidence', 'Email from hr@quickjobs.example on 2 Nov asking for UPI payment.');
   await page.setInputFiles('#fraud-file', { name: 'proof.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex') });

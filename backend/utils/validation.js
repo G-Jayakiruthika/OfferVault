@@ -17,7 +17,7 @@ function validateEmail(email) {
   if (trimmed.length === 0) return { valid: false, error: 'Email is required' };
   if (trimmed.length > 254) return { valid: false, error: 'Email too long' };
   // RFC 5322 simplified pattern
-  const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+  const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (!EMAIL_RE.test(trimmed)) return { valid: false, error: 'Invalid email format' };
   return { valid: true, value: trimmed };
 }
@@ -73,6 +73,7 @@ function validateOrn(orn) {
 function sanitizeText(text, maxLen = 500) {
   if (typeof text !== 'string') return { valid: false, error: 'Text must be a string' };
   // Strip null bytes and other dangerous control chars (keep newlines and tabs)
+  // eslint-disable-next-line no-control-regex -- intentionally strips control characters
   const cleaned = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
   if (cleaned.trim().length === 0) return { valid: false, error: 'Text cannot be empty' };
   if (cleaned.length > maxLen) return { valid: false, error: `Text exceeds ${maxLen} character limit` };

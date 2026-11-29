@@ -6,14 +6,14 @@
  */
 (function () {
   'use strict';
-  var KEY = 'offervault_display';
-  var SIZES = ['default', 'large', 'larger'];
-  var root = document.documentElement;
+  const KEY = 'offervault_display';
+  const SIZES = ['default', 'large', 'larger'];
+  const root = document.documentElement;
 
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
   }
-  var prefs = load();
+  const prefs = load();
   if (!prefs.theme) prefs.theme = 'dark';
   if (SIZES.indexOf(prefs.fontSize) < 0) prefs.fontSize = 'default';
 
@@ -27,36 +27,36 @@
   }
 
   function syncControls() {
-    var theme = resolveTheme();
+    const theme = resolveTheme();
     document.querySelectorAll('#theme-toggle').forEach(function (b) {
       b.textContent = theme === 'dark' ? '☀️' : '🌙';
       b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       b.title = b.getAttribute('aria-label');
     });
     document.querySelectorAll('.theme-btn').forEach(function (b) {
-      var on = b.getAttribute('data-theme') === prefs.theme;
+      const on = b.getAttribute('data-theme') === prefs.theme;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    var label = { 'default': 'A+', large: 'A++', larger: 'A−' }[prefs.fontSize];
+    const label = { 'default': 'A+', large: 'A++', larger: 'A−' }[prefs.fontSize];
     document.querySelectorAll('#font-size-toggle').forEach(function (b) {
       b.textContent = label;
       b.setAttribute('aria-label', label + ' text size (' + prefs.fontSize + ')');
       b.title = b.getAttribute('aria-label');
     });
     document.querySelectorAll('.font-size-btn').forEach(function (b) {
-      var on = b.getAttribute('data-size') === prefs.fontSize;
+      const on = b.getAttribute('data-size') === prefs.fontSize;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
   }
 
   function apply() {
-    var theme = resolveTheme();
+    const theme = resolveTheme();
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
     root.setAttribute('data-font-size', prefs.fontSize);
-    var meta = document.querySelector('meta[name="theme-color"]');
+    const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0717' : '#f6f3ff');
     syncControls();
   }
@@ -69,9 +69,9 @@
   apply(); // before first paint
 
   document.addEventListener('click', function (e) {
-    var t = e.target;
+    const t = e.target;
     if (!t || !t.closest) return;
-    var el;
+    let el;
     if ((el = t.closest('#theme-toggle'))) { e.preventDefault(); toggleTheme(); }
     else if ((el = t.closest('#font-size-toggle'))) { e.preventDefault(); cycleFontSize(); }
     else if ((el = t.closest('.theme-btn'))) { setTheme(el.getAttribute('data-theme')); }
@@ -80,8 +80,8 @@
 
   document.addEventListener('DOMContentLoaded', syncControls);
   if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: light)');
-    var onChange = function () { if (prefs.theme === 'system') apply(); };
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = function () { if (prefs.theme === 'system') apply(); };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
   }
 

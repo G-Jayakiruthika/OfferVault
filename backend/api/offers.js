@@ -65,9 +65,10 @@ async function handler(req, res) {
 }
 
 function listOffers(res, user) {
-  let offers = [...store.offers.values()];
-  if (user.role === 'candidate') offers = offers.filter(o => o.candidateEmail === user.email);
-  else if (user.role === 'hr') offers = offers.filter(o => o.issuedBy === user.email);
+  let offers;
+  if (user.role === 'candidate') offers = store.offersFor('candidate', user.email);
+  else if (user.role === 'hr') offers = store.offersFor('issuer', user.email);
+  else offers = [...store.offers.values()];
   return S.send(res, 200, { offers: offers.map(o => view(o, user)), total: offers.length });
 }
 
@@ -108,14 +109,13 @@ function createOffer(res, user, body) {
   }
 
   const fingerprint = store.fingerprintOf(v);
-  const duplicate = [...store.offers.values()].find(o => o.fingerprint === fingerprint);
+  const duplicate = store.findByFingerprint(fingerprint);
   if (duplicate) {
     store.audit(user.email, 'DUPLICATE_BLOCKED', duplicate.orn);
     return S.send(res, 409, { error: 'Duplicate offer detected', existingOrn: duplicate.orn, fingerprint });
   }
 
-  const blacklisted = store.reports.some(r => r.status === 'confirmed' && r.reportedCompany.toLowerCase() === v.companyName.toLowerCase());
-  if (blacklisted) return S.send(res, 403, { error: 'This company is on the fraud blacklist and cannot issue offers' });
+  if (store.isBlacklisted(v.companyName)) return S.send(res, 403, { error: 'This company is on the fraud blacklist and cannot issue offers' });
 
   const now = new Date().toISOString();
   const offer = {
@@ -136,7 +136,7 @@ function createOffer(res, user, body) {
     consent: { shareExactCtc: false, updatedAt: null },
     lifecycle: [{ event: 'offered', at: now, actor: user.email }],
   };
-  store.offers.set(offer.orn, offer);
+  store.addOffer(offer);
   store.audit(user.email, 'OFFER_ISSUED', offer.orn);
   return S.send(res, 201, { offer: view(offer, user), orn: offer.orn, fingerprint });
 }

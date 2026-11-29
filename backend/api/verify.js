@@ -43,9 +43,8 @@ function naiteiDiffScan(offer) {
 }
 
 function publicRecord(o) {
-  const blacklisted = store.reports.some(r => (r.status === 'confirmed' || r.status === 'appealed') && r.reportedCompany.toLowerCase() === o.companyName.toLowerCase());
   let status = 'VERIFIED';
-  if (blacklisted) status = 'BLACKLISTED_ISSUER';
+  if (store.isBlacklisted(o.companyName)) status = 'BLACKLISTED_ISSUER';
   else if (o.status === 'revoked') status = 'REVOKED';
   else if (o.status === 'expired') status = 'EXPIRED';
   const rec = {
@@ -74,7 +73,7 @@ async function handler(req, res) {
   if (req.method === 'GET' && params.has('fingerprint')) {
     const fp = String(params.get('fingerprint'));
     if (!/^[0-9a-f]{64}$/i.test(fp)) return S.send(res, 400, { verified: false, verificationStatus: 'INVALID', error: 'Invalid fingerprint — expected 64-char hex SHA-256' });
-    const o = [...store.offers.values()].find(x => x.fingerprint === fp.toLowerCase());
+    const o = store.findByFingerprint(fp.toLowerCase());
     if (!o) return S.send(res, 404, { verified: false, verificationStatus: 'NOT_FOUND', error: 'No offer matches this fingerprint' });
     const rec = publicRecord(o);
     return S.send(res, 200, { verified: rec.verificationStatus === 'VERIFIED', orn: o.orn, offer: rec });

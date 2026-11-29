@@ -8,7 +8,7 @@
 
 'use strict';
 
-const { get, set, patch, addAuditEntry, findUserByEmail } = window.OfferVaultState;
+const { get, set, addAuditEntry, findUserByEmail } = window.OfferVaultState;
 
 /**
  * Dashboard routes by role.
@@ -252,7 +252,7 @@ async function signup({ name, email, password, role, company }) {
     createdAt: new Date().toISOString(),
   };
 
-  const { get: stateGet, set: stateSet } = window.OfferVaultState;
+  const { set: stateSet } = window.OfferVaultState;
   stateSet('users', prev => [...(prev || []), newUser]);
   addAuditEntry('SIGNUP', 'auth', `New ${role} account: ${cleanEmail}`);
 

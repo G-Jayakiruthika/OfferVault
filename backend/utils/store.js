@@ -75,7 +75,22 @@ function seed() {
   const reports = [
     { id: 'FR-0001', reportedCompany: 'GlobalSoft Technologies', orn: 'ORN-2024-FAKE-0099-ZZ0Z', description: 'Asked for a ₹25,000 "training deposit" before issuing the joining letter.', evidence: 'Payment request email + WhatsApp screenshots (SHA-256 of files recorded).', evidenceHash: crypto.createHash('sha256').update('demo-evidence-1').digest('hex'), reportedBy: 'candidate@demo.com', reportedAt: '2024-11-25T08:00:00Z', status: 'confirmed', reviewNote: 'Deposit demand confirmed by three candidates.', appeal: null },
   ];
-  return { offers, reports, audit: [], erased: new Set() };
+  const idx = { byFingerprint: new Map(), byCandidate: new Map(), byIssuer: new Map() };
+  offers.forEach(o => indexOffer(idx, o));
+  return { offers, reports, audit: [], erased: new Set(), idx };
+}
+
+/** Add `orn` to the Set stored under `key` in `map`. */
+function addTo(map, key, orn) {
+  if (!map.has(key)) map.set(key, new Set());
+  map.get(key).add(orn);
+}
+
+/** Maintain O(1) secondary indexes (fingerprint, candidate, issuer). */
+function indexOffer(idx, o) {
+  idx.byFingerprint.set(o.fingerprint, o.orn);
+  addTo(idx.byCandidate, o.candidateEmail, o.orn);
+  addTo(idx.byIssuer, o.issuedBy, o.orn);
 }
 
 let db = seed();
@@ -92,7 +107,60 @@ function audit(actor, action, target) {
   if (db.audit.length > MAX_AUDIT) db.audit.shift();
 }
 
+/**
+ * Add a new offer and update every index.
+ * @param {Object} offer
+ */
+function addOffer(offer) {
+  db.offers.set(offer.orn, offer);
+  indexOffer(db.idx, offer);
+}
+
+/**
+ * O(1) duplicate lookup by SHA-256 fingerprint.
+ * @param {string} fp
+ * @returns {Object|null}
+ */
+function findByFingerprint(fp) {
+  const orn = db.idx.byFingerprint.get(fp);
+  return orn ? db.offers.get(orn) || null : null;
+}
+
+/**
+ * Offers for one candidate or issuer without scanning the whole registry.
+ * @param {'candidate'|'issuer'} kind @param {string} email
+ * @returns {Object[]}
+ */
+function offersFor(kind, email) {
+  const set = (kind === 'candidate' ? db.idx.byCandidate : db.idx.byIssuer).get(email);
+  return set ? [...set].map(orn => db.offers.get(orn)).filter(Boolean) : [];
+}
+
+/**
+ * Move a candidate's offers to a new (pseudonymised) email in the index.
+ * @param {string} from @param {string} to
+ * @returns {number} offers updated
+ */
+function reassignCandidate(from, to) {
+  const set = db.idx.byCandidate.get(from);
+  if (!set) return 0;
+  set.forEach(orn => { const o = db.offers.get(orn); if (o) { o.candidateEmail = to; o.notes = null; o.consent = { shareExactCtc: false, updatedAt: new Date().toISOString() }; } addTo(db.idx.byCandidate, to, orn); });
+  db.idx.byCandidate.delete(from);
+  return set.size;
+}
+
+/**
+ * Is this company on the confirmed blacklist (confirmed or under appeal)?
+ * @param {string} companyName
+ * @returns {boolean}
+ */
+function isBlacklisted(companyName) {
+  const key = String(companyName || '').toLowerCase();
+  return db.reports.some(r => (r.status === 'confirmed' || r.status === 'appealed') && r.reportedCompany.toLowerCase() === key);
+}
+
 module.exports = {
+  addOffer, findByFingerprint, offersFor, reassignCandidate, isBlacklisted,
   OFFER_STATUSES, TRANSITIONS, REPORT_STATUSES, MAX_OFFERS, MAX_REPORTS,
   fingerprintOf, ctcToBand, audit,
   get offers() { return db.offers; },

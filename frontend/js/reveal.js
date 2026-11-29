@@ -5,8 +5,8 @@
  */
 (function () {
   'use strict';
-  var root = document.documentElement;
-  var els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  const root = document.documentElement;
+  const els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
   if (!els.length) return;
 
   function show(el) { el.classList.add('revealed'); }
@@ -15,10 +15,10 @@
   if (!('IntersectionObserver' in window)) { revealAll(); return; }
 
   root.classList.add('reveal-ready');
-  var obs = new IntersectionObserver(function (entries) {
+  const obs = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
-        var delay = (parseInt(entry.target.getAttribute('data-stagger'), 10) || 0) * 80;
+        const delay = (parseInt(entry.target.getAttribute('data-stagger'), 10) || 0) * 80;
         setTimeout(function () { show(entry.target); }, delay);
         obs.unobserve(entry.target);
       }
@@ -34,21 +34,21 @@
 (function () {
   'use strict';
   function init() {
-    var links = document.querySelector('.navbar__links');
-    var inner = document.querySelector('.navbar__inner');
+    const links = document.querySelector('.navbar__links');
+    const inner = document.querySelector('.navbar__inner');
     if (!links || !inner || document.getElementById('nav-toggle')) return;
-    var btn = document.createElement('button');
+    const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'navbar__toggle';
     btn.setAttribute('aria-label', 'Toggle navigation menu');
     btn.setAttribute('aria-expanded', 'false');
-    for (var i = 0; i < 3; i++) {
-      var bar = document.createElement('span');
+    for (let i = 0; i < 3; i++) {
+      const bar = document.createElement('span');
       bar.className = 'navbar__toggle-bar';
       btn.appendChild(bar);
     }
     btn.addEventListener('click', function () {
-      var open = btn.getAttribute('aria-expanded') !== 'true';
+      const open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', String(open));
       links.classList.toggle('navbar__menu--open', open);
     });

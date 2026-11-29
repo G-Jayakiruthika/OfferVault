@@ -106,6 +106,7 @@ describe('resetToDemo() — initial seed', () => {
   const state = getState();
 
   assert('state is non-null after reset', state !== null);
+  assertEqual('resetToDemo returns the stored state', demo.users.length, state.users.length);
   assert('has 4 demo users', state.users.length === 4);
   assert('has 3 demo offers', state.offers.length === 3);
   assert('fraudReports is empty array', Array.isArray(state.fraudReports) && state.fraudReports.length === 0);
