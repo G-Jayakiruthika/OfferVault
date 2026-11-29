@@ -287,12 +287,12 @@
       if (!user) return;
 
       // Load offers
-      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const offers = await window.OfferVaultAPI.getOffers();
       const myOffers = (offers || []).filter(o => o.candidateId === user.id);
 
       // Update stats
       document.getElementById('stat-total').textContent = myOffers.length;
-      document.getElementById('stat-verified').textContent = myOffers.filter(o => o.status === 'verified').length;
+      document.getElementById('stat-verified').textContent = myOffers.filter(o => o.status === 'verified' || o.status === 'accepted' || o.verificationStatus === 'verified').length;
       document.getElementById('stat-pending').textContent = myOffers.filter(o => o.status === 'pending' || o.status === 'submitted').length;
 
       // Load consent requests
@@ -325,7 +325,7 @@
             { text: offer.orn || 'Pending', cls: 'orn-badge' },
             { text: offer.companyName },
             { text: offer.role },
-            { text: window.OfferVaultVerification.computeSalaryBand(offer.ctcLpa).label },
+            { text: window.OfferVaultVerification.salaryBandLabel(offer) },
             { text: offer.status, badge: statusClass },
             { text: flagText },
           ];

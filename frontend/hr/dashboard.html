@@ -274,7 +274,7 @@
       if (avatarEl) avatarEl.textContent = (user.name || user.email || 'H')[0].toUpperCase();
 
       // Load offers
-      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const offers = await window.OfferVaultAPI.getOffers();
       const myOffers = (offers || []).filter(o => o.hrId === user.id || o.companyId === user.companyId);
 
       document.getElementById('stat-issued').textContent = myOffers.length;
@@ -297,7 +297,7 @@
             { code: offer.orn || 'Pending' },
             { text: offer.candidateName || offer.candidateId },
             { text: offer.role },
-            { text: window.OfferVaultVerification.computeSalaryBand(offer.ctcLpa).label },
+            { text: window.OfferVaultVerification.salaryBandLabel(offer) },
             { text: offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—' },
             { badge: offer.status, cls: statusClass },
             { text: flags.length > 0 ? `⚠️ ${flags.length}` : '✅' },

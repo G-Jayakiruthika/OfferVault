@@ -210,7 +210,7 @@
       const subtitle = document.getElementById('company-subtitle');
       if (subtitle) subtitle.textContent = `Manage offer pipeline for ${user.companyName || 'your company'}.`;
 
-      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const offers = await window.OfferVaultAPI.getOffers();
       const myOffers = (offers || []).filter(o => o.companyId === user.id || o.companyId === user.companyId);
 
       const uniqueCandidates = new Set(myOffers.map(o => o.candidateId || o.candidateEmail));

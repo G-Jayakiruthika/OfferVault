@@ -278,8 +278,16 @@ function renderDiffFlags(flags, container) {
   });
 }
 
+/** Salary band label for an offer in any field convention (never exact CTC). */
+function salaryBandLabel(offer) {
+  let v = Number(offer && (offer.ctcHeadline || offer.ctcLpa || offer.ctc)) || 0;
+  if (v > 0 && v < 1000) v = v * 100000; // value was in LPA
+  return computeSalaryBand(v);
+}
+
 // Export public API
 window.OfferVaultVerification = {
+  salaryBandLabel,
   sha256,
   fingerprintOffer,
   checkDuplicate,
