@@ -342,7 +342,7 @@ main, nav, footer, .layout { position: relative; z-index: 1; }
    ===================================================== */
 .hero { min-height: calc(100vh - 68px); display: flex; align-items: center; padding: 3rem 1.5rem; position: relative; overflow: hidden; }
 .hero__bg { position: absolute; inset: 0; background: transparent !important; z-index: 0; }
-.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; z-index: 1; }
+.hero__canvas { position: absolute; top: 0; right: 0; width: 52%; height: 100%; opacity: 0.4; z-index: 1; pointer-events: none; }
 .hero__glow { display: none; }
 .hero__inner {
   position: relative;
@@ -481,7 +481,7 @@ main, nav, footer, .layout { position: relative; z-index: 1; }
   animation: ovFloat 6s ease-in-out infinite;
 }
 .float-chip--1 { top: 6%;  left: -2%;  border-color: rgba(74, 222, 128, 0.6); }
-.float-chip--2 { top: 44%; right: -4%; border-color: rgba(255, 79, 163, 0.6); animation-delay: -2s; }
+.float-chip--2 { top: 44%; right: 0; border-color: rgba(255, 79, 163, 0.6); animation-delay: -2s; }
 .float-chip--3 { bottom: 8%; left: 4%; border-color: rgba(34, 211, 238, 0.6); animation-delay: -4s; }
 
 @keyframes ovCubeSpin { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
@@ -490,7 +490,7 @@ main, nav, footer, .layout { position: relative; z-index: 1; }
 @keyframes ovFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 
 /* generic section scaffolding */
-.features, .workflow, .roles { padding: 5rem 1.5rem; max-width: 1240px; margin: 0 auto; }
+.features, .workflow, .roles { padding: 5rem 1.5rem; max-width: 1240px; margin: 0 auto; background: transparent !important; }
 .features__header, .workflow__header, .roles__header { text-align: center; margin-bottom: 3rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 .section-title { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 900; margin: 0; }
 .section-desc { font-size: 1.05rem; color: var(--text-secondary); max-width: 62ch; line-height: 1.6; }
@@ -910,14 +910,11 @@ main, nav, footer, .layout { position: relative; z-index: 1; }
 /* =====================================================
    11. REVEAL ANIMATION (never leaves content hidden)
    ===================================================== */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  animation: ovRevealFallback 0.01s linear 2.2s forwards;
-}
-[data-reveal].revealed { opacity: 1; transform: none; }
-@keyframes ovRevealFallback { to { opacity: 1; transform: none; } }
+/* animations.css hides these by default — make visible unless JS opted in */
+[data-reveal], [data-reveal="left"], [data-reveal="right"] { opacity: 1; transform: none; transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-stagger] > * { opacity: 1 !important; transform: none !important; }
+.reveal-ready [data-reveal]:not(.revealed) { opacity: 0; transform: translateY(28px); }
+.reveal-ready [data-reveal].revealed { opacity: 1; transform: none; }
 
 .skip-to-content { position: absolute; left: -9999px; top: 0; z-index: 999; padding: 0.7rem 1rem; background: var(--ov-pink); color: #fff; border-radius: 0 0 12px 0; }
 .skip-to-content:focus { left: 0; }
