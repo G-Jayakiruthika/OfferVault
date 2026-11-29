@@ -197,7 +197,7 @@
           compTd.appendChild(compStrong);
 
           const reasonTd = document.createElement('td');
-          reasonTd.textContent = entry.reason || 'Fraudulent offer letter';
+          reasonTd.textContent = entry.reason || (Array.isArray(entry.reasons) ? entry.reasons.map(r => r.replace(/_/g, ' ').toLowerCase()).join(', ') : '') || 'Fraudulent offer letter';
 
           const reportsTd = document.createElement('td');
           const reportsEl = document.createElement('span');
@@ -206,7 +206,8 @@
           reportsTd.appendChild(reportsEl);
 
           const dateTd = document.createElement('td');
-          dateTd.textContent = entry.addedAt ? new Date(entry.addedAt).toLocaleDateString() : 'Demo';
+          const when = entry.addedAt || entry.confirmedAt;
+          dateTd.textContent = when ? new Date(when).toLocaleDateString() : 'Demo';
 
           const statusTd = document.createElement('td');
           const statusBadge = document.createElement('span');

@@ -258,7 +258,7 @@
         const header = document.createElement('div');
         header.className = 'card__header';
         const company = document.createElement('strong');
-        company.textContent = report.company || 'Unknown Company';
+        company.textContent = report.company || report.companyName || (offers.find(o => o.id === report.offerId) || {}).companyName || 'Unknown Company';
         const statusBadge = document.createElement('span');
         statusBadge.className = `badge badge-${report.status === 'pending' ? 'warning' : report.status === 'confirmed' ? 'danger' : 'success'}`;
         statusBadge.textContent = report.status || 'pending';
@@ -287,7 +287,7 @@
           btn.addEventListener('click', () => {
             if (i === 2) {
               const bl = window.OfferVaultState.get('blacklist') || [];
-              bl.push({ companyName: report.company || report.companyName || report.reportedCompany, reportCount: 1, orn: report.orn, reason: report.description, addedAt: new Date().toISOString(), addedBy: user.id });
+              bl.push({ companyName: company.textContent, reportCount: 1, orn: report.orn, reason: report.description, addedAt: new Date().toISOString(), addedBy: user.id });
               window.OfferVaultState.set('blacklist', bl.slice());
             }
             const updated = (window.OfferVaultState.get('fraudReports') || []).map(r => r.id === report.id ? { ...r, status: i === 1 ? 'dismissed' : 'confirmed' } : r);

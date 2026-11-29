@@ -153,6 +153,7 @@ function getDemoFraudReports() {
     {
       id: 'fr1',
       offerId: 'off3',
+      companyName: 'GlobalSoft Technologies',
       reporterId: 'u1',
       reasonCode: 'FAKE_COMPANY',
       description: 'Company does not exist at registered address. GST number invalid.',
