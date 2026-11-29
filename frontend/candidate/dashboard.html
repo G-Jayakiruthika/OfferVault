@@ -239,6 +239,20 @@
     </main>
   </div>
 
+  <!-- Offer Detail Modal -->
+  <div id="offer-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="offer-modal-title">
+    <div class="modal__backdrop"></div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <h2 id="offer-modal-title" class="modal__title">Offer Details</h2>
+        <button class="modal__close" id="offer-modal-close" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal__body" id="offer-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Report Fraud Modal -->
   <div id="fraud-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="fraud-modal-title">
     <div class="modal__backdrop"></div>
@@ -304,6 +318,49 @@
       const badge = document.getElementById('consent-count-badge');
       window.OfferVaultUI.setText(badge, myConsent.length + ' pending');
 
+
+      const offerModal = document.getElementById('offer-modal');
+      function showOfferDetails(offer, flags) {
+        const body = document.getElementById('offer-modal-body');
+        body.innerHTML = '';
+        const rows = [
+          ['ORN', offer.orn || 'Pending'],
+          ['Company', offer.companyName || '—'],
+          ['Role', offer.role || '—'],
+          ['Salary band', window.OfferVaultVerification.salaryBandLabel(offer)],
+          ['Status', offer.status || '—'],
+          ['Joining date', offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—'],
+          ['Probation', offer.probationMonths ? offer.probationMonths + ' months' : '—'],
+          ['Location', offer.location || offer.workLocation || '—'],
+          ['SHA-256 fingerprint', offer.fingerprint || '—'],
+        ];
+        const dl = document.createElement('dl');
+        dl.style.cssText = 'display:grid;grid-template-columns:150px 1fr;gap:.6rem 1rem;margin:0;';
+        rows.forEach(([k, v]) => {
+          const dt = document.createElement('dt'); dt.textContent = k; dt.style.opacity = '.7';
+          const dd = document.createElement('dd'); dd.textContent = v; dd.style.cssText = 'margin:0;word-break:break-all;';
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        body.appendChild(dl);
+        const h = document.createElement('h3');
+        h.textContent = flags.length ? 'Risk flags (' + flags.length + ')' : 'Risk flags';
+        h.style.marginTop = '1.25rem';
+        body.appendChild(h);
+        if (!flags.length) {
+          const p = document.createElement('p'); p.textContent = '✅ No risk flags detected.'; body.appendChild(p);
+        }
+        flags.forEach(f => {
+          const d = document.createElement('div');
+          d.style.cssText = 'padding:.6rem .8rem;margin-top:.5rem;border-radius:10px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);';
+          const t = document.createElement('strong'); t.textContent = f.title || f.code;
+          const x = document.createElement('p'); x.textContent = f.description; x.style.margin = '.25rem 0 0';
+          d.appendChild(t); d.appendChild(x); body.appendChild(d);
+        });
+        window.OfferVaultUI.openModal(offerModal);
+      }
+      document.getElementById('offer-modal-close')?.addEventListener('click', () => window.OfferVaultUI.closeModal(offerModal));
+      offerModal?.querySelector('.modal__backdrop')?.addEventListener('click', () => window.OfferVaultUI.closeModal(offerModal));
+
       // Render offers table
       document.getElementById('offers-loading').hidden = true;
       const container = document.getElementById('offers-container');
@@ -353,9 +410,7 @@
           const viewBtn = document.createElement('button');
           viewBtn.className = 'btn btn-ghost btn--xs';
           viewBtn.textContent = 'View';
-          viewBtn.addEventListener('click', () => {
-            window.OfferVaultUI.toast('Offer detail view coming soon.', 'info');
-          });
+          viewBtn.addEventListener('click', () => showOfferDetails(offer, flags));
           actionTd.appendChild(viewBtn);
           tr.appendChild(actionTd);
           tbody.appendChild(tr);
