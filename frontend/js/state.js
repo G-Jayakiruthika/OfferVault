@@ -18,7 +18,7 @@ const STORAGE_KEY = 'offervault_v1';
 function getDefaultState() {
   return {
     currentUser: null,          // { id, name, email, role, avatar }
-    theme: 'light',             // 'light' | 'dark' | 'system'
+    theme: 'dark',              // 'light' | 'dark' | 'system'
     fontSize: 'default',        // 'default' | 'large' | 'larger'
     reduceMotion: false,
     highContrast: false,

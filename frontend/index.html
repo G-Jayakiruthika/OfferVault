@@ -486,6 +486,7 @@
     .footer__badge--gold  { color: var(--brand-gold); border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.07); }
     .footer__badge--green { color: #059669; border-color: rgba(5,150,105,0.3); background: rgba(5,150,105,0.07); }
   </style>
+  <link rel="stylesheet" href="css/theme.css" />
 </head>
 <body>
 
@@ -584,7 +585,22 @@
 
         <div class="hero__visual" aria-hidden="true">
           <div class="canvas-wrapper">
-            <!-- Three.js renders here via JS -->
+            <div class="orb3d">
+            <div class="ring3d ring3d--c"></div>
+            <div class="ring3d ring3d--a"></div>
+            <div class="ring3d ring3d--b"></div>
+            <div class="cube3d">
+              <span class="cube3d__face">eIDAS 2</span>
+              <span class="cube3d__face">NAITEI</span>
+              <span class="cube3d__face">ORN</span>
+              <span class="cube3d__face">SHA-256</span>
+              <span class="cube3d__face">ESCROW</span>
+              <span class="cube3d__face">GDPR</span>
+            </div>
+            <span class="float-chip float-chip--1">✓ ORN verified</span>
+            <span class="float-chip float-chip--2">🔒 Salary band ₹10–15 LPA</span>
+            <span class="float-chip float-chip--3">⚠ 3 Naitei flags caught</span>
+          </div>
           </div>
         </div>
       </div>
@@ -847,9 +863,7 @@
   <script src="js/accessibility.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-    integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOForo2y1D3i1PCFGpRQ37E+IOXfMBCzfvNJzmBQ=="
-    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
     /* ── Init ── */
@@ -944,7 +958,7 @@
       /* Octahedron — shield metaphor */
       const geo  = new THREE.OctahedronGeometry(1.2, 0);
       const mat  = new THREE.MeshStandardMaterial({
-        color      : 0xC9A84C,
+        color      : 0xff4fa3,
         metalness  : 0.6,
         roughness  : 0.3,
         wireframe  : false,
@@ -955,14 +969,14 @@
       scene.add(mesh);
 
       /* Wireframe overlay */
-      const wireMat  = new THREE.MeshBasicMaterial({ color: 0xC9A84C, wireframe: true, transparent: true, opacity: 0.2 });
+      const wireMat  = new THREE.MeshBasicMaterial({ color: 0xff4fa3, wireframe: true, transparent: true, opacity: 0.2 });
       const wireMesh = new THREE.Mesh(geo, wireMat);
       wireMesh.scale.setScalar(1.02);
       scene.add(wireMesh);
 
       /* Orbital ring */
       const ringGeo = new THREE.TorusGeometry(1.8, 0.015, 8, 80);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0x2563EB, transparent: true, opacity: 0.5 });
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
       const ring    = new THREE.Mesh(ringGeo, ringMat);
       ring.rotation.x = Math.PI / 3;
       scene.add(ring);
@@ -975,17 +989,17 @@
         pPositions[i] = (Math.random() - 0.5) * 10;
       }
       pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-      const pMat  = new THREE.PointsMaterial({ color: 0xC9A84C, size: 0.025, transparent: true, opacity: 0.5 });
+      const pMat  = new THREE.PointsMaterial({ color: 0xff4fa3, size: 0.025, transparent: true, opacity: 0.5 });
       const stars = new THREE.Points(pGeo, pMat);
       scene.add(stars);
 
       /* Lighting */
       const ambient = new THREE.AmbientLight(0xffffff, 0.4);
       scene.add(ambient);
-      const point = new THREE.PointLight(0xC9A84C, 2, 10);
+      const point = new THREE.PointLight(0xff4fa3, 2, 10);
       point.position.set(2, 2, 2);
       scene.add(point);
-      const point2 = new THREE.PointLight(0x2563EB, 1.5, 10);
+      const point2 = new THREE.PointLight(0x22d3ee, 1.5, 10);
       point2.position.set(-2, -2, 2);
       scene.add(point2);
 
