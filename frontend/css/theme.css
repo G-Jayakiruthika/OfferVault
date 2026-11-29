@@ -965,3 +965,7 @@ td .btn--xs { white-space: nowrap; }
   animation: ovRipple 0.6s ease-out forwards;
 }
 @keyframes ovRipple { to { transform: scale(2.6); opacity: 0; } }
+
+/* single vibrant dark theme: hide the (non-functional) light/dark switchers */
+#theme-toggle, .theme-btn { display: none !important; }
+.settings-section:has(.theme-btn) { display: none; }

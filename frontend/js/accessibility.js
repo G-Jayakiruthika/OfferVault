@@ -20,11 +20,8 @@ const { get: a11yGet, set: a11ySet, patch: a11yPatch, subscribe: a11ySubscribe }
  */
 function applyTheme(theme) {
   const root = document.documentElement;
-  let resolved = theme;
-
-  if (theme === 'system') {
-    resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
+  // OfferVault ships one vibrant dark theme; light/system modes are not offered.
+  let resolved = 'dark';
 
   root.setAttribute('data-theme', resolved);
 
