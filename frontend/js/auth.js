@@ -277,6 +277,12 @@ function logout() {
   window.location.href = '/index.html';
 }
 
+// Logout works from any page, regardless of page-specific wiring
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest && e.target.closest('#logout-btn, [data-logout]');
+  if (btn) { e.preventDefault(); logout(); }
+});
+
 /* =========================================================
    FORM WIRING HELPERS
    ========================================================= */

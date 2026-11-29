@@ -140,7 +140,12 @@ function setHighContrast(highContrast) {
  * Wires up all accessibility/display controls in the settings panel.
  * Safe to call multiple times — uses event delegation.
  */
+let _settingsWired = false;
+let _resetWired = false;
+
 function wireSettingsPanel() {
+  if (_settingsWired) return;
+  _settingsWired = true;
   // Theme buttons
   document.querySelectorAll('.theme-btn').forEach(btn => {
     btn.addEventListener('click', () => setTheme(btn.dataset.theme));
@@ -295,6 +300,8 @@ function renderContrastBadges(container) {
  * Wires up the "Reset Demo Data" button.
  */
 function wireResetButton() {
+  if (_resetWired) return;
+  _resetWired = true;
   document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
     if (confirm('Reset all demo data to defaults? This cannot be undone.')) {
       window.OfferVaultState.reset();
@@ -344,6 +351,7 @@ window.OfferVaultA11y = {
   setHighContrast,
   applyStoredPreferences,
   wireSettingsPanel,
+  wireResetButton,
   renderContrastBadges,
   initAccessibility,
   CONTRAST_PAIRS,
