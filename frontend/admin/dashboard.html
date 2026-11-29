@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <div id="settings-panel" class="settings-panel" hidden role="dialog" aria-modal="true" aria-label="Display & Accessibility settings">
+    <div class="settings-panel__header">
+      <h2 class="settings-panel__title">Display &amp; Accessibility</h2>
+      <button class="settings-panel__close" id="settings-close" aria-label="Close settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="settings-panel__body">
+      <section class="settings-section" aria-labelledby="theme-h"><h3 id="theme-h" class="settings-section__title">Theme</h3>
+        <div class="theme-switcher" role="group"><button class="theme-btn" data-theme="light" aria-pressed="false">☀️ Light</button><button class="theme-btn" data-theme="dark" aria-pressed="false">🌙 Dark</button><button class="theme-btn" data-theme="system" aria-pressed="false">🖥 System</button></div>
+      </section>
+      <section class="settings-section" aria-labelledby="font-h"><h3 id="font-h" class="settings-section__title">Font Size</h3>
+        <div class="font-size-switcher" role="group"><button class="font-size-btn" data-size="default" aria-pressed="false">Default</button><button class="font-size-btn" data-size="large" aria-pressed="false">Large</button><button class="font-size-btn" data-size="larger" aria-pressed="false">Larger</button></div>
+      </section>
+      <section class="settings-section">
+        <label class="settings-toggle-label"><span>Reduce Motion</span><button id="motion-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button></label>
+        <label class="settings-toggle-label"><span>High Contrast</span><button id="contrast-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button></label>
+      </section>
+      <section class="settings-section"><button id="reset-demo-btn" class="btn btn-outline btn--sm btn--full">Reset Demo Data</button></section>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" role="navigation" aria-label="Admin navigation">
+      <div class="sidebar__brand">
+        <a href="../index.html" aria-label="OfferVault home">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="sidebar__brand-text">OfferVault</span>
+        </a>
+      </div>
+      <div class="sidebar__user">
+        <div class="sidebar__avatar" data-user-avatar aria-hidden="true">A</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name" data-user-name>Admin</span>
+          <span class="sidebar__user-role badge badge-admin">Administrator</span>
+        </div>
+      </div>
+      <ul class="sidebar__nav" role="list">
+        <li><a href="dashboard.html" class="sidebar__link sidebar__link--active" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          Admin Dashboard
+        </a></li>
+        <li><a href="#users" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+          User Management
+        </a></li>
+        <li><a href="#fraud-queue" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg>
+          Fraud Reports
+          <span class="sidebar__badge" id="fraud-badge">0</span>
+        </a></li>
+        <li><a href="../pages/blacklist.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Blacklist Registry
+        </a></li>
+        <li><a href="#system-audit" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          System Audit
+        </a></li>
+      </ul>
+      <div class="sidebar__footer">
+        <button class="sidebar__link" id="settings-open-btn" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Display &amp; Accessibility
+        </button>
+        <button class="sidebar__link sidebar__link--danger" id="logout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7M13 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Admin Control Panel</h1>
+          <p class="page-subtitle">System-wide oversight, fraud review, and user management.</p>
+        </div>
+        <span class="badge badge-danger">Admin Access</span>
+      </header>
+
+      <!-- System Stats -->
+      <div class="stats-row">
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Total Users</span><span class="stat-card__value" id="stat-users">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Total Offers</span><span class="stat-card__value" id="stat-offers">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Fraud Reports</span><span class="stat-card__value" id="stat-fraud">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v5c0 4.97 3.4 9.63 8 11 4.6-1.37 8-6.03 8-11V7L12 2z" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Blacklisted</span><span class="stat-card__value" id="stat-blacklist">0</span></div>
+        </div>
+      </div>
+
+      <!-- User Management -->
+      <section id="users" class="section-card" aria-labelledby="users-heading">
+        <div class="section-card__header">
+          <h2 id="users-heading" class="section-card__title">User Management</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table" aria-label="All users">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Company</th>
+                <th scope="col">Joined</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Fraud Report Queue -->
+      <section id="fraud-queue" class="section-card" aria-labelledby="fraud-heading">
+        <div class="section-card__header">
+          <h2 id="fraud-heading" class="section-card__title">Fraud Report Queue</h2>
+          <span class="badge badge-danger" id="fraud-count">0 pending</span>
+        </div>
+        <div id="fraud-list"></div>
+        <div id="fraud-empty" hidden class="empty-state"><p>No fraud reports pending review.</p></div>
+      </section>
+
+      <!-- System Audit -->
+      <section id="system-audit" class="section-card" aria-labelledby="audit-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="audit-heading" class="section-card__title">System-Wide Audit Log</h2>
+          <span class="badge badge-info">ISO/IEC 27701</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table" aria-label="System audit log">
+            <thead>
+              <tr><th scope="col">Timestamp</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Details</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+        <div id="audit-empty" hidden class="empty-state"><p>No audit events recorded.</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultAuth.requireAuth('admin');
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (!user) return;
+
+      const nameEl = document.querySelector('[data-user-name]');
+      if (nameEl) nameEl.textContent = user.name || user.email;
+
+      // Load all state
+      const users = window.OfferVaultState.get('users') || [];
+      const offers = window.OfferVaultState.get('offers') || [];
+      const fraudReports = window.OfferVaultState.get('fraudReports') || [];
+      const blacklist = window.OfferVaultState.get('blacklist') || [];
+      const auditLogs = window.OfferVaultState.get('auditLogs') || [];
+
+      // Stats
+      document.getElementById('stat-users').textContent = users.length;
+      document.getElementById('stat-offers').textContent = offers.length;
+      document.getElementById('stat-fraud').textContent = fraudReports.length;
+      document.getElementById('stat-blacklist').textContent = blacklist.length;
+      const fraudBadge = document.getElementById('fraud-badge');
+      if (fraudBadge) fraudBadge.textContent = fraudReports.filter(r => r.status === 'pending').length;
+      const fraudCount = document.getElementById('fraud-count');
+      if (fraudCount) fraudCount.textContent = fraudReports.filter(r => r.status === 'pending').length + ' pending';
+
+      // Users table
+      const usersTbody = document.getElementById('users-tbody');
+      users.forEach(u => {
+        const tr = document.createElement('tr');
+        const roleClass = { candidate:'candidate', hr:'hr', company:'company', admin:'admin' }[u.role] || 'default';
+        [
+          u.name || '—',
+          u.email,
+          null, // badge
+          u.companyName || '—',
+          u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Demo',
+        ].forEach((text, i) => {
+          const td = document.createElement('td');
+          if (i === 2) {
+            const span = document.createElement('span');
+            span.className = `badge badge-${roleClass}`;
+            span.textContent = u.role;
+            td.appendChild(span);
+          } else {
+            td.textContent = text;
+          }
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement('td');
+        const suspendBtn = document.createElement('button');
+        suspendBtn.className = 'btn btn-outline btn--xs';
+        suspendBtn.textContent = u.suspended ? 'Unsuspend' : 'Suspend';
+        suspendBtn.setAttribute('aria-label', `${u.suspended ? 'Unsuspend' : 'Suspend'} ${u.email}`);
+        suspendBtn.addEventListener('click', () => {
+          const updatedUsers = users.map(uu => uu.id === u.id ? { ...uu, suspended: !uu.suspended } : uu);
+          window.OfferVaultState.set('users', updatedUsers);
+          window.OfferVaultUI.toast(`User ${u.email} ${u.suspended ? 'unsuspended' : 'suspended'}.`, 'warning');
+          suspendBtn.textContent = u.suspended ? 'Suspend' : 'Unsuspend';
+          u.suspended = !u.suspended;
+        });
+        actionTd.appendChild(suspendBtn);
+        tr.appendChild(actionTd);
+        usersTbody.appendChild(tr);
+      });
+
+      // Fraud reports
+      const fraudList = document.getElementById('fraud-list');
+      const fraudEmpty = document.getElementById('fraud-empty');
+      fraudEmpty.hidden = fraudReports.length > 0;
+
+      fraudReports.forEach(report => {
+        const card = document.createElement('div');
+        card.className = 'card card--bordered';
+        card.style.marginBottom = '1rem';
+        card.style.padding = '1rem';
+
+        const header = document.createElement('div');
+        header.className = 'card__header';
+        const company = document.createElement('strong');
+        company.textContent = report.company || 'Unknown Company';
+        const statusBadge = document.createElement('span');
+        statusBadge.className = `badge badge-${report.status === 'pending' ? 'warning' : report.status === 'confirmed' ? 'danger' : 'success'}`;
+        statusBadge.textContent = report.status || 'pending';
+        header.appendChild(company);
+        header.appendChild(statusBadge);
+
+        const body = document.createElement('div');
+        body.className = 'card__body';
+        const desc = document.createElement('p');
+        desc.textContent = report.description || 'No description provided.';
+        const orn = document.createElement('code');
+        orn.textContent = report.orn || 'ORN not provided';
+        body.appendChild(desc);
+        body.appendChild(orn);
+
+        const actions = document.createElement('div');
+        actions.className = 'card__actions';
+        actions.style.marginTop = '0.75rem';
+        actions.style.display = 'flex';
+        actions.style.gap = '0.5rem';
+
+        ['Confirm Fraud', 'Dismiss', 'Add to Blacklist'].forEach((label, i) => {
+          const btn = document.createElement('button');
+          btn.className = `btn btn--xs ${i === 0 ? 'btn-danger' : i === 1 ? 'btn-ghost' : 'btn-primary'}`;
+          btn.textContent = label;
+          btn.addEventListener('click', () => {
+            if (i === 2) {
+              const bl = window.OfferVaultState.get('blacklist') || [];
+              bl.push({ company: report.company, orn: report.orn, reason: report.description, addedAt: new Date().toISOString(), addedBy: user.id });
+              window.OfferVaultState.set('blacklist', bl);
+            }
+            const updated = (window.OfferVaultState.get('fraudReports') || []).map(r => r.id === report.id ? { ...r, status: i === 1 ? 'dismissed' : 'confirmed' } : r);
+            window.OfferVaultState.set('fraudReports', updated);
+            window.OfferVaultUI.toast(`Report ${i === 1 ? 'dismissed' : 'confirmed'}${i === 2 ? ' and blacklisted' : ''}.`, i === 1 ? 'info' : 'warning');
+            card.style.opacity = '0.5';
+            actions.querySelectorAll('button').forEach(b => b.disabled = true);
+          });
+          actions.appendChild(btn);
+        });
+
+        card.appendChild(header);
+        card.appendChild(body);
+        card.appendChild(actions);
+        fraudList.appendChild(card);
+      });
+
+      // Audit log
+      const auditTbody = document.getElementById('audit-tbody');
+      const auditEmpty = document.getElementById('audit-empty');
+      auditEmpty.hidden = auditLogs.length > 0;
+
+      auditLogs.slice().reverse().slice(0, 100).forEach(log => {
+        const tr = document.createElement('tr');
+        [
+          new Date(log.timestamp).toLocaleString(),
+          log.action || log.event || '—',
+          log.actor || log.actorId || '—',
+          log.target || log.orn || log.note || '—'
+        ].forEach(text => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        auditTbody.appendChild(tr);
+      });
+
+      // Settings
+      const settingsPanel = document.getElementById('settings-panel');
+      document.getElementById('settings-open-btn')?.addEventListener('click', () => { settingsPanel.hidden = false; });
+      document.getElementById('settings-close')?.addEventListener('click', () => { settingsPanel.hidden = true; });
+      window.OfferVaultA11y.wireSettingsPanel();
+      window.OfferVaultA11y.wireResetButton();
+      document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy & Data Rights — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookie-banner" class="cookie-banner" role="alertdialog" aria-label="Cookie consent" aria-live="polite" hidden>
+    <div class="cookie-banner__content">
+      <p>We use strictly necessary cookies to operate OfferVault. We do <strong>not</strong> use tracking or advertising cookies. By continuing, you accept our <a href="#cookies">cookie policy</a>.</p>
+      <div class="cookie-banner__actions">
+        <button class="btn btn-primary btn--sm" id="cookie-accept">Accept Necessary Only</button>
+        <button class="btn btn-ghost btn--sm" id="cookie-decline">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>OfferVault</span>
+      </a>
+      <ul class="navbar__links" role="list">
+        <li><a href="verification.html" class="navbar__link">Verify</a></li>
+        <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
+        <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
+        <li><a href="privacy.html" class="navbar__link" aria-current="page">Privacy</a></li>
+      </ul>
+      <div class="navbar__actions">
+        <a href="../auth/login.html" class="btn btn-ghost btn--sm" id="nav-login">Login</a>
+        <a href="../auth/signup.html" class="btn btn-primary btn--sm">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-hero page-hero--privacy" aria-labelledby="privacy-title">
+      <div class="container">
+        <div class="page-hero__content">
+          <div class="badge badge-success">ISO/IEC 27701</div>
+          <h1 id="privacy-title" class="page-hero__title">Privacy &amp; Data Rights</h1>
+          <p class="page-hero__desc">OfferVault is built on privacy-by-design principles aligned with ISO/IEC 27701 Privacy Information Management, EU GDPR, and India's DPDP Act 2023. Exercise your data rights below.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="padding-top:3rem;padding-bottom:3rem;">
+
+      <!-- Tabs -->
+      <div class="tab-list" role="tablist" aria-label="Privacy sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-overview" id="tab-btn-overview" data-tab="overview">Overview</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-rights" id="tab-btn-rights" data-tab="rights" tabindex="-1">Your Rights</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-consent" id="tab-btn-consent" data-tab="consent" tabindex="-1">Consent Controls</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cookies" id="tab-btn-cookies" data-tab="cookies" tabindex="-1">Cookies</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-data" id="tab-btn-data" data-tab="data" tabindex="-1">My Data</button>
+      </div>
+
+      <!-- Tab: Overview -->
+      <div id="tab-overview" role="tabpanel" aria-labelledby="tab-btn-overview" class="tab-panel active" data-reveal>
+        <div class="section-card">
+          <h2 class="section-card__title">Privacy Information Management</h2>
+          <p>OfferVault follows ISO/IEC 27701 — the international standard for Privacy Information Management Systems (PIMS) — to manage personal data securely and transparently.</p>
+          <div class="framework-grid" style="margin-top:1.5rem;">
+            <div class="framework-card">
+              <h3>Data Minimization</h3>
+              <p>We collect only what is necessary. Salary figures are stored as bands, not exact values. Names are pseudonymized in audit logs.</p>
+            </div>
+            <div class="framework-card">
+              <h3>Purpose Limitation</h3>
+              <p>Your data is used only for offer verification, fraud detection, and consent-based sharing. Never sold to advertisers.</p>
+            </div>
+            <div class="framework-card">
+              <h3>Storage Limitation</h3>
+              <p>Personal data is retained for the minimum duration necessary. Demo data is session-local and resets on demand.</p>
+            </div>
+            <div class="framework-card">
+              <h3>Integrity &amp; Confidentiality</h3>
+              <p>Passwords hashed with Argon2id. Offer fingerprints use SHA-256. All sensitive fields encrypted at rest.</p>
+            </div>
+          </div>
+          <div style="margin-top:2rem;">
+            <h3>Applicable Frameworks</h3>
+            <ul style="margin-top:0.5rem;padding-left:1.5rem;">
+              <li><strong>ISO/IEC 27701:2019</strong> — Privacy Information Management System</li>
+              <li><strong>EU GDPR (2016/679)</strong> — General Data Protection Regulation</li>
+              <li><strong>EU eIDAS 2 (910/2014 as amended)</strong> — Electronic Identification and Trust Services with EUDI Wallet</li>
+              <li><strong>India DPDP Act 2023</strong> — Digital Personal Data Protection Act</li>
+              <li><strong>Japan Act on the Protection of Personal Information (APPI)</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Your Rights -->
+      <div id="tab-rights" role="tabpanel" aria-labelledby="tab-btn-rights" class="tab-panel" hidden data-reveal>
+        <div class="section-card">
+          <h2 class="section-card__title">Your Data Rights</h2>
+          <p>Under GDPR, DPDP Act, and ISO/IEC 27701, you have the following rights:</p>
+          <div class="rights-grid" style="margin-top:1.5rem;">
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">👁️</div>
+              <h3>Right to Access</h3>
+              <p>Request a copy of all personal data we hold about you.</p>
+              <button class="btn btn-ghost btn--sm" data-right="access" id="right-access-btn">Request Data Copy</button>
+            </div>
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">✏️</div>
+              <h3>Right to Rectification</h3>
+              <p>Correct inaccurate or incomplete personal data in your profile.</p>
+              <a href="../auth/login.html" class="btn btn-ghost btn--sm">Edit Profile</a>
+            </div>
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">🗑️</div>
+              <h3>Right to Erasure</h3>
+              <p>Request deletion of your account and all associated personal data.</p>
+              <button class="btn btn-danger btn--sm" data-right="erasure" id="right-erasure-btn">Request Deletion</button>
+            </div>
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">⏸️</div>
+              <h3>Right to Restrict Processing</h3>
+              <p>Temporarily halt processing of your data while a complaint is pending.</p>
+              <button class="btn btn-ghost btn--sm" data-right="restrict" id="right-restrict-btn">Request Restriction</button>
+            </div>
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">📦</div>
+              <h3>Right to Data Portability</h3>
+              <p>Receive your data in a machine-readable format (JSON).</p>
+              <button class="btn btn-primary btn--sm" id="export-btn">Download My Data (JSON)</button>
+            </div>
+            <div class="right-card">
+              <div class="right-card__icon" aria-hidden="true">🚫</div>
+              <h3>Right to Object</h3>
+              <p>Object to processing of your data for specific purposes.</p>
+              <button class="btn btn-ghost btn--sm" id="object-btn">Submit Objection</button>
+            </div>
+          </div>
+          <div id="rights-action-result" aria-live="polite" style="margin-top:1rem;"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Consent Controls -->
+      <div id="tab-consent" role="tabpanel" aria-labelledby="tab-btn-consent" class="tab-panel" hidden data-reveal>
+        <div class="section-card">
+          <h2 class="section-card__title">EU eIDAS 2 Selective Disclosure Controls</h2>
+          <p>Under EU eIDAS 2 / EUDI Wallet model, you control exactly which fields are shared with HR teams. Toggle any field below — changes take effect immediately.</p>
+          <div id="consent-fields-container" style="margin-top:1.5rem;">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <div class="section-card" style="margin-top:2rem;">
+          <h2 class="section-card__title">Marketing &amp; Communication Preferences</h2>
+          <div class="consent-toggles">
+            <label class="consent-toggle">
+              <span>System notifications (offer status, consent requests)</span>
+              <input type="checkbox" id="notif-system" checked aria-describedby="notif-system-desc">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <span id="notif-system-desc" class="sr-only">Required for core functionality</span>
+            <label class="consent-toggle">
+              <span>Weekly digest emails</span>
+              <input type="checkbox" id="notif-digest" aria-describedby="notif-digest-desc">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <span id="notif-digest-desc" class="sr-only">Optional weekly summary email</span>
+            <label class="consent-toggle">
+              <span>Product updates &amp; new features</span>
+              <input type="checkbox" id="notif-product">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <button class="btn btn-primary" style="margin-top:1rem;" id="save-prefs-btn">Save Preferences</button>
+        </div>
+      </div>
+
+      <!-- Tab: Cookies -->
+      <div id="tab-cookies" role="tabpanel" aria-labelledby="tab-btn-cookies" class="tab-panel" id="cookies" hidden data-reveal>
+        <div class="section-card">
+          <h2 class="section-card__title">Cookie Policy</h2>
+          <p>OfferVault uses cookies in accordance with the EU ePrivacy Directive and GDPR. We do <strong>not</strong> use tracking, advertising, or third-party analytics cookies.</p>
+          <table class="data-table" style="margin-top:1.5rem;">
+            <thead>
+              <tr>
+                <th scope="col">Cookie Name</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Duration</th>
+                <th scope="col">Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ov_session</code></td>
+                <td>Authentication session token</td>
+                <td>24 hours</td>
+                <td><span class="badge badge-success">Required</span></td>
+              </tr>
+              <tr>
+                <td><code>ov_theme</code></td>
+                <td>User interface theme preference (light/dark)</td>
+                <td>1 year</td>
+                <td><span class="badge badge-info">Functional</span></td>
+              </tr>
+              <tr>
+                <td><code>ov_a11y</code></td>
+                <td>Accessibility preferences (font size, contrast)</td>
+                <td>1 year</td>
+                <td><span class="badge badge-info">Functional</span></td>
+              </tr>
+              <tr>
+                <td><code>ov_cookie_consent</code></td>
+                <td>Records your cookie consent decision</td>
+                <td>1 year</td>
+                <td><span class="badge badge-success">Required</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:1.5rem;">
+            <h3>No Third-Party Cookies</h3>
+            <p>We do not use Google Analytics, Facebook Pixel, or any other third-party tracking scripts. All functionality is first-party.</p>
+          </div>
+          <button class="btn btn-ghost" style="margin-top:1rem;" id="reset-cookie-btn">Reset Cookie Consent</button>
+        </div>
+      </div>
+
+      <!-- Tab: My Data -->
+      <div id="tab-data" role="tabpanel" aria-labelledby="tab-btn-data" class="tab-panel" hidden data-reveal>
+        <div class="section-card">
+          <h2 class="section-card__title">My Personal Data</h2>
+          <div id="my-data-container">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <div class="section-card" style="margin-top:2rem;">
+          <h2 class="section-card__title">Unsubscribe</h2>
+          <p>To unsubscribe from all OfferVault communications, click below. This does not delete your account.</p>
+          <button class="btn btn-ghost" id="unsubscribe-btn">Unsubscribe from All Communications</button>
+        </div>
+        <div class="section-card" style="margin-top:2rem;" style="border:1px solid var(--danger);">
+          <h2 class="section-card__title" style="color:var(--danger);">Danger Zone</h2>
+          <p>Permanently delete your account and all associated data. This action cannot be undone and will remove your offers, consent records, and audit history.</p>
+          <button class="btn btn-danger" id="delete-account-btn">Delete My Account</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__copy">© 2026 OfferVault</span>
+      <div class="footer__badges">
+        <span class="badge badge-info">EU GDPR</span>
+        <span class="badge badge-secondary">India DPDP</span>
+        <span class="badge badge-success">ISO/IEC 27701</span>
+        <span class="badge badge-primary">eIDAS 2</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (user) {
+        const loginBtn = document.getElementById('nav-login');
+        if (loginBtn) { loginBtn.textContent = 'Dashboard'; loginBtn.href = `../${user.role}/dashboard.html`; }
+      }
+
+      // Cookie banner
+      const cookieConsent = localStorage.getItem('ov_cookie_consent');
+      if (!cookieConsent) {
+        document.getElementById('cookie-banner').hidden = false;
+      }
+      document.getElementById('cookie-accept')?.addEventListener('click', () => {
+        localStorage.setItem('ov_cookie_consent', 'necessary_only');
+        document.getElementById('cookie-banner').hidden = true;
+        window.OfferVaultUI.toast('Cookie preferences saved.', 'success');
+      });
+      document.getElementById('cookie-decline')?.addEventListener('click', () => {
+        localStorage.setItem('ov_cookie_consent', 'declined');
+        document.getElementById('cookie-banner').hidden = true;
+      });
+      document.getElementById('reset-cookie-btn')?.addEventListener('click', () => {
+        localStorage.removeItem('ov_cookie_consent');
+        document.getElementById('cookie-banner').hidden = false;
+        window.OfferVaultUI.toast('Cookie consent reset. Banner will reappear.', 'info');
+      });
+
+      // Tab switching
+      const tabBtns = document.querySelectorAll('.tab-btn[role="tab"]');
+      const tabPanels = document.querySelectorAll('.tab-panel[role="tabpanel"]');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); b.setAttribute('tabindex', '-1'); });
+          tabPanels.forEach(p => { p.classList.remove('active'); p.hidden = true; });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          btn.removeAttribute('tabindex');
+          const panel = document.getElementById(`tab-${btn.dataset.tab}`);
+          if (panel) { panel.classList.add('active'); panel.hidden = false; }
+        });
+        btn.addEventListener('keydown', e => {
+          const idx = Array.from(tabBtns).indexOf(btn);
+          if (e.key === 'ArrowRight') { e.preventDefault(); tabBtns[(idx + 1) % tabBtns.length]?.click(); tabBtns[(idx + 1) % tabBtns.length]?.focus(); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length]?.click(); tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length]?.focus(); }
+        });
+      });
+
+      // Consent fields (eIDAS 2 selective disclosure)
+      const consentContainer = document.getElementById('consent-fields-container');
+      if (consentContainer && window.OfferVaultConsent) {
+        const fields = window.OfferVaultConsent.DISCLOSABLE_FIELDS || [];
+        const currentConsent = window.OfferVaultState.get('userConsent') || {};
+        const togglesWrapper = document.createElement('div');
+        togglesWrapper.className = 'consent-toggles';
+        fields.forEach(f => {
+          const label = document.createElement('label');
+          label.className = 'consent-toggle';
+          const name = document.createElement('span');
+          name.textContent = f.label;
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.checked = currentConsent[f.key] !== false;
+          input.dataset.field = f.key;
+          const track = document.createElement('span');
+          track.className = 'toggle-track';
+          track.setAttribute('aria-hidden', 'true');
+          label.appendChild(name);
+          label.appendChild(input);
+          label.appendChild(track);
+          togglesWrapper.appendChild(label);
+          input.addEventListener('change', () => {
+            const consent = window.OfferVaultState.get('userConsent') || {};
+            consent[f.key] = input.checked;
+            window.OfferVaultState.set('userConsent', consent);
+            window.OfferVaultUI.toast(`${f.label} sharing ${input.checked ? 'enabled' : 'disabled'}.`, 'success');
+          });
+        });
+        consentContainer.appendChild(togglesWrapper);
+      } else {
+        const p = document.createElement('p');
+        p.textContent = 'Log in as a candidate to manage your selective disclosure consent settings.';
+        p.className = 'section-desc';
+        consentContainer?.appendChild(p);
+      }
+
+      // Save communication preferences
+      document.getElementById('save-prefs-btn')?.addEventListener('click', () => {
+        const prefs = {
+          system: document.getElementById('notif-system')?.checked,
+          digest: document.getElementById('notif-digest')?.checked,
+          product: document.getElementById('notif-product')?.checked,
+        };
+        localStorage.setItem('ov_comm_prefs', JSON.stringify(prefs));
+        window.OfferVaultUI.toast('Communication preferences saved.', 'success');
+      });
+
+      // Load saved communication preferences
+      const savedPrefs = localStorage.getItem('ov_comm_prefs');
+      if (savedPrefs) {
+        try {
+          const prefs = JSON.parse(savedPrefs);
+          if (document.getElementById('notif-system')) document.getElementById('notif-system').checked = prefs.system ?? true;
+          if (document.getElementById('notif-digest')) document.getElementById('notif-digest').checked = prefs.digest ?? false;
+          if (document.getElementById('notif-product')) document.getElementById('notif-product').checked = prefs.product ?? false;
+        } catch {}
+      }
+
+      // Data rights actions
+      document.getElementById('export-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in to export your data.', 'error'); return; }
+        const exportData = {
+          profile: { email: user.email, role: user.role, name: user.name },
+          offers: (window.OfferVaultState.get('offers') || []).filter(o => o.candidateEmail === user.email),
+          consentSettings: window.OfferVaultState.get('userConsent') || {},
+          exportedAt: new Date().toISOString(),
+          notice: 'This export is provided under GDPR Art. 20 Right to Data Portability and India DPDP Act 2023 §13.',
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `offervault-data-export-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        window.OfferVaultUI.toast('Data export downloaded.', 'success');
+      });
+
+      document.getElementById('right-access-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
+        const resultEl = document.getElementById('rights-action-result');
+        const div = document.createElement('div');
+        div.className = 'verification-result verification-result--info';
+        const p = document.createElement('p');
+        p.textContent = `Access request submitted for ${user.email}. In a production environment, you would receive a full data report within 30 days per GDPR Art. 15.`;
+        div.appendChild(p);
+        resultEl.innerHTML = '';
+        resultEl.appendChild(div);
+      });
+
+      document.getElementById('right-erasure-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
+        if (confirm('This will permanently delete your account and all associated data. Continue?')) {
+          window.OfferVaultUI.toast('Erasure request submitted. Account will be deleted within 30 days per GDPR Art. 17.', 'success');
+        }
+      });
+
+      document.getElementById('right-restrict-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
+        window.OfferVaultUI.toast('Processing restriction request submitted. We will halt non-essential processing within 72 hours.', 'info');
+      });
+
+      document.getElementById('object-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
+        window.OfferVaultUI.toast('Objection noted. Our Data Protection Officer will review within 30 days.', 'info');
+      });
+
+      // My Data tab
+      const myDataContainer = document.getElementById('my-data-container');
+      if (myDataContainer) {
+        if (user) {
+          const dl = document.createElement('dl');
+          dl.className = 'verify-details';
+          const fields = [
+            ['Name', user.name],
+            ['Email', user.email],
+            ['Role', user.role],
+            ['Company', user.companyName || '—'],
+            ['Account Created', 'Demo account'],
+            ['Data Location', 'Browser localStorage (demo mode)'],
+            ['Encryption', 'Argon2id (password) + SHA-256 (fingerprints)'],
+          ];
+          fields.forEach(([k, v]) => {
+            const dt = document.createElement('dt');
+            dt.textContent = k;
+            const dd = document.createElement('dd');
+            dd.textContent = v;
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+          });
+          myDataContainer.appendChild(dl);
+        } else {
+          const p = document.createElement('p');
+          p.className = 'section-desc';
+          p.textContent = 'Log in to view your personal data summary.';
+          myDataContainer.appendChild(p);
+          const a = document.createElement('a');
+          a.href = '../auth/login.html';
+          a.className = 'btn btn-primary';
+          a.style.marginTop = '1rem';
+          a.textContent = 'Login';
+          myDataContainer.appendChild(a);
+        }
+      }
+
+      document.getElementById('unsubscribe-btn')?.addEventListener('click', () => {
+        const prefs = { system: false, digest: false, product: false };
+        localStorage.setItem('ov_comm_prefs', JSON.stringify(prefs));
+        ['notif-system','notif-digest','notif-product'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
+        window.OfferVaultUI.toast('Unsubscribed from all communications.', 'success');
+      });
+
+      document.getElementById('delete-account-btn')?.addEventListener('click', () => {
+        if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
+        if (confirm('Delete your account permanently? This cannot be undone.')) {
+          window.OfferVaultState.set('currentUser', null);
+          window.OfferVaultUI.toast('Account deletion requested. You will be logged out.', 'success');
+          setTimeout(() => { window.location.href = '../index.html'; }, 2000);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

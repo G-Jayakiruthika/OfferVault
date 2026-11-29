@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Dashboard — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Settings Panel -->
+  <div id="settings-panel" class="settings-panel" hidden role="dialog" aria-modal="true" aria-label="Display & Accessibility settings">
+    <div class="settings-panel__header">
+      <h2 class="settings-panel__title">Display &amp; Accessibility</h2>
+      <button class="settings-panel__close" id="settings-close" aria-label="Close settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="settings-panel__body">
+      <section class="settings-section" aria-labelledby="theme-heading">
+        <h3 id="theme-heading" class="settings-section__title">Theme</h3>
+        <div class="theme-switcher" role="group" aria-label="Choose theme">
+          <button class="theme-btn" data-theme="light" aria-pressed="false">☀️ Light</button>
+          <button class="theme-btn" data-theme="dark" aria-pressed="false">🌙 Dark</button>
+          <button class="theme-btn" data-theme="system" aria-pressed="false">🖥 System</button>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="font-heading">
+        <h3 id="font-heading" class="settings-section__title">Font Size</h3>
+        <div class="font-size-switcher" role="group" aria-label="Choose font size">
+          <button class="font-size-btn" data-size="default" aria-pressed="false">Default</button>
+          <button class="font-size-btn" data-size="large" aria-pressed="false">Large</button>
+          <button class="font-size-btn" data-size="larger" aria-pressed="false">Larger</button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <label class="settings-toggle-label">
+          <span>Reduce Motion</span>
+          <button id="motion-toggle" class="toggle-btn" role="switch" aria-checked="false">
+            <span class="toggle-thumb"></span>
+          </button>
+        </label>
+        <label class="settings-toggle-label">
+          <span>High Contrast</span>
+          <button id="contrast-toggle" class="toggle-btn" role="switch" aria-checked="false">
+            <span class="toggle-thumb"></span>
+          </button>
+        </label>
+      </section>
+      <section class="settings-section">
+        <button id="reset-demo-btn" class="btn btn-outline btn--sm btn--full">Reset Demo Data</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="Candidate navigation">
+      <div class="sidebar__brand">
+        <a href="../index.html" aria-label="OfferVault home">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0D1B2A"/>
+            <path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/>
+            <path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="sidebar__brand-text">OfferVault</span>
+        </a>
+      </div>
+
+      <div class="sidebar__user">
+        <div class="sidebar__avatar" data-user-avatar aria-hidden="true">C</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name" data-user-name>Candidate</span>
+          <span class="sidebar__user-role badge badge-candidate">Candidate</span>
+        </div>
+      </div>
+
+      <ul class="sidebar__nav" role="list">
+        <li><a href="dashboard.html" class="sidebar__link sidebar__link--active" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          Dashboard
+        </a></li>
+        <li><a href="#my-offers" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L22 7V17L12 22L2 17V7L12 2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          My Offers
+        </a></li>
+        <li><a href="#consent" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M9 12.5L11 14.5L15 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Consent Requests
+          <span class="sidebar__badge" id="consent-badge" aria-label="pending requests">0</span>
+        </a></li>
+        <li><a href="#lifecycle" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></svg>
+          Lifecycle Tracker
+        </a></li>
+        <li><a href="../pages/verification.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 20H3V4h18v7M15 20l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Verify an Offer
+        </a></li>
+        <li><a href="../pages/blacklist.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Blacklist
+        </a></li>
+      </ul>
+
+      <div class="sidebar__footer">
+        <button class="sidebar__link" id="settings-open-btn" aria-expanded="false" aria-controls="settings-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Display &amp; Accessibility
+        </button>
+        <button class="sidebar__link sidebar__link--danger" id="logout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7M13 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">My Offer Dashboard</h1>
+          <p class="page-subtitle">Track, verify and control your offer letters with confidence.</p>
+        </div>
+        <button class="btn btn-primary" id="report-fraud-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="2"/></svg>
+          Report Fraud
+        </button>
+      </header>
+
+      <!-- Stat Cards -->
+      <div class="stats-row" aria-label="Offer statistics">
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L22 7V17L12 22L2 17V7L12 2Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </div>
+          <div class="stat-card__body">
+            <span class="stat-card__label">Total Offers</span>
+            <span class="stat-card__value" id="stat-total">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--green" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </div>
+          <div class="stat-card__body">
+            <span class="stat-card__label">Verified</span>
+            <span class="stat-card__value" id="stat-verified">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--amber" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-card__body">
+            <span class="stat-card__label">Pending Review</span>
+            <span class="stat-card__value" id="stat-pending">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--purple" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M5 12H2M22 12h-3M12 5V2M12 22v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-card__body">
+            <span class="stat-card__label">Consent Requests</span>
+            <span class="stat-card__value" id="stat-consent">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Offers Table -->
+      <section id="my-offers" class="section-card" aria-labelledby="offers-heading">
+        <div class="section-card__header">
+          <h2 id="offers-heading" class="section-card__title">My Offer Letters</h2>
+          <div class="section-card__actions">
+            <input type="search" class="form-input form-input--sm" id="offer-search" placeholder="Search offers…" aria-label="Search offers">
+          </div>
+        </div>
+
+        <div id="offers-loading" role="status" aria-label="Loading offers">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+
+        <div id="offers-container" hidden>
+          <div class="table-responsive">
+            <table class="table" aria-label="My offer letters">
+              <thead>
+                <tr>
+                  <th scope="col">ORN</th>
+                  <th scope="col">Company</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">CTC (Band)</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Naitei Flags</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="offers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="offers-empty" hidden class="empty-state" role="status">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L22 7V17L12 22L2 17V7L12 2Z" stroke="var(--text-tertiary)" stroke-width="1.5"/></svg>
+          <p>No offer letters yet.</p>
+          <a href="../pages/verification.html" class="btn btn-primary btn--sm">Verify Your First Offer</a>
+        </div>
+      </section>
+
+      <!-- Consent Requests -->
+      <section id="consent" class="section-card" aria-labelledby="consent-heading">
+        <div class="section-card__header">
+          <h2 id="consent-heading" class="section-card__title">Consent Requests</h2>
+          <span class="badge badge-warning" id="consent-count-badge">0 pending</span>
+        </div>
+        <div id="consent-list"></div>
+        <div id="consent-empty" hidden class="empty-state" role="status">
+          <p>No pending consent requests.</p>
+        </div>
+      </section>
+
+      <!-- Lifecycle Tracker -->
+      <section id="lifecycle" class="section-card" aria-labelledby="lifecycle-heading">
+        <div class="section-card__header">
+          <h2 id="lifecycle-heading" class="section-card__title">Offer Lifecycle</h2>
+        </div>
+        <div id="lifecycle-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Report Fraud Modal -->
+  <div id="fraud-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="fraud-modal-title">
+    <div class="modal__backdrop"></div>
+    <div class="modal__content">
+      <div class="modal__header">
+        <h2 id="fraud-modal-title" class="modal__title">Report Fraudulent Offer</h2>
+        <button class="modal__close" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="fraud-form" class="modal__body" novalidate>
+        <div class="form-group">
+          <label for="fraud-company" class="form-label">Company Name *</label>
+          <input type="text" id="fraud-company" class="form-input" required placeholder="Fake company name">
+        </div>
+        <div class="form-group">
+          <label for="fraud-orn" class="form-label">ORN (if known)</label>
+          <input type="text" id="fraud-orn" class="form-input" placeholder="ORN-XXXX-XXXX-XXXX-XXXX">
+        </div>
+        <div class="form-group">
+          <label for="fraud-desc" class="form-label">Description *</label>
+          <textarea id="fraud-desc" class="form-textarea" rows="4" required placeholder="Describe the fraudulent activity…"></textarea>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn-ghost modal__close-btn">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultAuth.requireAuth('candidate');
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (!user) return;
+
+      // Load offers
+      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const myOffers = (offers || []).filter(o => o.candidateId === user.id);
+
+      // Update stats
+      document.getElementById('stat-total').textContent = myOffers.length;
+      document.getElementById('stat-verified').textContent = myOffers.filter(o => o.status === 'verified').length;
+      document.getElementById('stat-pending').textContent = myOffers.filter(o => o.status === 'pending' || o.status === 'submitted').length;
+
+      // Load consent requests
+      const consentRequests = window.OfferVaultState.get('consentRequests') || [];
+      const myConsent = consentRequests.filter(r => r.candidateId === user.id && r.status === 'pending');
+      document.getElementById('stat-consent').textContent = myConsent.length;
+      document.getElementById('consent-badge').textContent = myConsent.length;
+
+      const badge = document.getElementById('consent-count-badge');
+      window.OfferVaultUI.setText(badge, myConsent.length + ' pending');
+
+      // Render offers table
+      document.getElementById('offers-loading').hidden = true;
+      const container = document.getElementById('offers-container');
+      const tbody = document.getElementById('offers-tbody');
+      const empty = document.getElementById('offers-empty');
+
+      if (myOffers.length === 0) {
+        empty.hidden = false;
+      } else {
+        container.hidden = false;
+        myOffers.forEach(offer => {
+          const tr = document.createElement('tr');
+          const statusClass = { verified: 'success', pending: 'warning', rejected: 'danger', submitted: 'info', revoked: 'danger' }[offer.status] || 'default';
+          const flags = window.OfferVaultVerification.naiteiDiffScan(offer);
+          const flagText = flags.length > 0 ? `⚠️ ${flags.length} flag${flags.length > 1 ? 's' : ''}` : '✅ Clear';
+
+          // Build cells safely using textContent
+          const cells = [
+            { text: offer.orn || 'Pending', cls: 'orn-badge' },
+            { text: offer.companyName },
+            { text: offer.role },
+            { text: window.OfferVaultVerification.computeSalaryBand(offer.ctcLpa).label },
+            { text: offer.status, badge: statusClass },
+            { text: flagText },
+          ];
+
+          cells.forEach(cell => {
+            const td = document.createElement('td');
+            if (cell.badge) {
+              const span = document.createElement('span');
+              span.className = `badge badge-${cell.badge}`;
+              span.textContent = cell.text;
+              td.appendChild(span);
+            } else if (cell.cls) {
+              const code = document.createElement('code');
+              code.className = cell.cls;
+              code.textContent = cell.text;
+              td.appendChild(code);
+            } else {
+              td.textContent = cell.text;
+            }
+            tr.appendChild(td);
+          });
+
+          // Actions
+          const actionTd = document.createElement('td');
+          const viewBtn = document.createElement('button');
+          viewBtn.className = 'btn btn-ghost btn--xs';
+          viewBtn.textContent = 'View';
+          viewBtn.addEventListener('click', () => {
+            window.OfferVaultUI.toast('Offer detail view coming soon.', 'info');
+          });
+          actionTd.appendChild(viewBtn);
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Render consent requests
+      const consentList = document.getElementById('consent-list');
+      const consentEmpty = document.getElementById('consent-empty');
+      if (myConsent.length === 0) {
+        consentEmpty.hidden = false;
+      } else {
+        myConsent.forEach(req => {
+          window.OfferVaultConsent.renderConsentFields(consentList, req.requestedFields, (decisions) => {
+            window.OfferVaultConsent.respondToConsent(req.id, decisions);
+            window.OfferVaultUI.toast('Consent response saved.', 'success');
+          });
+        });
+      }
+
+      // Render lifecycle
+      const lifecycleContainer = document.getElementById('lifecycle-container');
+      const logs = window.OfferVaultState.get('lifecycleLogs') || [];
+      const myLogs = logs.filter(l => myOffers.some(o => o.id === l.offerId));
+
+      if (myLogs.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'empty-state';
+        p.textContent = 'No lifecycle events yet.';
+        lifecycleContainer.appendChild(p);
+      } else {
+        const timeline = document.createElement('div');
+        timeline.className = 'timeline';
+        myLogs.slice().reverse().forEach(log => {
+          const item = document.createElement('div');
+          item.className = 'timeline__item';
+          const dot = document.createElement('div');
+          dot.className = 'timeline__dot';
+          dot.setAttribute('aria-hidden', 'true');
+          const content = document.createElement('div');
+          content.className = 'timeline__content';
+          const title = document.createElement('strong');
+          title.textContent = log.event;
+          const time = document.createElement('time');
+          time.textContent = new Date(log.timestamp).toLocaleString();
+          time.setAttribute('datetime', log.timestamp);
+          content.appendChild(title);
+          content.appendChild(document.createElement('br'));
+          content.appendChild(time);
+          if (log.note) {
+            const note = document.createElement('p');
+            note.textContent = log.note;
+            content.appendChild(note);
+          }
+          item.appendChild(dot);
+          item.appendChild(content);
+          timeline.appendChild(item);
+        });
+        lifecycleContainer.appendChild(timeline);
+      }
+
+      // Report fraud modal
+      const fraudModal = document.getElementById('fraud-modal');
+      document.getElementById('report-fraud-btn')?.addEventListener('click', () => {
+        window.OfferVaultUI.openModal(fraudModal);
+      });
+      document.querySelectorAll('.modal__close, .modal__close-btn').forEach(btn => {
+        btn.addEventListener('click', () => window.OfferVaultUI.closeModal(fraudModal));
+      });
+      fraudModal.querySelector('.modal__backdrop')?.addEventListener('click', () => {
+        window.OfferVaultUI.closeModal(fraudModal);
+      });
+
+      document.getElementById('fraud-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const company = document.getElementById('fraud-company').value.trim();
+        const orn = document.getElementById('fraud-orn').value.trim();
+        const desc = document.getElementById('fraud-desc').value.trim();
+        if (!company || !desc) { window.OfferVaultUI.toast('Please fill required fields.', 'error'); return; }
+        await window.OfferVaultAPI.submitFraudReport({ company, orn, description: desc, reporterId: user.id });
+        window.OfferVaultUI.closeModal(fraudModal);
+        window.OfferVaultUI.toast('Fraud report submitted. Thank you.', 'success');
+        e.target.reset();
+      });
+
+      // Offer search
+      document.getElementById('offer-search')?.addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#offers-tbody tr').forEach(row => {
+          row.hidden = !row.textContent.toLowerCase().includes(q);
+        });
+      });
+
+      // Settings
+      const settingsPanel = document.getElementById('settings-panel');
+      document.getElementById('settings-open-btn')?.addEventListener('click', () => {
+        settingsPanel.hidden = false;
+        settingsPanel.querySelector('.settings-panel__close')?.focus();
+      });
+      document.getElementById('settings-close')?.addEventListener('click', () => {
+        settingsPanel.hidden = true;
+      });
+      window.OfferVaultA11y.wireSettingsPanel();
+      window.OfferVaultA11y.wireResetButton();
+
+      // Logout
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        window.OfferVaultAuth.logout();
+      });
+    });
+  </script>
+</body>
+</html>

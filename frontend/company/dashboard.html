@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Dashboard — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <div id="settings-panel" class="settings-panel" hidden role="dialog" aria-modal="true" aria-label="Display & Accessibility settings">
+    <div class="settings-panel__header">
+      <h2 class="settings-panel__title">Display &amp; Accessibility</h2>
+      <button class="settings-panel__close" id="settings-close" aria-label="Close settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="settings-panel__body">
+      <section class="settings-section" aria-labelledby="theme-h"><h3 id="theme-h" class="settings-section__title">Theme</h3>
+        <div class="theme-switcher" role="group" aria-label="Choose theme">
+          <button class="theme-btn" data-theme="light" aria-pressed="false">☀️ Light</button>
+          <button class="theme-btn" data-theme="dark" aria-pressed="false">🌙 Dark</button>
+          <button class="theme-btn" data-theme="system" aria-pressed="false">🖥 System</button>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="font-h"><h3 id="font-h" class="settings-section__title">Font Size</h3>
+        <div class="font-size-switcher" role="group" aria-label="Choose font size">
+          <button class="font-size-btn" data-size="default" aria-pressed="false">Default</button>
+          <button class="font-size-btn" data-size="large" aria-pressed="false">Large</button>
+          <button class="font-size-btn" data-size="larger" aria-pressed="false">Larger</button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <label class="settings-toggle-label"><span>Reduce Motion</span><button id="motion-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button></label>
+        <label class="settings-toggle-label"><span>High Contrast</span><button id="contrast-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button></label>
+      </section>
+      <section class="settings-section"><button id="reset-demo-btn" class="btn btn-outline btn--sm btn--full">Reset Demo Data</button></section>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" role="navigation" aria-label="Company navigation">
+      <div class="sidebar__brand">
+        <a href="../index.html" aria-label="OfferVault home">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="sidebar__brand-text">OfferVault</span>
+        </a>
+      </div>
+      <div class="sidebar__user">
+        <div class="sidebar__avatar" data-user-avatar aria-hidden="true">C</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name" data-user-name>Company</span>
+          <span class="sidebar__user-role badge badge-company">Company</span>
+        </div>
+      </div>
+      <ul class="sidebar__nav" role="list">
+        <li><a href="dashboard.html" class="sidebar__link sidebar__link--active" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          Overview
+        </a></li>
+        <li><a href="#offer-pipeline" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke="currentColor" stroke-width="1.5"/></svg>
+          Offer Pipeline
+        </a></li>
+        <li><a href="#audit-log" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Audit Log
+        </a></li>
+        <li><a href="../pages/blacklist.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Blacklist Registry
+        </a></li>
+        <li><a href="../pages/transparency.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          Transparency Portal
+        </a></li>
+        <li><a href="../pages/privacy.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 7v5c0 4.97 3.4 9.63 8 11 4.6-1.37 8-6.03 8-11V7L12 2z" stroke="currentColor" stroke-width="1.5"/></svg>
+          Privacy &amp; Data
+        </a></li>
+      </ul>
+      <div class="sidebar__footer">
+        <button class="sidebar__link" id="settings-open-btn" aria-expanded="false" aria-controls="settings-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Display &amp; Accessibility
+        </button>
+        <button class="sidebar__link sidebar__link--danger" id="logout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7M13 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Company Overview</h1>
+          <p class="page-subtitle" id="company-subtitle">Manage your offer pipeline and hiring transparency.</p>
+        </div>
+        <div class="header-badges">
+          <span class="badge badge-info" id="company-badge">Loading…</span>
+        </div>
+      </header>
+
+      <div class="stats-row">
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Total Candidates</span><span class="stat-card__value" id="stat-candidates">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Joined</span><span class="stat-card__value" id="stat-joined">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Pre-Joining</span><span class="stat-card__value" id="stat-prejoin">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Revoked</span><span class="stat-card__value" id="stat-revoked">0</span></div>
+        </div>
+      </div>
+
+      <!-- Offer Pipeline -->
+      <section id="offer-pipeline" class="section-card" aria-labelledby="pipeline-heading">
+        <div class="section-card__header">
+          <h2 id="pipeline-heading" class="section-card__title">Offer Pipeline</h2>
+        </div>
+        <div class="pipeline-tabs" role="tablist" aria-label="Pipeline stages">
+          <button class="pipeline-tab pipeline-tab--active" role="tab" aria-selected="true" data-filter="all">All</button>
+          <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="offered">Offered</button>
+          <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="accepted">Accepted</button>
+          <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="pre-joining">Pre-Joining</button>
+          <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="joined">Joined</button>
+          <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="revoked">Revoked</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table" aria-label="Offer pipeline">
+            <thead>
+              <tr>
+                <th scope="col">ORN</th>
+                <th scope="col">Candidate</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Joining Date</th>
+                <th scope="col">SHA-256</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pipeline-tbody"></tbody>
+          </table>
+        </div>
+        <div id="pipeline-empty" hidden class="empty-state"><p>No offers found for this filter.</p></div>
+      </section>
+
+      <!-- Audit Log -->
+      <section id="audit-log" class="section-card" aria-labelledby="audit-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="audit-heading" class="section-card__title">Audit Log</h2>
+          <span class="badge badge-info">ISO/IEC 27701</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table" aria-label="Company audit log">
+            <thead>
+              <tr>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Action</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Target</th>
+                <th scope="col">ORN</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+        <div id="audit-empty" hidden class="empty-state"><p>No audit events yet.</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultAuth.requireAuth('company');
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (!user) return;
+
+      const nameEl = document.querySelector('[data-user-name]');
+      const avatarEl = document.querySelector('[data-user-avatar]');
+      if (nameEl) nameEl.textContent = user.companyName || user.name || user.email;
+      if (avatarEl) avatarEl.textContent = (user.companyName || user.name || 'C')[0].toUpperCase();
+      const badge = document.getElementById('company-badge');
+      if (badge) badge.textContent = user.companyName || 'Company';
+      const subtitle = document.getElementById('company-subtitle');
+      if (subtitle) subtitle.textContent = `Manage offer pipeline for ${user.companyName || 'your company'}.`;
+
+      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const myOffers = (offers || []).filter(o => o.companyId === user.id || o.companyId === user.companyId);
+
+      const uniqueCandidates = new Set(myOffers.map(o => o.candidateId || o.candidateEmail));
+      document.getElementById('stat-candidates').textContent = uniqueCandidates.size;
+      document.getElementById('stat-joined').textContent = myOffers.filter(o => o.status === 'joined').length;
+      document.getElementById('stat-prejoin').textContent = myOffers.filter(o => o.status === 'pre-joining' || o.status === 'accepted').length;
+      document.getElementById('stat-revoked').textContent = myOffers.filter(o => o.status === 'revoked').length;
+
+      let currentFilter = 'all';
+      const tbody = document.getElementById('pipeline-tbody');
+      const pipelineEmpty = document.getElementById('pipeline-empty');
+
+      function renderPipeline(filter) {
+        tbody.innerHTML = '';
+        const filtered = filter === 'all' ? myOffers : myOffers.filter(o => o.status === filter);
+        pipelineEmpty.hidden = filtered.length > 0;
+
+        filtered.forEach(async offer => {
+          const tr = document.createElement('tr');
+          const statusClass = { offered:'info', accepted:'success', joined:'success', revoked:'danger', 'pre-joining':'warning' }[offer.status] || 'default';
+          const fingerprint = offer.fingerprint || (offer.orn ? await window.OfferVaultVerification.generateFingerprint(JSON.stringify(offer)).then(f => f.substring(0,12) + '…') : '—');
+
+          const cells = [
+            { code: offer.orn || 'Pending' },
+            { text: offer.candidateName || offer.candidateEmail || offer.candidateId },
+            { text: offer.role },
+            { badge: offer.status, cls: statusClass },
+            { text: offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—' },
+            { mono: fingerprint },
+          ];
+
+          cells.forEach(cell => {
+            const td = document.createElement('td');
+            if (cell.code) {
+              const code = document.createElement('code');
+              code.className = 'orn-badge';
+              code.textContent = cell.code;
+              td.appendChild(code);
+            } else if (cell.badge) {
+              const span = document.createElement('span');
+              span.className = `badge badge-${cell.cls}`;
+              span.textContent = cell.badge;
+              td.appendChild(span);
+            } else if (cell.mono) {
+              const code = document.createElement('code');
+              code.style.fontSize = '0.75rem';
+              code.textContent = cell.mono;
+              td.appendChild(code);
+            } else {
+              td.textContent = cell.text;
+            }
+            tr.appendChild(td);
+          });
+
+          const actionTd = document.createElement('td');
+          const viewBtn = document.createElement('button');
+          viewBtn.className = 'btn btn-ghost btn--xs';
+          viewBtn.textContent = 'Details';
+          viewBtn.addEventListener('click', () => window.OfferVaultUI.toast(`ORN: ${offer.orn || 'pending'} | CTC: ${offer.ctcLpa} LPA`, 'info'));
+          actionTd.appendChild(viewBtn);
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      renderPipeline('all');
+
+      document.querySelectorAll('.pipeline-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.pipeline-tab').forEach(t => { t.classList.remove('pipeline-tab--active'); t.setAttribute('aria-selected','false'); });
+          tab.classList.add('pipeline-tab--active');
+          tab.setAttribute('aria-selected','true');
+          currentFilter = tab.dataset.filter;
+          renderPipeline(currentFilter);
+        });
+      });
+
+      // Audit log
+      const auditLogs = window.OfferVaultState.get('auditLogs') || [];
+      const companyLogs = auditLogs.filter(l => l.companyId === user.id || l.companyId === user.companyId || !l.companyId);
+      const auditTbody = document.getElementById('audit-tbody');
+      const auditEmpty = document.getElementById('audit-empty');
+      auditEmpty.hidden = companyLogs.length > 0;
+
+      companyLogs.slice().reverse().slice(0, 50).forEach(log => {
+        const tr = document.createElement('tr');
+        [
+          new Date(log.timestamp).toLocaleString(),
+          log.action || log.event,
+          log.actor || log.actorId || '—',
+          log.target || log.targetId || '—',
+          log.orn || '—'
+        ].forEach(text => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        auditTbody.appendChild(tr);
+      });
+
+      // Settings
+      const settingsPanel = document.getElementById('settings-panel');
+      document.getElementById('settings-open-btn')?.addEventListener('click', () => { settingsPanel.hidden = false; });
+      document.getElementById('settings-close')?.addEventListener('click', () => { settingsPanel.hidden = true; });
+      window.OfferVaultA11y.wireSettingsPanel();
+      window.OfferVaultA11y.wireResetButton();
+      document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
+    });
+  </script>
+</body>
+</html>

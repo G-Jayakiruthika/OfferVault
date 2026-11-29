@@ -1,0 +1,56 @@
+{
+  "name": "offervault",
+  "version": "1.0.0",
+  "description": "OfferVault — International Offer Letter Trust & Verification Platform (PromptWars 2026)",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:unit": "node testing/unit/verification.test.js && node testing/unit/consent.test.js && node testing/unit/state.test.js",
+    "test:integration": "node testing/integration/api.test.js",
+    "test:e2e": "node testing/e2e/workflow.test.js",
+    "test:coverage": "npm run test 2>&1 | grep -E '(PASS|FAIL|Tests:|✓|✗)'",
+    "lint": "npx eslint backend/ testing/ --ext .js",
+    "lint:fix": "npx eslint backend/ testing/ --ext .js --fix",
+    "dev": "vercel dev",
+    "build": "echo 'Static frontend — no build step required'",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "argon2": "^0.31.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "vercel": "^34.0.0"
+  },
+  "eslintConfig": {
+    "env": {
+      "node": true,
+      "es2022": true
+    },
+    "parserOptions": {
+      "ecmaVersion": 2022,
+      "sourceType": "module"
+    },
+    "rules": {
+      "no-console": "warn",
+      "no-unused-vars": "error",
+      "eqeqeq": "error",
+      "no-eval": "error",
+      "no-implied-eval": "error"
+    }
+  },
+  "keywords": [
+    "offer-letter",
+    "verification",
+    "eidas2",
+    "naitei",
+    "selective-disclosure",
+    "hackathon",
+    "promptwars2026"
+  ],
+  "author": "OfferVault Team",
+  "license": "MIT"
+}

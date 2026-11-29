@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="OfferVault — International Offer Letter Trust & Verification Platform. EU eIDAS 2 Selective Disclosure · Japan Naitei Risk Scanner · SHA-256 Duplicate Detection." />
+  <title>OfferVault — Offer Letter Trust Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/accessibility.css" />
+  <style>
+    /* ── Hero Section ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 0 var(--space-6);
+    }
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background: var(--brand-navy);
+      z-index: 0;
+    }
+    [data-theme="dark"] .hero__bg {
+      background: #050d14;
+    }
+    .hero__canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.7;
+    }
+    .hero__glow {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 40%;
+      background: radial-gradient(ellipse at center bottom,
+        rgba(201,168,76,0.18) 0%, transparent 70%);
+      z-index: 1;
+    }
+    .hero__inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      padding: var(--space-20) 0;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: var(--space-12);
+      align-items: center;
+    }
+    @media (max-width: 1024px) {
+      .hero__inner { grid-template-columns: 1fr; padding: var(--space-16) 0; }
+      .hero__visual { display: none; }
+    }
+
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brand-gold);
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: var(--space-2) var(--space-4);
+      border-radius: 999px;
+      margin-bottom: var(--space-5);
+    }
+    .hero__title {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-5);
+    }
+    .hero__title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--brand-gold), #f0d080);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero__subtitle {
+      font-size: var(--font-size-lg);
+      color: rgba(255,255,255,0.75);
+      line-height: 1.65;
+      max-width: 560px;
+      margin-bottom: var(--space-8);
+    }
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-10);
+    }
+    .hero__stats {
+      display: flex;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+    .hero-stat { }
+    .hero-stat__value {
+      display: block;
+      font-size: var(--font-size-2xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--brand-gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-stat__label {
+      font-size: var(--font-size-xs);
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Three.js canvas card */
+    .hero__visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .canvas-wrapper {
+      width: 440px;
+      height: 440px;
+      position: relative;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── Features Section ── */
+    .features {
+      padding: var(--space-20) var(--space-6);
+      background: var(--bg-primary);
+    }
+    .features__header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto var(--space-12);
+    }
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-6);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-xl);
+      padding: var(--space-7);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                  border-color var(--transition-fast);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brand-blue), var(--brand-gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-normal);
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(201,168,76,0.3);
+    }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-card__icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--border-radius-lg);
+      background: rgba(37,99,235,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: var(--space-4);
+    }
+    .feature-card__badge {
+      display: inline-block;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--brand-gold);
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: var(--space-3);
+    }
+    .feature-card__title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .feature-card__desc {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── Workflow Section ── */
+    .workflow {
+      padding: var(--space-20) var(--space-6);
+      background: var(--bg-surface);
+    }
+    .workflow__header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto var(--space-12);
+    }
+    .workflow__steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-6);
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .workflow__steps::before {
+      content: '';
+      position: absolute;
+      top: 32px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--brand-blue), var(--brand-gold));
+      z-index: 0;
+    }
+    @media (max-width: 768px) { .workflow__steps::before { display: none; } }
+    .workflow-step {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .workflow-step__num {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 2px solid var(--brand-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: var(--font-weight-bold);
+      color: var(--brand-gold);
+      margin: 0 auto var(--space-4);
+      box-shadow: 0 0 0 6px var(--bg-surface);
+    }
+    .workflow-step__title {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .workflow-step__desc {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Roles Section ── */
+    .roles {
+      padding: var(--space-20) var(--space-6);
+      background: var(--bg-primary);
+    }
+    .roles__header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto var(--space-10);
+    }
+    .roles__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-5);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .role-card-lg {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-xl);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+      text-decoration: none;
+      color: inherit;
+    }
+    .role-card-lg:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+    .role-card-lg__icon {
+      font-size: 2.5rem;
+      margin-bottom: var(--space-1);
+    }
+    .role-card-lg__title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-primary);
+    }
+    .role-card-lg__desc {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .role-card-lg__cta {
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      color: var(--brand-blue);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    /* ── CTA Banner ── */
+    .cta-banner {
+      padding: var(--space-16) var(--space-6);
+      background: var(--brand-navy);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    [data-theme="dark"] .cta-banner { background: #050d14; }
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 100%,
+        rgba(201,168,76,0.1) 0%, transparent 70%);
+    }
+    .cta-banner__inner {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .cta-banner__title {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: var(--font-weight-bold);
+      color: #fff;
+      margin-bottom: var(--space-3);
+      letter-spacing: -0.02em;
+    }
+    .cta-banner__sub {
+      font-size: var(--font-size-base);
+      color: rgba(255,255,255,0.65);
+      margin-bottom: var(--space-7);
+    }
+    .cta-banner__actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: var(--space-10) var(--space-6);
+    }
+    .footer__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: var(--space-8);
+    }
+    @media (max-width: 768px) {
+      .footer__inner { grid-template-columns: 1fr 1fr; }
+      .footer__brand { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      .footer__inner { grid-template-columns: 1fr; }
+    }
+    .footer__logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      margin-bottom: var(--space-3);
+    }
+    .footer__logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--brand-gold);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: var(--brand-navy);
+    }
+    .footer__logo-text {
+      font-weight: var(--font-weight-bold);
+      color: var(--text-primary);
+    }
+    .footer__tagline {
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+    .footer__heading {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: var(--space-3);
+    }
+    .footer__links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .footer__links a {
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .footer__links a:hover { color: var(--brand-gold); }
+    .footer__bottom {
+      max-width: 1200px;
+      margin: var(--space-8) auto 0;
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+    .footer__badges {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .footer__badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: 0.05em;
+      border: 1px solid;
+    }
+    .footer__badge--blue  { color: var(--brand-blue); border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.07); }
+    .footer__badge--gold  { color: var(--brand-gold); border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.07); }
+    .footer__badge--green { color: #059669; border-color: rgba(5,150,105,0.3); background: rgba(5,150,105,0.07); }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <!-- ══════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════ -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo" aria-label="OfferVault home">
+        <div class="navbar__logo-mark" aria-hidden="true">OV</div>
+        <span>OfferVault</span>
+      </a>
+
+      <button class="navbar__toggle" id="nav-toggle"
+        aria-expanded="false" aria-controls="nav-menu"
+        aria-label="Open navigation menu">
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+      </button>
+
+      <ul class="navbar__menu" id="nav-menu" role="list">
+        <li><a href="pages/verification.html" class="navbar__link">Verify</a></li>
+        <li><a href="pages/transparency.html" class="navbar__link">Transparency</a></li>
+        <li><a href="pages/blacklist.html"    class="navbar__link">Blacklist</a></li>
+        <li><a href="pages/privacy.html"      class="navbar__link">Privacy</a></li>
+      </ul>
+
+      <div class="navbar__actions">
+        <button id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode">🌙</button>
+        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="Increase font size">A+</button>
+        <a href="pages/login.html"  class="btn btn--ghost btn--sm">Sign In</a>
+        <a href="pages/signup.html" class="btn btn--primary btn--sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ══════════════════════════════════
+         HERO
+    ══════════════════════════════════════ -->
+    <section class="hero" aria-label="Hero — OfferVault overview">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <canvas id="three-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <div class="hero__content" data-reveal>
+          <div class="hero__eyebrow" aria-label="PromptWars 2026 · Hack2Skill">
+            🏆 PromptWars 2026 · Hack2Skill
+          </div>
+
+          <h1 class="hero__title">
+            Offer Letters<br>
+            You Can <em>Trust</em>
+          </h1>
+
+          <p class="hero__subtitle">
+            The first platform combining EU eIDAS 2 Selective Disclosure,
+            Japan's Naitei risk scanning, and SHA-256 duplicate detection —
+            so every offer is verifiable, fair, and fraud-proof.
+          </p>
+
+          <div class="hero__actions">
+            <a href="pages/signup.html" class="btn btn--gold btn--lg">
+              Get Started Free
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="pages/verification.html" class="btn btn--outline-light btn--lg">
+              Verify an Offer
+            </a>
+          </div>
+
+          <div class="hero__stats" role="list" aria-label="Platform statistics">
+            <div class="hero-stat" role="listitem">
+              <span class="hero-stat__value" aria-label="3 frameworks">3</span>
+              <span class="hero-stat__label">International Frameworks</span>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <span class="hero-stat__value" aria-label="5 flags">5</span>
+              <span class="hero-stat__label">Naitei Risk Flags</span>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <span class="hero-stat__value" aria-label="4 roles">4</span>
+              <span class="hero-stat__label">Role Dashboards</span>
+            </div>
+            <div class="hero-stat" role="listitem">
+              <span class="hero-stat__value" aria-label="100% accessibility">AA</span>
+              <span class="hero-stat__label">WCAG 2.1 Compliant</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="canvas-wrapper">
+            <!-- Three.js renders here via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         FEATURES
+    ══════════════════════════════════════ -->
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="features__header" data-reveal>
+        <div class="hero__eyebrow" style="margin-bottom:var(--space-4);">
+          Three International Frameworks
+        </div>
+        <h2 id="features-title" class="section-title" style="text-align:center;margin-bottom:var(--space-3);">
+          Built on Global Trust Standards
+        </h2>
+        <p class="section-desc" style="text-align:center;margin:0 auto;">
+          OfferVault synthesizes three distinct legal and cryptographic frameworks into one unified platform.
+        </p>
+      </div>
+
+      <div class="features__grid">
+
+        <div class="feature-card" data-reveal data-stagger="0">
+          <div class="feature-card__icon">🇪🇺</div>
+          <div class="feature-card__badge">EU eIDAS 2 SD</div>
+          <h3 class="feature-card__title">Selective Disclosure</h3>
+          <p class="feature-card__desc">
+            Candidates choose exactly which fields to share. Salary is always disclosed
+            as a computed <strong>band/range</strong> — raw CTC is never exposed, even
+            if an attacker specifically requests it. Built on the eIDAS 2 Selective
+            Disclosure credential model.
+          </p>
+        </div>
+
+        <div class="feature-card" data-reveal data-stagger="1">
+          <div class="feature-card__icon">🇯🇵</div>
+          <div class="feature-card__badge">Japan Naitei Model</div>
+          <h3 class="feature-card__title">Naitei Risk Scanner</h3>
+          <p class="feature-card__desc">
+            Flags the gap between Japan's informal "Naitei" offer and binding written terms.
+            Detects <code>LOW_FIXED_RATIO</code>, <code>LONG_PROBATION</code>,
+            <code>JOINING_BONUS_CLAWBACK</code>, <code>HIDDEN_OFFICE_CLAUSE</code>,
+            and <code>VARIABLE_DISCREPANCY</code>. Scores LOW / MEDIUM / HIGH.
+          </p>
+        </div>
+
+        <div class="feature-card" data-reveal data-stagger="2">
+          <div class="feature-card__icon">🌐</div>
+          <div class="feature-card__badge">OfferIRN / ORN</div>
+          <h3 class="feature-card__title">OfferEscrow Lifecycle</h3>
+          <p class="feature-card__desc">
+            Every offer is assigned an <strong>ORN</strong> (OfferIRN — inspired by India's
+            GST Invoice Reference Number). The lifecycle tracker follows
+            offered → accepted → pre_joining → joined / delayed / revoked with
+            tamper-evident actor attribution.
+          </p>
+        </div>
+
+        <div class="feature-card" data-reveal data-stagger="3">
+          <div class="feature-card__icon">🔐</div>
+          <div class="feature-card__badge">Argon2id · OWASP</div>
+          <h3 class="feature-card__title">Security-First Auth</h3>
+          <p class="feature-card__desc">
+            Passwords hashed with Argon2id (memory=64 MiB, timeCost=3, parallelism=4).
+            Constant-time delays prevent email enumeration. All user input validated
+            through allowlist-based sanitisation. XSS prevention via
+            <code>textContent</code> — never <code>innerHTML</code>.
+          </p>
+        </div>
+
+        <div class="feature-card" data-reveal data-stagger="4">
+          <div class="feature-card__icon">🔍</div>
+          <div class="feature-card__badge">SHA-256 · Web Crypto</div>
+          <h3 class="feature-card__title">Duplicate Detection</h3>
+          <p class="feature-card__desc">
+            Every offer gets a SHA-256 fingerprint of its canonical fields
+            (company, candidate, role, CTC, joining date). The same offer cannot
+            be issued twice. Fingerprints are publicly verifiable without
+            exposing private data.
+          </p>
+        </div>
+
+        <div class="feature-card" data-reveal data-stagger="5">
+          <div class="feature-card__icon">♿</div>
+          <div class="feature-card__badge">WCAG 2.1 AA</div>
+          <h3 class="feature-card__title">Full Accessibility</h3>
+          <p class="feature-card__desc">
+            Keyboard-navigable, screen-reader friendly, ARIA live regions,
+            focus traps in modals, skip-to-content link, high-contrast mode,
+            and font-size scaling. Data portability (GDPR Art. 20) via JSON export.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         WORKFLOW
+    ══════════════════════════════════════ -->
+    <section class="workflow" aria-labelledby="workflow-title">
+      <div class="workflow__header" data-reveal>
+        <h2 id="workflow-title" class="section-title" style="text-align:center;margin-bottom:var(--space-3);">
+          How It Works
+        </h2>
+        <p class="section-desc" style="text-align:center;margin:0 auto;">
+          From offer issuance to public verification — the full lifecycle in four steps.
+        </p>
+      </div>
+
+      <div class="workflow__steps" role="list">
+        <div class="workflow-step" data-reveal data-stagger="0" role="listitem">
+          <div class="workflow-step__num" aria-hidden="true">📝</div>
+          <h3 class="workflow-step__title">HR Issues Offer</h3>
+          <p class="workflow-step__desc">ORN generated, SHA-256 fingerprint computed, Naitei pre-scan fires before submission.</p>
+        </div>
+        <div class="workflow-step" data-reveal data-stagger="1" role="listitem">
+          <div class="workflow-step__num" aria-hidden="true">👤</div>
+          <h3 class="workflow-step__title">Candidate Reviews</h3>
+          <p class="workflow-step__desc">Sees salary band (never raw CTC), consents to disclosure fields, accepts or declines.</p>
+        </div>
+        <div class="workflow-step" data-reveal data-stagger="2" role="listitem">
+          <div class="workflow-step__num" aria-hidden="true">🔒</div>
+          <h3 class="workflow-step__title">Escrow Tracks State</h3>
+          <p class="workflow-step__desc">Lifecycle moves through accepted → pre_joining → joined with actor timestamps.</p>
+        </div>
+        <div class="workflow-step" data-reveal data-stagger="3" role="listitem">
+          <div class="workflow-step__num" aria-hidden="true">🌐</div>
+          <h3 class="workflow-step__title">Public Verification</h3>
+          <p class="workflow-step__desc">Anyone can verify an ORN or fingerprint — no account needed. Transparency without privacy loss.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         ROLES
+    ══════════════════════════════════════ -->
+    <section class="roles" aria-labelledby="roles-title">
+      <div class="roles__header" data-reveal>
+        <h2 id="roles-title" class="section-title" style="text-align:center;margin-bottom:var(--space-3);">
+          A Dashboard for Every Role
+        </h2>
+        <p class="section-desc" style="text-align:center;margin:0 auto;">
+          Purpose-built views for each stakeholder in the offer lifecycle.
+        </p>
+      </div>
+
+      <div class="roles__grid">
+        <a href="pages/login.html?role=candidate" class="role-card-lg" data-reveal data-stagger="0">
+          <div class="role-card-lg__icon">👤</div>
+          <h3 class="role-card-lg__title">Candidate</h3>
+          <p class="role-card-lg__desc">View your offers, manage consent fields, track the lifecycle timeline, download your data (GDPR Art. 20).</p>
+          <span class="role-card-lg__cta">View dashboard →</span>
+        </a>
+        <a href="pages/login.html?role=hr" class="role-card-lg" data-reveal data-stagger="1">
+          <div class="role-card-lg__icon">📋</div>
+          <h3 class="role-card-lg__title">HR Team</h3>
+          <p class="role-card-lg__desc">Issue offers with live Naitei pre-scan, generate ORNs, track the full pipeline with status filters.</p>
+          <span class="role-card-lg__cta">View dashboard →</span>
+        </a>
+        <a href="pages/login.html?role=company" class="role-card-lg" data-reveal data-stagger="2">
+          <div class="role-card-lg__icon">🏢</div>
+          <h3 class="role-card-lg__title">Company</h3>
+          <p class="role-card-lg__desc">Company-wide offer pipeline, SHA-256 fingerprint column, full audit log with actor attribution.</p>
+          <span class="role-card-lg__cta">View dashboard →</span>
+        </a>
+        <a href="pages/login.html?role=admin" class="role-card-lg" data-reveal data-stagger="3">
+          <div class="role-card-lg__icon">🛡</div>
+          <h3 class="role-card-lg__title">Admin</h3>
+          <p class="role-card-lg__desc">User management, fraud report review queue, system-wide audit log, manual status overrides.</p>
+          <span class="role-card-lg__cta">View dashboard →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         CTA BANNER
+    ══════════════════════════════════════ -->
+    <section class="cta-banner" aria-labelledby="cta-title">
+      <div class="cta-banner__inner" data-reveal>
+        <h2 id="cta-title" class="cta-banner__title">
+          Every offer deserves to be trusted.
+        </h2>
+        <p class="cta-banner__sub">
+          Join the platform built on international standards — eIDAS 2, Naitei, GDPR, ISO 27701.
+        </p>
+        <div class="cta-banner__actions">
+          <a href="pages/signup.html"      class="btn btn--gold btn--lg">Create Free Account</a>
+          <a href="pages/verification.html" class="btn btn--outline-light btn--lg">Try ORN Lookup</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer class="footer" aria-label="Site footer">
+    <div class="footer__inner">
+
+      <div class="footer__brand">
+        <a href="index.html" class="footer__logo" aria-label="OfferVault home">
+          <div class="footer__logo-mark" aria-hidden="true">OV</div>
+          <span class="footer__logo-text">OfferVault</span>
+        </a>
+        <p class="footer__tagline">
+          International offer letter trust and verification. Built for PromptWars 2026 · Hack2Skill.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Platform</h3>
+        <ul class="footer__links">
+          <li><a href="pages/verification.html">ORN Verification</a></li>
+          <li><a href="pages/transparency.html">Transparency Stats</a></li>
+          <li><a href="pages/blacklist.html">Fraud Blacklist</a></li>
+          <li><a href="pages/privacy.html">Privacy Portal</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Dashboards</h3>
+        <ul class="footer__links">
+          <li><a href="pages/login.html">Candidate</a></li>
+          <li><a href="pages/login.html">HR</a></li>
+          <li><a href="pages/login.html">Company</a></li>
+          <li><a href="pages/login.html">Admin</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Standards</h3>
+        <ul class="footer__links">
+          <li><a href="https://digital-strategy.ec.europa.eu/en/policies/eidas-regulation" target="_blank" rel="noopener">EU eIDAS 2</a></li>
+          <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/naitei/index.html" target="_blank" rel="noopener">Japan Naitei</a></li>
+          <li><a href="https://gdpr.eu/" target="_blank" rel="noopener">GDPR</a></li>
+          <li><a href="https://www.iso.org/standard/71670.html" target="_blank" rel="noopener">ISO 27701</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer__bottom">
+      <span>© 2026 OfferVault · PromptWars 2026 · Hack2Skill · Codex Monarch Community</span>
+      <div class="footer__badges" aria-label="Compliance badges">
+        <span class="footer__badge footer__badge--blue">WCAG 2.1 AA</span>
+        <span class="footer__badge footer__badge--gold">ISO 27701</span>
+        <span class="footer__badge footer__badge--green">GDPR Ready</span>
+        <span class="footer__badge footer__badge--blue">Argon2id</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ARIA Live Region for dynamic announcements -->
+  <div id="aria-live-region" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <!-- Scripts -->
+  <script src="js/state.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+    integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOForo2y1D3i1PCFGpRQ37E+IOXfMBCzfvNJzmBQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    /* ── Init ── */
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else { init(); }
+
+    function init() {
+      window.OfferVaultAccessibility?.applyStoredPreferences?.();
+      initNavToggle();
+      initTheme();
+      initScrollReveal();
+      initThreeJS();
+
+      /* Redirect logged-in users to their dashboard */
+      const session = window.OfferVaultAuth?.getSession?.();
+      if (session) {
+        const map = {
+          candidate: 'candidate/dashboard.html',
+          hr: 'hr/dashboard.html',
+          company: 'company/dashboard.html',
+          admin: 'admin/dashboard.html',
+        };
+        const target = map[session.role];
+        if (target) window.location.href = target;
+      }
+    }
+
+    /* ── Mobile Nav Toggle ── */
+    function initNavToggle() {
+      const btn  = document.getElementById('nav-toggle');
+      const menu = document.getElementById('nav-menu');
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('navbar__menu--open', !expanded);
+      });
+    }
+
+    /* ── Theme ── */
+    function initTheme() {
+      const btn  = document.getElementById('theme-toggle');
+      const html = document.documentElement;
+      const stored = localStorage.getItem('offervault_theme');
+      if (stored) html.dataset.theme = stored;
+
+      btn.addEventListener('click', () => {
+        const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        html.dataset.theme = next;
+        localStorage.setItem('offervault_theme', next);
+        btn.textContent = next === 'dark' ? '☀️' : '🌙';
+        btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      });
+
+      /* Font size toggle */
+      document.getElementById('font-size-toggle').addEventListener('click', () => {
+        window.OfferVaultAccessibility?.cycleFontSize?.();
+      });
+    }
+
+    /* ── Scroll Reveal ── */
+    function initScrollReveal() {
+      if (!('IntersectionObserver' in window)) return;
+      const els = document.querySelectorAll('[data-reveal]');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const delay = (entry.target.dataset.stagger || 0) * 80;
+            setTimeout(() => entry.target.classList.add('revealed'), delay);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      els.forEach(el => obs.observe(el));
+    }
+
+    /* ── Three.js — 3D Shield Octahedron ── */
+    function initThreeJS() {
+      if (typeof THREE === 'undefined') return;
+
+      const canvas = document.getElementById('three-canvas');
+      if (!canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+      const scene  = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+      camera.position.z = 4;
+
+      /* Octahedron — shield metaphor */
+      const geo  = new THREE.OctahedronGeometry(1.2, 0);
+      const mat  = new THREE.MeshStandardMaterial({
+        color      : 0xC9A84C,
+        metalness  : 0.6,
+        roughness  : 0.3,
+        wireframe  : false,
+        transparent: true,
+        opacity    : 0.85,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+
+      /* Wireframe overlay */
+      const wireMat  = new THREE.MeshBasicMaterial({ color: 0xC9A84C, wireframe: true, transparent: true, opacity: 0.2 });
+      const wireMesh = new THREE.Mesh(geo, wireMat);
+      wireMesh.scale.setScalar(1.02);
+      scene.add(wireMesh);
+
+      /* Orbital ring */
+      const ringGeo = new THREE.TorusGeometry(1.8, 0.015, 8, 80);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x2563EB, transparent: true, opacity: 0.5 });
+      const ring    = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 3;
+      scene.add(ring);
+
+      /* Particles */
+      const pCount  = 120;
+      const pGeo    = new THREE.BufferGeometry();
+      const pPositions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i++) {
+        pPositions[i] = (Math.random() - 0.5) * 10;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      const pMat  = new THREE.PointsMaterial({ color: 0xC9A84C, size: 0.025, transparent: true, opacity: 0.5 });
+      const stars = new THREE.Points(pGeo, pMat);
+      scene.add(stars);
+
+      /* Lighting */
+      const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambient);
+      const point = new THREE.PointLight(0xC9A84C, 2, 10);
+      point.position.set(2, 2, 2);
+      scene.add(point);
+      const point2 = new THREE.PointLight(0x2563EB, 1.5, 10);
+      point2.position.set(-2, -2, 2);
+      scene.add(point2);
+
+      /* Animate */
+      let frame = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        frame++;
+        const t = frame * 0.008;
+        mesh.rotation.x = t * 0.4;
+        mesh.rotation.y = t * 0.7;
+        wireMesh.rotation.x = mesh.rotation.x;
+        wireMesh.rotation.y = mesh.rotation.y;
+        ring.rotation.z = t * 0.3;
+        stars.rotation.y = t * 0.03;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      /* Resize */
+      const ro = new ResizeObserver(() => {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      });
+      ro.observe(canvas);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Log in to OfferVault — Trusted Offer Verification Platform">
+  <title>Log In — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-secondary); }
+    .auth-wrap { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+    .auth-panel { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--space-10); }
+    .auth-panel--form { background: var(--surface-primary); }
+    .auth-panel--hero { background: var(--navy); position: relative; overflow: hidden; }
+    @media (max-width: 768px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-panel--hero { display: none; }
+      .auth-panel--form { padding: var(--space-6); }
+    }
+    .auth-brand { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-10); }
+    .auth-brand a { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; }
+    .auth-brand-name { font-size: 1.5rem; font-weight: 700; color: var(--navy); }
+    .auth-title { font-size: 2rem; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-2); }
+    .auth-sub { color: var(--text-secondary); margin-bottom: var(--space-8); }
+    .auth-form { width: 100%; max-width: 420px; }
+    .auth-divider { text-align: center; margin: var(--space-6) 0; color: var(--text-tertiary); font-size: 0.875rem; position: relative; }
+    .auth-divider::before, .auth-divider::after { content: ''; position: absolute; top: 50%; width: 44%; height: 1px; background: var(--border-default); }
+    .auth-divider::before { left: 0; }
+    .auth-divider::after { right: 0; }
+    .auth-footer-link { text-align: center; margin-top: var(--space-6); color: var(--text-secondary); font-size: 0.875rem; }
+    .auth-footer-link a { color: var(--gold); font-weight: 600; }
+    .hero-quote { color: rgba(255,255,255,0.9); font-size: 1.5rem; font-weight: 600; line-height: 1.5; margin-bottom: var(--space-4); }
+    .hero-quote-attr { color: var(--gold); font-size: 0.875rem; }
+    .hero-features { margin-top: var(--space-10); display: flex; flex-direction: column; gap: var(--space-4); }
+    .hero-feat { display: flex; gap: var(--space-3); align-items: flex-start; }
+    .hero-feat-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(201,168,76,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hero-feat-text strong { color: #fff; display: block; font-size: 0.9rem; }
+    .hero-feat-text span { color: rgba(255,255,255,0.65); font-size: 0.8rem; }
+    .hero-bg-shape { position: absolute; opacity: 0.05; }
+    .demo-hint { background: var(--gold-light); border: 1px solid var(--gold); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-6); font-size: 0.85rem; color: var(--text-primary); }
+    .demo-hint code { font-family: var(--font-mono); font-size: 0.8rem; background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <div class="auth-wrap">
+    <!-- Form Panel -->
+    <div class="auth-panel auth-panel--form" id="main-content">
+      <div class="auth-form">
+        <div class="auth-brand">
+          <a href="../index.html" aria-label="OfferVault home">
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#0D1B2A"/>
+              <path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" fill="none" stroke="#C9A84C" stroke-width="2"/>
+              <path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="auth-brand-name">OfferVault</span>
+          </a>
+        </div>
+
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Log in to access your verified offers and dashboard.</p>
+
+        <div class="demo-hint" role="note" aria-label="Demo credentials">
+          <strong>Demo accounts:</strong> candidate@demo.com · hr@demo.com · company@demo.com · admin@demo.com<br>
+          Password for all: <code>demo123</code>
+        </div>
+
+        <!-- ARIA live region for auth errors -->
+        <div id="auth-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+        <form id="login-form" novalidate aria-label="Login form">
+          <div class="form-group">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" autocomplete="email" required aria-required="true" aria-describedby="email-error">
+            <div id="email-error" class="form-error" role="alert" aria-live="polite"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">
+              Password
+              <a href="#" class="form-label-link" aria-label="Forgot password?">Forgot?</a>
+            </label>
+            <div class="input-password-wrap">
+              <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" autocomplete="current-password" required aria-required="true" aria-describedby="password-error">
+              <button type="button" class="input-password-toggle" aria-label="Toggle password visibility" aria-pressed="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12C1 12 5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+            <div id="password-error" class="form-error" role="alert" aria-live="polite"></div>
+          </div>
+
+          <div class="form-group form-group--checkbox">
+            <label class="form-checkbox-label">
+              <input type="checkbox" id="remember-me" name="remember-me" class="form-checkbox">
+              <span>Keep me signed in</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn--full" id="login-submit" aria-describedby="auth-status">
+            <span class="btn-text">Log In</span>
+            <span class="btn-loading" hidden aria-hidden="true">
+              <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" stroke-opacity="0.3"/><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Logging in…
+            </span>
+          </button>
+        </form>
+
+        <div class="auth-footer-link">
+          Don't have an account? <a href="signup.html">Sign up free</a>
+        </div>
+        <div class="auth-footer-link" style="margin-top: var(--space-2);">
+          <a href="../index.html" style="color: var(--text-tertiary);">&larr; Back to home</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Panel -->
+    <div class="auth-panel auth-panel--hero" aria-hidden="true">
+      <svg class="hero-bg-shape" width="400" height="400" viewBox="0 0 400 400" style="top:-100px;right:-100px;"><circle cx="200" cy="200" r="200" fill="white"/></svg>
+      <svg class="hero-bg-shape" width="300" height="300" viewBox="0 0 300 300" style="bottom:-50px;left:-80px;"><circle cx="150" cy="150" r="150" fill="white"/></svg>
+
+      <div style="max-width: 400px; position: relative; z-index: 1;">
+        <svg width="64" height="64" viewBox="0 0 32 32" fill="none" style="margin-bottom: 2rem;">
+          <rect width="32" height="32" rx="8" fill="#C9A84C" fill-opacity="0.15"/>
+          <path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/>
+          <path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+
+        <div class="hero-quote">"Fake offer letters destroyed my onboarding plans twice. OfferVault gave me the confidence to resign with proof."</div>
+        <div class="hero-quote-attr">— Software Engineer, OfferVault Candidate</div>
+
+        <div class="hero-features">
+          <div class="hero-feat">
+            <div class="hero-feat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L22 7V17L12 22L2 17V7L12 2Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M9 12L11 14L15 10" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="hero-feat-text"><strong>SHA-256 Fingerprinting</strong><span>Instant duplicate offer detection</span></div>
+          </div>
+          <div class="hero-feat">
+            <div class="hero-feat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#C9A84C" stroke-width="2"/><path d="M9 12.5L11 14.5L15 10.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            <div class="hero-feat-text"><strong>EU Selective Disclosure</strong><span>Share only what you consent to</span></div>
+          </div>
+          <div class="hero-feat">
+            <div class="hero-feat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="2" fill="#C9A84C"/><circle cx="16" cy="12" r="2" fill="#C9A84C"/><line x1="10" y1="12" x2="14" y2="12" stroke="#C9A84C" stroke-width="1.5"/></svg></div>
+            <div class="hero-feat-text"><strong>Full Lifecycle Tracker</strong><span>Offered → Joined with timestamps</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+
+      // Redirect if already logged in
+      const user = window.OfferVaultState.get('currentUser');
+      if (user) {
+        const dashboards = { candidate: '../candidate/dashboard.html', hr: '../hr/dashboard.html', company: '../company/dashboard.html', admin: '../admin/dashboard.html' };
+        window.location.href = dashboards[user.role] || '../index.html';
+      }
+
+      // Wire login form
+      window.OfferVaultAuth.wireLoginForm();
+
+      // Password toggle
+      document.querySelectorAll('.input-password-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = btn.previousElementSibling;
+          const show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', String(show));
+        });
+      });
+
+      // Role from query param (for pre-fill)
+      const role = new URLSearchParams(location.search).get('role');
+      if (role) {
+        const emails = { candidate: 'candidate@demo.com', hr: 'hr@demo.com', company: 'company@demo.com', admin: 'admin@demo.com' };
+        const emailInput = document.getElementById('email');
+        if (emailInput && emails[role]) emailInput.value = emails[role];
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Dashboard — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Settings Panel -->
+  <div id="settings-panel" class="settings-panel" hidden role="dialog" aria-modal="true" aria-label="Display & Accessibility settings">
+    <div class="settings-panel__header">
+      <h2 class="settings-panel__title">Display &amp; Accessibility</h2>
+      <button class="settings-panel__close" id="settings-close" aria-label="Close settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="settings-panel__body">
+      <section class="settings-section" aria-labelledby="theme-heading">
+        <h3 id="theme-heading" class="settings-section__title">Theme</h3>
+        <div class="theme-switcher" role="group" aria-label="Choose theme">
+          <button class="theme-btn" data-theme="light" aria-pressed="false">☀️ Light</button>
+          <button class="theme-btn" data-theme="dark" aria-pressed="false">🌙 Dark</button>
+          <button class="theme-btn" data-theme="system" aria-pressed="false">🖥 System</button>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="font-heading">
+        <h3 id="font-heading" class="settings-section__title">Font Size</h3>
+        <div class="font-size-switcher" role="group" aria-label="Choose font size">
+          <button class="font-size-btn" data-size="default" aria-pressed="false">Default</button>
+          <button class="font-size-btn" data-size="large" aria-pressed="false">Large</button>
+          <button class="font-size-btn" data-size="larger" aria-pressed="false">Larger</button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <label class="settings-toggle-label"><span>Reduce Motion</span>
+          <button id="motion-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button>
+        </label>
+        <label class="settings-toggle-label"><span>High Contrast</span>
+          <button id="contrast-toggle" class="toggle-btn" role="switch" aria-checked="false"><span class="toggle-thumb"></span></button>
+        </label>
+      </section>
+      <section class="settings-section">
+        <button id="reset-demo-btn" class="btn btn-outline btn--sm btn--full">Reset Demo Data</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" role="navigation" aria-label="HR navigation">
+      <div class="sidebar__brand">
+        <a href="../index.html" aria-label="OfferVault home">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="sidebar__brand-text">OfferVault</span>
+        </a>
+      </div>
+      <div class="sidebar__user">
+        <div class="sidebar__avatar" data-user-avatar aria-hidden="true">H</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name" data-user-name>HR User</span>
+          <span class="sidebar__user-role badge badge-hr">HR Professional</span>
+        </div>
+      </div>
+      <ul class="sidebar__nav" role="list">
+        <li><a href="dashboard.html" class="sidebar__link sidebar__link--active" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          Dashboard
+        </a></li>
+        <li><a href="#issue-offer" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Issue Offer Letter
+        </a></li>
+        <li><a href="#all-offers" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6" stroke="currentColor" stroke-width="1.5"/></svg>
+          All Offers
+        </a></li>
+        <li><a href="#naitei-scanner" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Naitei Scanner
+        </a></li>
+        <li><a href="../pages/blacklist.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Blacklist Check
+        </a></li>
+        <li><a href="../pages/transparency.html" class="sidebar__link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+          Transparency
+        </a></li>
+      </ul>
+      <div class="sidebar__footer">
+        <button class="sidebar__link" id="settings-open-btn" aria-expanded="false" aria-controls="settings-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Display &amp; Accessibility
+        </button>
+        <button class="sidebar__link sidebar__link--danger" id="logout-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7M13 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">HR Dashboard</h1>
+          <p class="page-subtitle">Issue, track and verify offer letters with ORN registration.</p>
+        </div>
+        <button class="btn btn-primary" id="open-issue-modal-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Issue Offer Letter
+        </button>
+      </header>
+
+      <!-- Stats -->
+      <div class="stats-row" aria-label="HR offer statistics">
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--blue" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Offers Issued</span><span class="stat-card__value" id="stat-issued">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--green" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Accepted</span><span class="stat-card__value" id="stat-accepted">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--amber" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Pending</span><span class="stat-card__value" id="stat-pending">0</span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-card__icon stat-card__icon--red" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-card__body"><span class="stat-card__label">Revoked</span><span class="stat-card__value" id="stat-revoked">0</span></div>
+        </div>
+      </div>
+
+      <!-- Issue Offer (anchor section) -->
+      <section id="issue-offer" class="section-card" aria-labelledby="issue-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="issue-heading" class="section-card__title">Issue New Offer Letter</h2>
+        </div>
+        <form id="issue-offer-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <div class="form-group">
+              <label for="candidate-email" class="form-label">Candidate Email *</label>
+              <input type="email" id="candidate-email" class="form-input" required placeholder="candidate@example.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label for="candidate-name" class="form-label">Candidate Full Name *</label>
+              <input type="text" id="candidate-name" class="form-input" required placeholder="Rajesh Kumar">
+            </div>
+            <div class="form-group">
+              <label for="role-title" class="form-label">Role / Designation *</label>
+              <input type="text" id="role-title" class="form-input" required placeholder="Software Engineer">
+            </div>
+            <div class="form-group">
+              <label for="department" class="form-label">Department</label>
+              <input type="text" id="department" class="form-input" placeholder="Engineering">
+            </div>
+            <div class="form-group">
+              <label for="ctc-lpa" class="form-label">CTC (LPA) *</label>
+              <input type="number" id="ctc-lpa" class="form-input" required min="1" max="500" step="0.5" placeholder="12">
+            </div>
+            <div class="form-group">
+              <label for="joining-date" class="form-label">Expected Joining Date *</label>
+              <input type="date" id="joining-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="probation-months" class="form-label">Probation Period (months)</label>
+              <input type="number" id="probation-months" class="form-input" min="0" max="24" value="6">
+            </div>
+            <div class="form-group">
+              <label for="work-location" class="form-label">Work Location</label>
+              <input type="text" id="work-location" class="form-input" placeholder="Bengaluru, Karnataka">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="offer-notes" class="form-label">Additional Notes</label>
+            <textarea id="offer-notes" class="form-textarea" rows="3" placeholder="Variable pay, joining bonus details…"></textarea>
+          </div>
+          <div class="form-group">
+            <fieldset>
+              <legend class="form-label">Naitei Pre-Scan</legend>
+              <label class="form-check">
+                <input type="checkbox" id="has-joining-bonus" class="form-check-input">
+                <span>Joining Bonus included (may have clawback)</span>
+              </label>
+              <label class="form-check">
+                <input type="checkbox" id="has-variable-pay" class="form-check-input">
+                <span>Variable Pay component (may cause discrepancy)</span>
+              </label>
+            </fieldset>
+          </div>
+          <div id="naitei-preview" class="naitei-preview" hidden aria-live="polite"></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="pre-scan-btn">Pre-Scan Naitei Flags</button>
+            <button type="submit" class="btn btn-primary">Generate ORN &amp; Issue</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- All Offers Table -->
+      <section id="all-offers" class="section-card" aria-labelledby="all-offers-heading">
+        <div class="section-card__header">
+          <h2 id="all-offers-heading" class="section-card__title">All Issued Offers</h2>
+          <div class="section-card__actions">
+            <input type="search" class="form-input form-input--sm" id="offer-search" placeholder="Search…" aria-label="Search offers">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table" aria-label="Issued offer letters">
+            <thead>
+              <tr>
+                <th scope="col">ORN</th>
+                <th scope="col">Candidate</th>
+                <th scope="col">Role</th>
+                <th scope="col">CTC Band</th>
+                <th scope="col">Joining Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Naitei</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="offers-tbody"></tbody>
+          </table>
+        </div>
+        <div id="offers-empty" hidden class="empty-state" role="status">
+          <p>No offers issued yet. Use the form above to issue the first one.</p>
+        </div>
+      </section>
+
+      <!-- Naitei Scanner -->
+      <section id="naitei-scanner" class="section-card" aria-labelledby="naitei-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="naitei-heading" class="section-card__title">Naitei Diff Scanner</h2>
+          <span class="badge badge-info">Japan Naitei Model</span>
+        </div>
+        <p class="section-desc">Paste written offer terms to scan for gaps between the informal Naitei and binding written contract.</p>
+        <div class="form-group">
+          <label for="naitei-text" class="form-label">Paste Offer / Contract Text</label>
+          <textarea id="naitei-text" class="form-textarea" rows="6" placeholder="Paste offer letter or contract text here…"></textarea>
+        </div>
+        <button class="btn btn-primary" id="run-naitei-btn">Run Naitei Scan</button>
+        <div id="naitei-results" class="naitei-results" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultAuth.requireAuth('hr');
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (!user) return;
+
+      // Load user info
+      const nameEl = document.querySelector('[data-user-name]');
+      const avatarEl = document.querySelector('[data-user-avatar]');
+      if (nameEl) nameEl.textContent = user.name || user.email;
+      if (avatarEl) avatarEl.textContent = (user.name || user.email || 'H')[0].toUpperCase();
+
+      // Load offers
+      const { data: offers } = await window.OfferVaultAPI.getOffers();
+      const myOffers = (offers || []).filter(o => o.hrId === user.id || o.companyId === user.companyId);
+
+      document.getElementById('stat-issued').textContent = myOffers.length;
+      document.getElementById('stat-accepted').textContent = myOffers.filter(o => ['accepted','joined'].includes(o.status)).length;
+      document.getElementById('stat-pending').textContent = myOffers.filter(o => ['pending','submitted','offered'].includes(o.status)).length;
+      document.getElementById('stat-revoked').textContent = myOffers.filter(o => o.status === 'revoked').length;
+
+      const tbody = document.getElementById('offers-tbody');
+      const emptyEl = document.getElementById('offers-empty');
+
+      if (myOffers.length === 0) {
+        emptyEl.hidden = false;
+      } else {
+        myOffers.forEach(offer => {
+          const tr = document.createElement('tr');
+          const statusClass = { verified:'success', pending:'warning', offered:'info', accepted:'success', joined:'success', revoked:'danger' }[offer.status] || 'default';
+          const flags = window.OfferVaultVerification.naiteiDiffScan(offer);
+
+          const cells = [
+            { code: offer.orn || 'Pending' },
+            { text: offer.candidateName || offer.candidateId },
+            { text: offer.role },
+            { text: window.OfferVaultVerification.computeSalaryBand(offer.ctcLpa).label },
+            { text: offer.joiningDate ? new Date(offer.joiningDate).toLocaleDateString() : '—' },
+            { badge: offer.status, cls: statusClass },
+            { text: flags.length > 0 ? `⚠️ ${flags.length}` : '✅' },
+          ];
+
+          cells.forEach(cell => {
+            const td = document.createElement('td');
+            if (cell.code) {
+              const code = document.createElement('code');
+              code.className = 'orn-badge';
+              code.textContent = cell.code;
+              td.appendChild(code);
+            } else if (cell.badge) {
+              const span = document.createElement('span');
+              span.className = `badge badge-${cell.cls}`;
+              span.textContent = cell.badge;
+              td.appendChild(span);
+            } else {
+              td.textContent = cell.text;
+            }
+            tr.appendChild(td);
+          });
+
+          const actionTd = document.createElement('td');
+          const revokeBtn = document.createElement('button');
+          revokeBtn.className = 'btn btn-danger btn--xs';
+          revokeBtn.textContent = 'Revoke';
+          revokeBtn.setAttribute('aria-label', `Revoke offer for ${offer.candidateName || offer.candidateId}`);
+          revokeBtn.addEventListener('click', async () => {
+            if (!confirm('Revoke this offer? This cannot be undone.')) return;
+            await window.OfferVaultAPI.updateOfferStatus(offer.id, 'revoked');
+            window.OfferVaultUI.toast('Offer revoked.', 'warning');
+            revokeBtn.disabled = true;
+            revokeBtn.textContent = 'Revoked';
+          });
+          actionTd.appendChild(revokeBtn);
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Issue offer form
+      document.getElementById('issue-offer-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const candidateEmail = document.getElementById('candidate-email').value.trim();
+        const candidateName = document.getElementById('candidate-name').value.trim();
+        const role = document.getElementById('role-title').value.trim();
+        const department = document.getElementById('department').value.trim();
+        const ctcLpa = parseFloat(document.getElementById('ctc-lpa').value);
+        const joiningDate = document.getElementById('joining-date').value;
+        const probationMonths = parseInt(document.getElementById('probation-months').value) || 6;
+        const workLocation = document.getElementById('work-location').value.trim();
+        const notes = document.getElementById('offer-notes').value.trim();
+        const hasJoiningBonus = document.getElementById('has-joining-bonus').checked;
+        const hasVariablePay = document.getElementById('has-variable-pay').checked;
+
+        if (!candidateEmail || !candidateName || !role || !ctcLpa || !joiningDate) {
+          window.OfferVaultUI.toast('Please fill all required fields.', 'error');
+          return;
+        }
+
+        const orn = window.OfferVaultVerification.generateOrn(user.companyName || 'DEMO');
+        const offerData = {
+          orn, candidateEmail, candidateName, role, department, ctcLpa,
+          joiningDate, probationMonths, workLocation, notes, hasJoiningBonus, hasVariablePay,
+          hrId: user.id, companyId: user.companyId, companyName: user.companyName || 'Demo Corp',
+          status: 'offered', issuedAt: new Date().toISOString()
+        };
+
+        const { data } = await window.OfferVaultAPI.createOffer(offerData);
+        window.OfferVaultUI.toast(`Offer issued! ORN: ${orn}`, 'success');
+        e.target.reset();
+        setTimeout(() => location.reload(), 1500);
+      });
+
+      // Pre-scan
+      document.getElementById('pre-scan-btn')?.addEventListener('click', () => {
+        const ctcLpa = parseFloat(document.getElementById('ctc-lpa').value) || 0;
+        const probation = parseInt(document.getElementById('probation-months').value) || 0;
+        const hasJoining = document.getElementById('has-joining-bonus').checked;
+        const hasVariable = document.getElementById('has-variable-pay').checked;
+        const mockOffer = { ctcLpa, probationMonths: probation, hasJoiningBonus: hasJoining, hasVariablePay: hasVariable };
+        const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
+        const preview = document.getElementById('naitei-preview');
+        preview.hidden = false;
+        preview.innerHTML = '';
+        if (flags.length === 0) {
+          const p = document.createElement('p');
+          p.textContent = '✅ No Naitei flags detected.';
+          p.style.color = 'var(--success)';
+          preview.appendChild(p);
+        } else {
+          flags.forEach(flag => {
+            const div = document.createElement('div');
+            div.className = 'naitei-flag naitei-flag--warning';
+            const title = document.createElement('strong');
+            title.textContent = flag.code;
+            const desc = document.createElement('p');
+            desc.textContent = flag.description;
+            div.appendChild(title);
+            div.appendChild(desc);
+            preview.appendChild(div);
+          });
+        }
+      });
+
+      // Naitei scanner
+      document.getElementById('run-naitei-btn')?.addEventListener('click', () => {
+        const text = document.getElementById('naitei-text').value.trim();
+        if (!text) { window.OfferVaultUI.toast('Please paste some text first.', 'error'); return; }
+        const mockOffer = {
+          probationMonths: text.match(/probation[^.]*(\d+)\s*month/i)?.[1] ? parseInt(text.match(/probation[^.]*(\d+)\s*month/i)[1]) : 0,
+          hasJoiningBonus: /joining\s*bonus/i.test(text),
+          hasVariablePay: /variable\s*pay/i.test(text) || /performance\s*bonus/i.test(text),
+          ctcLpa: parseFloat(text.match(/(\d+(\.\d+)?)\s*(lpa|lac|lakh)/i)?.[1] || 0),
+        };
+        const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
+        const results = document.getElementById('naitei-results');
+        results.innerHTML = '';
+        if (flags.length === 0) {
+          const p = document.createElement('p');
+          p.textContent = '✅ No Naitei flags detected in the provided text.';
+          results.appendChild(p);
+        } else {
+          const h4 = document.createElement('h4');
+          h4.textContent = `Found ${flags.length} flag${flags.length > 1 ? 's' : ''}:`;
+          results.appendChild(h4);
+          flags.forEach(flag => {
+            const div = document.createElement('div');
+            div.className = 'naitei-flag naitei-flag--warning';
+            const title = document.createElement('strong');
+            title.textContent = flag.code;
+            const desc = document.createElement('p');
+            desc.textContent = flag.description;
+            div.appendChild(title);
+            div.appendChild(desc);
+            results.appendChild(div);
+          });
+        }
+      });
+
+      // Offer search
+      document.getElementById('offer-search')?.addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#offers-tbody tr').forEach(row => {
+          row.hidden = !row.textContent.toLowerCase().includes(q);
+        });
+      });
+
+      // Settings
+      const settingsPanel = document.getElementById('settings-panel');
+      document.getElementById('settings-open-btn')?.addEventListener('click', () => { settingsPanel.hidden = false; });
+      document.getElementById('settings-close')?.addEventListener('click', () => { settingsPanel.hidden = true; });
+      window.OfferVaultA11y.wireSettingsPanel();
+      window.OfferVaultA11y.wireResetButton();
+      document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
+    });
+  </script>
+</body>
+</html>

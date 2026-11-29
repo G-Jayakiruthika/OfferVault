@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offer Verification — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>OfferVault</span>
+      </a>
+      <ul class="navbar__links" role="list">
+        <li><a href="verification.html" class="navbar__link" aria-current="page">Verify</a></li>
+        <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
+        <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
+        <li><a href="privacy.html" class="navbar__link">Privacy</a></li>
+      </ul>
+      <div class="navbar__actions">
+        <a href="../auth/login.html" class="btn btn-ghost btn--sm" id="nav-login">Login</a>
+        <a href="../auth/signup.html" class="btn btn-primary btn--sm">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="page-hero page-hero--verify" aria-labelledby="verify-title">
+      <div class="container">
+        <div class="page-hero__content">
+          <div class="badge badge-info">SHA-256 Fingerprinting</div>
+          <h1 id="verify-title" class="page-hero__title">Offer Letter Verification</h1>
+          <p class="page-hero__desc">Verify the authenticity of any offer letter using cryptographic SHA-256 fingerprinting and ORN lookup. Detect duplicates, tampering and fraud instantly.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container container--narrow" style="padding-top:3rem;padding-bottom:3rem;">
+
+      <!-- ORN Lookup -->
+      <section class="section-card" aria-labelledby="orn-lookup-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="orn-lookup-heading" class="section-card__title">ORN Lookup</h2>
+          <span class="badge badge-primary">Offer Registration Number</span>
+        </div>
+        <p class="section-desc">Enter an ORN to retrieve and verify an offer letter. Format: <code>ORN-YYYY-COMP-XXXX-XXXX</code></p>
+        <form id="orn-form" novalidate>
+          <div class="form-group">
+            <label for="orn-input" class="form-label">Offer Registration Number *</label>
+            <div class="input-group">
+              <input type="text" id="orn-input" class="form-input" required placeholder="ORN-2026-DEMO-A1B2-C3D4"
+                pattern="ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}"
+                aria-describedby="orn-hint">
+              <button type="submit" class="btn btn-primary">Verify ORN</button>
+            </div>
+            <span id="orn-hint" class="form-hint">Enter the ORN exactly as shown on the offer letter.</span>
+          </div>
+        </form>
+        <div id="orn-result" class="verification-result" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- File Upload Fingerprint -->
+      <section class="section-card" aria-labelledby="fp-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="fp-heading" class="section-card__title">SHA-256 Fingerprint Check</h2>
+          <span class="badge badge-info">Web Crypto API</span>
+        </div>
+        <p class="section-desc">Upload an offer letter file to compute its SHA-256 fingerprint and check for duplicates in the registry. Files are processed locally — nothing is uploaded to any server.</p>
+        <div class="form-group">
+          <label for="fp-file" class="form-label">Upload Offer Letter</label>
+          <div class="file-drop-zone" id="file-drop-zone" role="button" tabindex="0" aria-label="Drop file here or click to upload">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V8M9 11l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+            <p>Drop PDF or image here, or <strong>click to browse</strong></p>
+            <p class="file-drop-hint">PDF, PNG, JPG up to 10 MB · Processed locally</p>
+            <input type="file" id="fp-file" class="sr-only" accept=".pdf,.png,.jpg,.jpeg,.webp" aria-label="Choose offer letter file">
+          </div>
+        </div>
+        <div id="fp-result" class="verification-result" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- Text-based Fingerprint -->
+      <section class="section-card" aria-labelledby="text-fp-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="text-fp-heading" class="section-card__title">Text Fingerprint</h2>
+        </div>
+        <p class="section-desc">Paste offer letter text to generate a fingerprint. Useful for verifying that content has not been modified after signing.</p>
+        <div class="form-group">
+          <label for="fp-text" class="form-label">Paste Offer Letter Text</label>
+          <textarea id="fp-text" class="form-textarea" rows="6" placeholder="Paste the full text of your offer letter here…"></textarea>
+        </div>
+        <button class="btn btn-primary" id="text-fp-btn">Generate Fingerprint</button>
+        <div id="text-fp-result" class="verification-result" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- Naitei Scan -->
+      <section class="section-card" aria-labelledby="naitei-verify-heading" data-reveal>
+        <div class="section-card__header">
+          <h2 id="naitei-verify-heading" class="section-card__title">Naitei Diff Scanner</h2>
+          <span class="badge badge-secondary">Japan Naitei Model</span>
+        </div>
+        <p class="section-desc">Scan your offer letter for terms that may differ from verbal/informal offers — a Japanese legal model applied globally. Flags probation clauses, joining bonus clawbacks, variable pay discrepancies and hidden office relocation.</p>
+        <div class="form-group">
+          <label for="naitei-scan-text" class="form-label">Paste Offer or Contract Text</label>
+          <textarea id="naitei-scan-text" class="form-textarea" rows="8" placeholder="Paste your offer letter or employment contract text…"></textarea>
+        </div>
+        <button class="btn btn-primary" id="naitei-scan-btn">Run Naitei Scan</button>
+        <div id="naitei-scan-result" aria-live="polite"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__copy">© 2026 OfferVault</span>
+      <div class="footer__badges">
+        <span class="badge badge-info">EU eIDAS 2</span>
+        <span class="badge badge-secondary">Japan Naitei</span>
+        <span class="badge badge-primary">India GST IRN</span>
+        <span class="badge badge-success">ISO/IEC 27701</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (user) {
+        const loginBtn = document.getElementById('nav-login');
+        if (loginBtn) { loginBtn.textContent = 'Dashboard'; loginBtn.href = `../${user.role}/dashboard.html`; }
+      }
+
+      // ORN Lookup
+      document.getElementById('orn-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const orn = document.getElementById('orn-input').value.trim().toUpperCase();
+        const resultEl = document.getElementById('orn-result');
+        resultEl.hidden = false;
+        resultEl.innerHTML = '';
+
+        const spinner = document.createElement('div');
+        spinner.className = 'spinner';
+        spinner.setAttribute('role', 'status');
+        spinner.setAttribute('aria-label', 'Searching…');
+        resultEl.appendChild(spinner);
+
+        await new Promise(r => setTimeout(r, 600)); // UX pause
+
+        const offers = window.OfferVaultState.get('offers') || [];
+        const found = offers.find(o => o.orn === orn);
+        resultEl.innerHTML = '';
+
+        if (found) {
+          const div = document.createElement('div');
+          div.className = 'verification-result verification-result--success';
+          const icon = document.createElement('div');
+          icon.className = 'verify-icon verify-icon--success';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '✓';
+          const content = document.createElement('div');
+          const title = document.createElement('h3');
+          title.textContent = 'ORN Verified';
+          const fields = [
+            ['ORN', found.orn],
+            ['Company', found.companyName],
+            ['Role', found.role],
+            ['CTC Band', window.OfferVaultVerification.computeSalaryBand(found.ctcLpa).label],
+            ['Status', found.status],
+            ['Issued At', found.issuedAt ? new Date(found.issuedAt).toLocaleDateString() : 'Demo'],
+          ];
+          content.appendChild(title);
+          const dl = document.createElement('dl');
+          dl.className = 'verify-details';
+          fields.forEach(([k, v]) => {
+            const dt = document.createElement('dt');
+            dt.textContent = k;
+            const dd = document.createElement('dd');
+            dd.textContent = v || '—';
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+          });
+          content.appendChild(dl);
+          div.appendChild(icon);
+          div.appendChild(content);
+          resultEl.appendChild(div);
+        } else {
+          const div = document.createElement('div');
+          div.className = 'verification-result verification-result--error';
+          const icon = document.createElement('div');
+          icon.className = 'verify-icon verify-icon--error';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '✗';
+          const content = document.createElement('div');
+          const title = document.createElement('h3');
+          title.textContent = 'ORN Not Found';
+          const p = document.createElement('p');
+          p.textContent = `No offer registered under ORN "${orn}". This may indicate a fraudulent offer letter. Please report it.`;
+          content.appendChild(title);
+          content.appendChild(p);
+          div.appendChild(icon);
+          div.appendChild(content);
+          resultEl.appendChild(div);
+        }
+      });
+
+      // File drop zone
+      const dropZone = document.getElementById('file-drop-zone');
+      const fileInput = document.getElementById('fp-file');
+
+      dropZone?.addEventListener('click', () => fileInput.click());
+      dropZone?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      dropZone?.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone?.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone?.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+      fileInput?.addEventListener('change', e => handleFile(e.target.files[0]));
+
+      async function handleFile(file) {
+        if (!file) return;
+        const resultEl = document.getElementById('fp-result');
+        resultEl.hidden = false;
+        resultEl.innerHTML = '';
+        const info = document.createElement('p');
+        info.textContent = `Computing SHA-256 of ${file.name}…`;
+        resultEl.appendChild(info);
+
+        const buf = await file.arrayBuffer();
+        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+        const hashArray = Array.from(new Uint8Array(hashBuf));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        resultEl.innerHTML = '';
+        const offers = window.OfferVaultState.get('offers') || [];
+        const duplicate = offers.find(o => o.fingerprint === hashHex);
+
+        const div = document.createElement('div');
+        div.className = `verification-result verification-result--${duplicate ? 'warning' : 'success'}`;
+        const title = document.createElement('h3');
+        title.textContent = duplicate ? '⚠️ Duplicate Detected' : '✅ Unique Document';
+        const fpLine = document.createElement('p');
+        const code = document.createElement('code');
+        code.style.wordBreak = 'break-all';
+        code.textContent = `SHA-256: ${hashHex}`;
+        fpLine.appendChild(code);
+        div.appendChild(title);
+        div.appendChild(fpLine);
+        if (duplicate) {
+          const warn = document.createElement('p');
+          warn.textContent = `This document matches ORN ${duplicate.orn}. It may be a duplicate or resubmission.`;
+          div.appendChild(warn);
+        }
+        resultEl.appendChild(div);
+      }
+
+      // Text fingerprint
+      document.getElementById('text-fp-btn')?.addEventListener('click', async () => {
+        const text = document.getElementById('fp-text').value.trim();
+        const resultEl = document.getElementById('text-fp-result');
+        resultEl.hidden = false;
+        if (!text) { resultEl.textContent = 'Please paste some text first.'; return; }
+
+        const enc = new TextEncoder();
+        const buf = enc.encode(text);
+        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+        const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2,'0')).join('');
+
+        resultEl.innerHTML = '';
+        const div = document.createElement('div');
+        div.className = 'verification-result verification-result--info';
+        const title = document.createElement('h3');
+        title.textContent = 'SHA-256 Fingerprint';
+        const code = document.createElement('code');
+        code.style.wordBreak = 'break-all';
+        code.style.display = 'block';
+        code.style.padding = '0.5rem';
+        code.style.background = 'var(--surface-2)';
+        code.style.borderRadius = '4px';
+        code.style.marginTop = '0.5rem';
+        code.textContent = hashHex;
+        const hint = document.createElement('p');
+        hint.style.marginTop = '0.5rem';
+        hint.style.fontSize = '0.85em';
+        hint.style.color = 'var(--text-secondary)';
+        hint.textContent = 'Share this fingerprint with the issuing HR to verify document integrity.';
+        div.appendChild(title);
+        div.appendChild(code);
+        div.appendChild(hint);
+        resultEl.appendChild(div);
+      });
+
+      // Naitei scan
+      document.getElementById('naitei-scan-btn')?.addEventListener('click', () => {
+        const text = document.getElementById('naitei-scan-text').value.trim();
+        const resultEl = document.getElementById('naitei-scan-result');
+        if (!text) { window.OfferVaultUI.toast('Please paste offer text first.', 'error'); return; }
+
+        const mockOffer = {
+          probationMonths: parseInt(text.match(/probation[^.]*(\d+)\s*month/i)?.[1] || 0),
+          hasJoiningBonus: /joining\s*bonus/i.test(text),
+          hasVariablePay: /variable\s*pay/i.test(text) || /performance\s*(linked|bonus)/i.test(text),
+          ctcLpa: parseFloat(text.match(/(\d+(\.\d+)?)\s*(lpa|lac|lakh)/i)?.[1] || 0),
+          officeLocation: text.match(/office\s*at\s*([a-z\s]+)/i)?.[1] || '',
+        };
+
+        const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
+        resultEl.innerHTML = '';
+        resultEl.style.marginTop = '1.5rem';
+
+        if (flags.length === 0) {
+          const div = document.createElement('div');
+          div.className = 'verification-result verification-result--success';
+          const title = document.createElement('h3');
+          title.textContent = '✅ No Naitei Flags Detected';
+          const p = document.createElement('p');
+          p.textContent = 'The scanned text shows no significant gaps between informal offer and written terms.';
+          div.appendChild(title);
+          div.appendChild(p);
+          resultEl.appendChild(div);
+        } else {
+          const summary = document.createElement('div');
+          summary.className = 'verification-result verification-result--warning';
+          const title = document.createElement('h3');
+          title.textContent = `⚠️ ${flags.length} Naitei Flag${flags.length > 1 ? 's' : ''} Found`;
+          const p = document.createElement('p');
+          p.textContent = 'Review these potential gaps between verbal offer and written terms:';
+          summary.appendChild(title);
+          summary.appendChild(p);
+          resultEl.appendChild(summary);
+
+          flags.forEach(flag => {
+            const card = document.createElement('div');
+            card.className = 'naitei-flag-card';
+            card.style.border = '1px solid var(--warning)';
+            card.style.borderLeft = '4px solid var(--warning)';
+            card.style.borderRadius = '8px';
+            card.style.padding = '1rem';
+            card.style.marginTop = '0.75rem';
+            card.style.background = 'var(--surface-2)';
+            const code = document.createElement('code');
+            code.className = 'badge badge-warning';
+            code.textContent = flag.code;
+            const desc = document.createElement('p');
+            desc.style.marginTop = '0.5rem';
+            desc.textContent = flag.description;
+            card.appendChild(code);
+            card.appendChild(desc);
+            resultEl.appendChild(card);
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blacklist Registry — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>OfferVault</span>
+      </a>
+      <ul class="navbar__links" role="list">
+        <li><a href="verification.html" class="navbar__link">Verify</a></li>
+        <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
+        <li><a href="blacklist.html" class="navbar__link" aria-current="page">Blacklist</a></li>
+        <li><a href="privacy.html" class="navbar__link">Privacy</a></li>
+      </ul>
+      <div class="navbar__actions">
+        <a href="../auth/login.html" class="btn btn-ghost btn--sm" id="nav-login">Login</a>
+        <a href="../auth/signup.html" class="btn btn-primary btn--sm">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-hero page-hero--blacklist" aria-labelledby="blacklist-title">
+      <div class="container">
+        <div class="page-hero__content">
+          <div class="badge badge-danger">Fraud Protection</div>
+          <h1 id="blacklist-title" class="page-hero__title">Blacklist Registry</h1>
+          <p class="page-hero__desc">Public registry of companies confirmed to have issued fraudulent or misleading offer letters. All entries are backed by verified evidence reviewed by OfferVault administrators.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container container--narrow" style="padding-top:3rem;padding-bottom:3rem;">
+
+      <!-- Search -->
+      <section class="section-card" aria-labelledby="search-heading" data-reveal>
+        <h2 id="search-heading" class="section-card__title">Search Blacklist</h2>
+        <div class="form-group">
+          <label for="blacklist-search" class="form-label">Company Name or Domain</label>
+          <div class="input-group">
+            <input type="search" id="blacklist-search" class="form-input" placeholder="e.g. FakeHire Pvt Ltd, fakehire.com" aria-describedby="search-hint">
+            <button class="btn btn-primary" id="search-btn">Search</button>
+          </div>
+          <span id="search-hint" class="form-hint">Search returns exact and partial matches. Case-insensitive.</span>
+        </div>
+        <div id="search-result" aria-live="polite"></div>
+      </section>
+
+      <!-- Blacklist Table -->
+      <section class="section-card" aria-labelledby="blacklist-heading" style="margin-top:2rem;" data-reveal>
+        <div class="section-card__header">
+          <h2 id="blacklist-heading" class="section-card__title">Confirmed Blacklist</h2>
+          <span class="badge badge-danger" id="blacklist-count">0 Entries</span>
+        </div>
+        <div class="table-wrapper" role="region" aria-label="Blacklisted companies table">
+          <table class="data-table" id="blacklist-table">
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Reports</th>
+                <th scope="col">Date Added</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="blacklist-tbody">
+              <tr><td colspan="5" class="table-empty">Loading blacklist…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Report a Company -->
+      <section class="section-card" aria-labelledby="report-heading" style="margin-top:2rem;" data-reveal>
+        <div class="section-card__header">
+          <h2 id="report-heading" class="section-card__title">Report a Company</h2>
+          <span class="badge badge-warning">Requires Account</span>
+        </div>
+        <p class="section-desc">Suspect a company of issuing fake offer letters? Submit a report. All reports are reviewed by our moderation team before any action is taken. <strong>False reports may result in account suspension.</strong></p>
+        <div id="report-form-container">
+          <!-- filled by JS: form if logged in, login CTA if not -->
+        </div>
+      </section>
+
+      <!-- How Blacklisting Works -->
+      <section class="section-card" aria-labelledby="process-heading" style="margin-top:2rem;" data-reveal>
+        <h2 id="process-heading" class="section-card__title">How Blacklisting Works</h2>
+        <ol class="process-steps" role="list">
+          <li class="process-step">
+            <div class="process-step__num" aria-hidden="true">1</div>
+            <div>
+              <strong>Report submitted</strong>
+              <p>A verified candidate or HR submits a fraud report with evidence (ORN, screenshots, description).</p>
+            </div>
+          </li>
+          <li class="process-step">
+            <div class="process-step__num" aria-hidden="true">2</div>
+            <div>
+              <strong>Admin review</strong>
+              <p>OfferVault administrators review the report and corroborating evidence within 72 hours.</p>
+            </div>
+          </li>
+          <li class="process-step">
+            <div class="process-step__num" aria-hidden="true">3</div>
+            <div>
+              <strong>Confirmation &amp; blacklisting</strong>
+              <p>If confirmed, the company is added to the public blacklist with reason and date. All registered offers from that company are flagged.</p>
+            </div>
+          </li>
+          <li class="process-step">
+            <div class="process-step__num" aria-hidden="true">4</div>
+            <div>
+              <strong>Appeal window</strong>
+              <p>Companies may submit an appeal within 30 days with counter-evidence. Successful appeals result in removal from the blacklist.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__copy">© 2026 OfferVault</span>
+      <div class="footer__badges">
+        <span class="badge badge-info">EU eIDAS 2</span>
+        <span class="badge badge-secondary">Japan Naitei</span>
+        <span class="badge badge-primary">India GST IRN</span>
+        <span class="badge badge-success">ISO/IEC 27701</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/verification.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.OfferVaultA11y.applyStoredPreferences();
+      window.OfferVaultUI.initPage();
+
+      const user = window.OfferVaultState.get('currentUser');
+      if (user) {
+        const loginBtn = document.getElementById('nav-login');
+        if (loginBtn) { loginBtn.textContent = 'Dashboard'; loginBtn.href = `../${user.role}/dashboard.html`; }
+      }
+
+      let allBlacklist = window.OfferVaultState.get('blacklist') || [];
+
+      /**
+       * Renders the blacklist table with given entries.
+       * @param {Array} entries - Blacklist entries to display
+       */
+      function renderBlacklist(entries) {
+        const tbody = document.getElementById('blacklist-tbody');
+        const countEl = document.getElementById('blacklist-count');
+        tbody.innerHTML = '';
+        countEl.textContent = `${entries.length} Entr${entries.length === 1 ? 'y' : 'ies'}`;
+
+        if (entries.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'table-empty';
+          td.textContent = 'No blacklisted companies found.';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        entries.forEach(entry => {
+          const tr = document.createElement('tr');
+          tr.style.borderLeft = '3px solid var(--danger)';
+
+          const compTd = document.createElement('td');
+          const compStrong = document.createElement('strong');
+          compStrong.textContent = entry.companyName;
+          compTd.appendChild(compStrong);
+
+          const reasonTd = document.createElement('td');
+          reasonTd.textContent = entry.reason || 'Fraudulent offer letter';
+
+          const reportsTd = document.createElement('td');
+          const reportsEl = document.createElement('span');
+          reportsEl.className = 'badge badge-danger';
+          reportsEl.textContent = entry.reportCount || 1;
+          reportsTd.appendChild(reportsEl);
+
+          const dateTd = document.createElement('td');
+          dateTd.textContent = entry.addedAt ? new Date(entry.addedAt).toLocaleDateString() : 'Demo';
+
+          const statusTd = document.createElement('td');
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'badge badge-danger';
+          statusBadge.textContent = 'Blacklisted';
+          statusTd.appendChild(statusBadge);
+
+          tr.appendChild(compTd);
+          tr.appendChild(reasonTd);
+          tr.appendChild(reportsTd);
+          tr.appendChild(dateTd);
+          tr.appendChild(statusTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      renderBlacklist(allBlacklist);
+
+      // If no demo blacklist entries, add some
+      if (allBlacklist.length === 0) {
+        const demoEntries = [
+          { companyName: 'FakeHire Solutions Pvt Ltd', reason: 'Issued multiple fake offer letters with forged CTC', reportCount: 7, addedAt: new Date('2026-09-15').toISOString() },
+          { companyName: 'GlobalRecruit Scam Co', reason: 'Collected joining fee from candidates before revoking offers', reportCount: 3, addedAt: new Date('2026-10-02').toISOString() },
+        ];
+        allBlacklist = demoEntries;
+        window.OfferVaultState.set('blacklist', demoEntries);
+        renderBlacklist(demoEntries);
+      }
+
+      // Search
+      document.getElementById('search-btn')?.addEventListener('click', () => {
+        const query = document.getElementById('blacklist-search').value.trim().toLowerCase();
+        const resultEl = document.getElementById('search-result');
+        if (!query) { renderBlacklist(allBlacklist); resultEl.innerHTML = ''; return; }
+
+        const matches = allBlacklist.filter(e =>
+          (e.companyName || '').toLowerCase().includes(query) ||
+          (e.domain || '').toLowerCase().includes(query)
+        );
+        renderBlacklist(matches);
+
+        resultEl.innerHTML = '';
+        const info = document.createElement('p');
+        info.style.marginTop = '0.5rem';
+        info.style.color = matches.length ? 'var(--danger)' : 'var(--success)';
+        info.textContent = matches.length
+          ? `⚠️ "${query}" matches ${matches.length} blacklisted entr${matches.length === 1 ? 'y' : 'ies'}. Exercise caution.`
+          : `✅ "${query}" is not in the blacklist. This does not guarantee legitimacy — always verify ORNs.`;
+        resultEl.appendChild(info);
+      });
+
+      document.getElementById('blacklist-search')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('search-btn')?.click();
+      });
+
+      // Report form
+      const container = document.getElementById('report-form-container');
+      if (user && (user.role === 'candidate' || user.role === 'hr')) {
+        container.innerHTML = `
+          <form id="blacklist-report-form" novalidate>
+            <div class="form-group">
+              <label for="report-company" class="form-label">Company Name *</label>
+              <input type="text" id="report-company" class="form-input" required placeholder="Exact company name">
+            </div>
+            <div class="form-group">
+              <label for="report-orn" class="form-label">ORN (if known)</label>
+              <input type="text" id="report-orn" class="form-input" placeholder="ORN-2026-XXXX-XXXX-XXXX">
+            </div>
+            <div class="form-group">
+              <label for="report-reason" class="form-label">Description of Fraudulent Activity *</label>
+              <textarea id="report-reason" class="form-textarea" rows="4" required placeholder="Describe the fraudulent activity in detail…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger">Submit Fraud Report</button>
+          </form>
+        `;
+        document.getElementById('blacklist-report-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const company = document.getElementById('report-company').value.trim();
+          const orn = document.getElementById('report-orn').value.trim();
+          const reason = document.getElementById('report-reason').value.trim();
+          if (!company || !reason) { window.OfferVaultUI.toast('Please fill in all required fields.', 'error'); return; }
+
+          const reports = window.OfferVaultState.get('fraudReports') || [];
+          const newReport = {
+            id: `FR-${Date.now()}`,
+            companyName: company,
+            orn: orn || null,
+            description: reason,
+            reportedBy: user.email,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+          };
+          reports.push(newReport);
+          window.OfferVaultState.set('fraudReports', reports);
+          window.OfferVaultUI.toast('Fraud report submitted. Our team will review within 72 hours.', 'success');
+          e.target.reset();
+        });
+      } else if (user) {
+        const p = document.createElement('p');
+        p.className = 'section-desc';
+        p.textContent = 'Only candidate and HR accounts can submit fraud reports.';
+        container.appendChild(p);
+      } else {
+        const div = document.createElement('div');
+        div.style.textAlign = 'center';
+        div.style.padding = '2rem';
+        const p = document.createElement('p');
+        p.textContent = 'You must be logged in as a candidate or HR to submit a fraud report.';
+        const a = document.createElement('a');
+        a.href = '../auth/login.html';
+        a.className = 'btn btn-primary';
+        a.style.marginTop = '1rem';
+        a.textContent = 'Login to Report';
+        div.appendChild(p);
+        div.appendChild(a);
+        container.appendChild(div);
+      }
+    });
+  </script>
+</body>
+</html>
