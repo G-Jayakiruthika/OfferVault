@@ -1174,3 +1174,70 @@ html[data-high-contrast="true"] :focus-visible { outline: 3px solid #ffff00; out
 html[data-reduce-motion="true"] .cube3d, html[data-reduce-motion="true"] .ring3d,
 html[data-reduce-motion="true"] .float-chip, html[data-reduce-motion="true"] body::before,
 html[data-reduce-motion="true"] body::after { animation: none !important; }
+
+/* =====================================================
+   v3 — hero 3D scene layout + light-mode text fixes
+   ===================================================== */
+
+/* 3D scene lives in its own square box: nothing overlaps the headline, nothing is clipped */
+.hero__visual { position: relative; }
+.canvas-wrapper {
+  position: relative;
+  width: 100%; max-width: 480px; height: auto;
+  aspect-ratio: 1;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  display: grid; place-items: center;
+  perspective: 1100px;
+}
+.canvas-wrapper .hero__canvas, .canvas-wrapper #three-canvas {
+  position: absolute; inset: 14%; top: 14%; right: auto;
+  width: 72%; height: 72%;
+  opacity: 0.55; z-index: 0; pointer-events: none;
+}
+.canvas-wrapper .orb3d { position: relative; z-index: 1; }
+.float-chip { z-index: 3; max-width: 92%; }
+.float-chip--1 { top: 4%;  left: 2%; }
+.float-chip--2 { top: 46%; right: 0; }
+.float-chip--3 { bottom: 6%; left: 6%; }
+html[data-theme="light"] .canvas-wrapper .hero__canvas { opacity: 0.5; }
+@media (max-width: 1100px) { .canvas-wrapper { max-width: 400px; } .float-chip { font-size: 0.74rem; padding: 0.45rem 0.7rem; } }
+
+/* side panel on login / signup: solid, readable in both themes, left-aligned steps */
+.auth-panel--brand {
+  background: linear-gradient(155deg, #2b1670 0%, #5b21b6 48%, #be185d 100%) !important;
+  color: #fff;
+}
+.auth-panel--brand::before { background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(255, 255, 255, 0.14) 0%, transparent 70%) !important; }
+.auth-panel--brand .brand-tagline { color: #fff !important; text-align: center; text-shadow: 0 2px 10px rgba(20, 8, 50, 0.45); }
+.auth-panel--brand .brand-steps { align-self: center; width: 100%; max-width: 360px; padding: 0; margin: 0.5rem 0 0; }
+.auth-panel--brand .brand-steps li { text-align: left; align-items: flex-start; }
+.auth-panel--brand .brand-steps__text { text-align: left; color: rgba(255, 255, 255, 0.92) !important; }
+.auth-panel--brand .brand-steps__title { text-align: left; color: #fff !important; font-weight: 800; }
+.auth-panel--brand .brand-steps__num { background: #fff !important; color: #5b21b6 !important; font-weight: 900; box-shadow: 0 4px 12px rgba(20, 8, 50, 0.35); }
+.auth-panel--brand .brand-features, .auth-panel--brand .brand-features li { color: #fff !important; }
+.auth-panel--brand .brand-shield { filter: drop-shadow(0 10px 24px rgba(20, 8, 50, 0.55)); }
+
+/* light theme: links must not repaint button labels */
+html[data-theme="light"] a.btn--gold, html[data-theme="light"] a.btn-gold,
+html[data-theme="light"] a.btn--gold:hover, html[data-theme="light"] a.btn-gold:hover { color: #1a0b2e; }
+html[data-theme="light"] a.btn--success, html[data-theme="light"] a.btn--success:hover { color: #052e16; }
+html[data-theme="light"] a.btn--danger, html[data-theme="light"] a.btn--danger:hover { color: #fff; }
+html[data-theme="light"] a.btn--outline, html[data-theme="light"] a.btn-outline,
+html[data-theme="light"] a.btn--outline-light {
+  color: #4c1d95; background: rgba(255, 255, 255, 0.75); border: 2px solid #7c3aed;
+}
+html[data-theme="light"] a.btn--outline:hover, html[data-theme="light"] a.btn--outline-light:hover { color: #fff; background: #7c3aed; border-color: #7c3aed; }
+html[data-theme="light"] a.btn--ghost, html[data-theme="light"] a.btn-ghost { color: var(--text-primary); }
+html[data-theme="light"] .cta-banner a.btn--outline-light { color: #fff; background: rgba(255, 255, 255, 0.16); border-color: #fff; }
+html[data-theme="light"] .cta-banner a.btn--outline-light:hover { color: #4c1d95; background: #fff; }
+html[data-theme="light"] a.role-card-lg { color: var(--text-primary); }
+html[data-theme="light"] .role-card-lg__cta { color: #0e7490; }
+html[data-theme="light"] .role-card-lg__desc, html[data-theme="light"] .feature-card__desc, html[data-theme="light"] .workflow-step__desc { color: var(--text-secondary); }
+
+/* light theme: feature badges were pale cyan on pale cyan */
+html[data-theme="light"] .feature-card__badge { color: #155e75; background: rgba(8, 145, 178, 0.12); border-color: rgba(8, 145, 178, 0.55); }
+
+/* verification results: the outer live-region and the inner panel share one class — show both */
+[aria-live].verification-result:not([hidden]) { display: block; padding: 0; border: 0; background: none; animation: none; }
+.verification-result .verification-result { display: block; }

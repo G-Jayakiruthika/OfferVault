@@ -27,6 +27,7 @@
         <li><a href="transparency.html" class="navbar__link" aria-current="page">Transparency</a></li>
         <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
         <li><a href="privacy.html" class="navbar__link">Privacy</a></li>
+        <li><a href="demo.html" class="navbar__link">Demo</a></li>
       </ul>
       <div class="navbar__actions">
         <a href="login.html" class="btn btn-ghost btn--sm" id="nav-login">Login</a>
@@ -312,7 +313,7 @@
             o.orn,
             o.companyName,
             o.role,
-            window.OfferVaultVerification.computeSalaryBand(o.ctcLpa).label,
+            window.OfferVaultVerification.salaryBandLabel(o),
             o.status,
             o.issuedAt ? new Date(o.issuedAt).toLocaleDateString() : 'Demo',
           ];

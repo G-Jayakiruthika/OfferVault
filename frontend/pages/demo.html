@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Try OfferVault with ready-made demo data. Open any role dashboard in one click, follow the guided walkthrough, or watch the demo video.">
+  <title>Live Demo — OfferVault</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/accessibility.css">
+  <link rel="stylesheet" href="../css/theme.css" />
+  <style>
+    .demo-wrap { max-width: 1160px; margin: 0 auto; padding: 3rem 1.5rem 5rem; display: flex; flex-direction: column; gap: 3.5rem; }
+    .demo-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding-top: 1rem; }
+    .demo-hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 900; margin: 0; }
+    .demo-hero p { max-width: 62ch; margin: 0; font-size: 1.1rem; line-height: 1.65; color: var(--text-secondary); }
+    .demo-hero__actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: .4rem; }
+    .demo-note { display: inline-flex; gap: .5rem; align-items: center; padding: .5rem 1rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+      color: #14532d; background: rgba(22,163,74,.13); border: 1px solid rgba(22,163,74,.5); }
+    [data-theme="dark"] .demo-note { color: #bbf7d0; }
+    .demo-h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; margin: 0 0 .4rem; }
+    .demo-sub { margin: 0 0 1.5rem; color: var(--text-secondary); line-height: 1.6; }
+
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+    .role-tile { display: flex; flex-direction: column; gap: .7rem; padding: 1.5rem; border-radius: 22px; text-align: left; cursor: pointer;
+      background: var(--bg-surface); border: 1px solid var(--border-color); color: inherit; font: inherit; transition: transform .2s, box-shadow .2s, border-color .2s; }
+    .role-tile:hover, .role-tile:focus-visible { transform: translateY(-5px); border-color: #8b5cf6; box-shadow: var(--shadow-lg); }
+    .role-tile__icon { font-size: 2rem; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: linear-gradient(135deg, rgba(255,79,163,.22), rgba(139,92,246,.25)); }
+    .role-tile__title { font-size: 1.2rem; font-weight: 900; margin: 0; }
+    .role-tile__desc { margin: 0; font-size: .93rem; line-height: 1.55; color: var(--text-secondary); }
+    .role-tile__cred { margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--text-muted); word-break: break-all; }
+    .role-tile__cta { font-weight: 800; color: #6d28d9; }
+    [data-theme="dark"] .role-tile__cta { color: #67e8f9; }
+
+    .story { display: grid; gap: 1rem; counter-reset: s; }
+    .story-step { display: grid; grid-template-columns: 56px 1fr auto; gap: 1.1rem; align-items: center; padding: 1.2rem 1.4rem; border-radius: 20px;
+      background: var(--bg-surface); border: 1px solid var(--border-color); }
+    .story-step__num { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; color: #fff;
+      background: var(--ov-grad); box-shadow: 0 8px 20px rgba(139,92,246,.4); }
+    .story-step h3 { margin: 0 0 .25rem; font-size: 1.1rem; font-weight: 800; }
+    .story-step p { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--text-secondary); }
+    .story-step code { white-space: nowrap; }
+    @media (max-width: 720px) { .story-step { grid-template-columns: 44px 1fr; } .story-step .btn { grid-column: 1 / -1; } }
+
+    .video-box { border-radius: 24px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b0620; box-shadow: var(--shadow-lg); }
+    .video-box video { display: block; width: 100%; height: auto; max-height: 640px; background: #0b0620; }
+    .video-missing { padding: 3rem 1.5rem; text-align: center; color: #fff; }
+
+    .try-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
+    .try-card { padding: 1.5rem; border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: .8rem; }
+    .try-card h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .try-card p { margin: 0; font-size: .93rem; color: var(--text-secondary); line-height: 1.55; }
+    .orn-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .orn-chip { font-family: 'JetBrains Mono', monospace; font-size: .82rem; padding: .35rem .7rem; border-radius: 10px; background: rgba(139,92,246,.14); border: 1px solid rgba(124,58,237,.45); color: #4c1d95; font-weight: 700; }
+    [data-theme="dark"] .orn-chip { color: #e9d5ff; }
+    .orn-tag { font-size: .72rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; }
+    .orn-tag--ok  { color: #14532d; background: rgba(22,163,74,.15); border: 1px solid rgba(22,163,74,.5); }
+    .orn-tag--bad { color: #881337; background: rgba(225,29,72,.12); border: 1px solid rgba(225,29,72,.5); }
+    [data-theme="dark"] .orn-tag--ok { color: #bbf7d0; } [data-theme="dark"] .orn-tag--bad { color: #fecdd3; }
+    .scan-sample { font-family: 'JetBrains Mono', monospace; font-size: .8rem; line-height: 1.55; padding: .8rem; border-radius: 12px; background: rgba(139,92,246,.1); border: 1px dashed rgba(124,58,237,.5); white-space: pre-wrap; }
+    .demo-cta { text-align: center; padding: 2.5rem 1.5rem; border-radius: 28px; background: var(--ov-grad); color: #fff; display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+    .demo-cta h2 { margin: 0; color: #fff; font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 900; }
+    .demo-cta p { margin: 0; color: rgba(255,255,255,.95); max-width: 56ch; }
+    #demo-status { position: fixed; inset: 0; z-index: 400; display: none; place-items: center; background: rgba(20,8,50,.6); color: #fff; font-weight: 800; font-size: 1.2rem; }
+    #demo-status.show { display: grid; }
+  </style>
+  <script src="../js/display.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+  <div id="demo-status" role="status" aria-live="polite">Opening demo dashboard…</div>
+
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home"><span>OfferVault</span></a>
+      <ul class="navbar__links" role="list">
+        <li><a href="verification.html" class="navbar__link">Verify</a></li>
+        <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
+        <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
+        <li><a href="privacy.html" class="navbar__link">Privacy</a></li>
+        <li><a href="demo.html" class="navbar__link active" aria-current="page">Demo</a></li>
+      </ul>
+      <div class="navbar__actions">
+        <button id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode">🌙</button>
+        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="Increase font size">A+</button>
+        <a href="login.html" class="btn btn-ghost btn--sm">Login</a>
+        <a href="signup.html" class="btn btn-primary btn--sm">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="demo-wrap">
+
+    <!-- Intro -->
+    <section class="demo-hero" data-reveal>
+      <span class="demo-note">✅ No signup needed · ready-made sample data · nothing leaves your browser</span>
+      <h1>See OfferVault working, <span class="accent" style="background:var(--ov-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;">live</span></h1>
+      <p>Open any dashboard with one click, follow the 5-step story of an offer letter from issue to verification, then create your own account when you are ready.</p>
+      <div class="demo-hero__actions">
+        <a href="#roles" class="btn btn--gold btn--lg">Open a dashboard ↓</a>
+        <a href="#video" class="btn btn--outline-light btn--lg">▶ Watch the demo video</a>
+        <a href="signup.html" class="btn btn--ghost btn--lg">Create my own account</a>
+      </div>
+    </section>
+
+    <!-- Role dashboards -->
+    <section id="roles" aria-labelledby="roles-h">
+      <h2 id="roles-h" class="demo-h2">1 · Open a dashboard</h2>
+      <p class="demo-sub">Each button signs you in to a demo account for that role and opens its dashboard. Use <strong>Reset Demo Data</strong> in Settings any time to start fresh.</p>
+      <div class="role-grid">
+        <button class="role-tile" data-demo-role="candidate" type="button">
+          <span class="role-tile__icon" aria-hidden="true">👤</span>
+          <h3 class="role-tile__title">Candidate</h3>
+          <p class="role-tile__desc">Arjun Sharma reviews his offers, sees a salary <em>band</em> (never raw CTC), controls consent fields and reports a suspicious offer.</p>
+          <span class="role-tile__cred">candidate@demo.com · demo123</span>
+          <span class="role-tile__cta">Open candidate dashboard →</span>
+        </button>
+        <button class="role-tile" data-demo-role="hr" type="button">
+          <span class="role-tile__icon" aria-hidden="true">📋</span>
+          <h3 class="role-tile__title">HR Team</h3>
+          <p class="role-tile__desc">Priya Mehra issues an offer, runs the Offer Gap pre-scan, gets an ORN and tracks the pipeline.</p>
+          <span class="role-tile__cred">hr@demo.com · demo123</span>
+          <span class="role-tile__cta">Open HR dashboard →</span>
+        </button>
+        <button class="role-tile" data-demo-role="company" type="button">
+          <span class="role-tile__icon" aria-hidden="true">🏢</span>
+          <h3 class="role-tile__title">Company</h3>
+          <p class="role-tile__desc">TechCorp India sees the company-wide pipeline, SHA-256 fingerprints and the full audit log.</p>
+          <span class="role-tile__cred">company@demo.com · demo123</span>
+          <span class="role-tile__cta">Open company dashboard →</span>
+        </button>
+        <button class="role-tile" data-demo-role="admin" type="button">
+          <span class="role-tile__icon" aria-hidden="true">🛡</span>
+          <h3 class="role-tile__title">Admin</h3>
+          <p class="role-tile__desc">Reviews fraud reports, blacklists companies and audits every action in the system.</p>
+          <span class="role-tile__cred">admin@demo.com · demo123</span>
+          <span class="role-tile__cta">Open admin dashboard →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Story -->
+    <section aria-labelledby="story-h">
+      <h2 id="story-h" class="demo-h2">2 · Follow one offer from start to finish</h2>
+      <p class="demo-sub">A five-minute guided story using the sample data. Each step opens the right dashboard for you.</p>
+      <div class="story">
+        <div class="story-step">
+          <span class="story-step__num" aria-hidden="true">1</span>
+          <div><h3>HR issues an offer</h3><p>In <strong>Issue New Offer Letter</strong> enter <code>Meera Nair</code>, <code>meera@example.com</code>, CTC <code>14</code> LPA, tick <em>Joining bonus</em> and press <strong>Pre-Scan Risk Flags</strong>. The Offer Gap scanner warns about clawback risk before you submit. Submit to receive an ORN.</p></div>
+          <button class="btn btn-primary" type="button" data-demo-role="hr">Open as HR</button>
+        </div>
+        <div class="story-step">
+          <span class="story-step__num" aria-hidden="true">2</span>
+          <div><h3>Candidate reviews &amp; consents</h3><p>Arjun sees <strong>Salary band ₹10–15 LPA</strong> — the exact CTC is never exposed. Open <strong>View</strong> on an offer, then choose which fields to share (DPDP Act 2023 style consent).</p></div>
+          <button class="btn btn-primary" type="button" data-demo-role="candidate">Open as Candidate</button>
+        </div>
+        <div class="story-step">
+          <span class="story-step__num" aria-hidden="true">3</span>
+          <div><h3>Company tracks the lifecycle</h3><p>Switch pipeline tabs (offered → accepted → pre-joining → joined) and open the <strong>Audit Log</strong> to see every action with its actor and time.</p></div>
+          <button class="btn btn-primary" type="button" data-demo-role="company">Open as Company</button>
+        </div>
+        <div class="story-step">
+          <span class="story-step__num" aria-hidden="true">4</span>
+          <div><h3>Anyone can verify — no login</h3><p>Copy a sample ORN from section 3 below and paste it into <strong>Verify</strong>. Genuine offers pass, forged or duplicate ones are flagged.</p></div>
+          <a class="btn btn-primary" href="verification.html">Open Verify</a>
+        </div>
+        <div class="story-step">
+          <span class="story-step__num" aria-hidden="true">5</span>
+          <div><h3>Admin handles fraud</h3><p>Review the reported <em>GlobalSoft Technologies</em> fraud case, confirm it and add the company to the public <a href="blacklist.html">blacklist</a>.</p></div>
+          <button class="btn btn-primary" type="button" data-demo-role="admin">Open as Admin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Samples -->
+    <section aria-labelledby="try-h">
+      <h2 id="try-h" class="demo-h2">3 · Sample data to try</h2>
+      <p class="demo-sub">Copy these into the public tools — no account needed.</p>
+      <div class="try-grid">
+        <div class="try-card">
+          <h3>Sample ORNs for “Verify”</h3>
+          <div class="orn-row"><span class="orn-chip">ORN-2024-TECH-0001-XJ7K</span><span class="orn-tag orn-tag--ok">genuine</span><button class="btn btn-ghost btn--sm" type="button" data-copy="ORN-2024-TECH-0001-XJ7K">Copy</button></div>
+          <div class="orn-row"><span class="orn-chip">ORN-2024-FINK-0017-MN3P</span><span class="orn-tag orn-tag--ok">genuine</span><button class="btn btn-ghost btn--sm" type="button" data-copy="ORN-2024-FINK-0017-MN3P">Copy</button></div>
+          <div class="orn-row"><span class="orn-chip">ORN-2024-FAKE-0099-ZZ0Z</span><span class="orn-tag orn-tag--bad">blacklisted company</span><button class="btn btn-ghost btn--sm" type="button" data-copy="ORN-2024-FAKE-0099-ZZ0Z">Copy</button></div>
+          <a class="btn btn-primary" href="verification.html">Go to Verify</a>
+        </div>
+        <div class="try-card">
+          <h3>Sample text for the Risk Scanner</h3>
+          <p>Paste this into the HR dashboard’s <em>Offer Gap Scanner</em>:</p>
+          <div class="scan-sample" id="scan-sample">CTC 12 LPA with 30% fixed. Probation period 12 months. Joining bonus Rs 1,00,000 repayable if you leave within 24 months. Work location may change at company discretion.</div>
+          <div class="orn-row"><button class="btn btn-ghost btn--sm" type="button" data-copy-el="scan-sample">Copy text</button><button class="btn btn-primary btn--sm" type="button" data-demo-role="hr">Open HR scanner</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video -->
+    <section id="video" aria-labelledby="video-h">
+      <h2 id="video-h" class="demo-h2">4 · Watch the 2-minute demo</h2>
+      <p class="demo-sub">A screen recording of the full story: HR issues an offer, the scanner flags risk, the candidate reviews, and the public verifies.</p>
+      <div class="video-box">
+        <video id="demo-video" controls preload="metadata" playsinline poster="../assets/demo-poster.jpg">
+          <source src="../assets/demo.mp4" type="video/mp4">
+          <source src="../assets/demo.webm" type="video/webm">
+        </video>
+        <div class="video-missing" id="video-missing" hidden>Video is loading or not available in this browser — use the guided story above instead.</div>
+      </div>
+    </section>
+
+    <section class="demo-cta" data-reveal>
+      <h2>Ready to use it for real?</h2>
+      <p>Create your own free account as a candidate or HR team member. Your data stays under your control.</p>
+      <div class="demo-hero__actions">
+        <a href="signup.html" class="btn btn--gold btn--lg">Create my account</a>
+        <a href="login.html" class="btn btn--outline-light btn--lg">I already have one</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/state.js"></script>
+  <script src="../js/accessibility.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    (function () {
+      var ACCOUNTS = {
+        candidate: { email: 'candidate@demo.com', to: '../candidate/dashboard.html' },
+        hr:        { email: 'hr@demo.com',        to: '../hr/dashboard.html' },
+        company:   { email: 'company@demo.com',   to: '../company/dashboard.html' },
+        admin:     { email: 'admin@demo.com',     to: '../admin/dashboard.html' }
+      };
+
+      async function enter(role) {
+        var acc = ACCOUNTS[role];
+        if (!acc) return;
+        var status = document.getElementById('demo-status');
+        status.textContent = 'Opening ' + role + ' dashboard…';
+        status.classList.add('show');
+        try {
+          var res = await window.OfferVaultAuth.login(acc.email, 'demo123');
+          if (res && res.success) { window.location.href = acc.to; return; }
+          status.textContent = 'Could not open the demo: ' + ((res && res.error) || 'unknown error');
+        } catch (e) {
+          status.textContent = 'Could not open the demo. Please try the Login page.';
+        }
+        setTimeout(function () { status.classList.remove('show'); }, 2500);
+      }
+
+      document.addEventListener('click', function (e) {
+        var roleBtn = e.target.closest('[data-demo-role]');
+        if (roleBtn) { e.preventDefault(); enter(roleBtn.getAttribute('data-demo-role')); return; }
+
+        var copyBtn = e.target.closest('[data-copy],[data-copy-el]');
+        if (copyBtn) {
+          var text = copyBtn.hasAttribute('data-copy')
+            ? copyBtn.getAttribute('data-copy')
+            : document.getElementById(copyBtn.getAttribute('data-copy-el')).textContent.trim();
+          var done = function () { var old = copyBtn.textContent; copyBtn.textContent = 'Copied ✓'; setTimeout(function () { copyBtn.textContent = old; }, 1500); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
+        }
+      });
+
+      /* ?role=hr&go=1 → straight into that dashboard (used by the home page role cards) */
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('go') === '1' && ACCOUNTS[params.get('role')]) enter(params.get('role'));
+
+      /* Hide video box message only if the video really cannot load */
+      var v = document.getElementById('demo-video');
+      v.addEventListener('error', function () {}, true);
+      var sources = v.querySelectorAll('source'); var failed = 0;
+      sources.forEach(function (s) { s.addEventListener('error', function () { failed++; if (failed === sources.length) { v.hidden = true; document.getElementById('video-missing').hidden = false; } }); });
+    })();
+  </script>
+  <script src="../js/reveal.js"></script>
+</body>
+</html>

@@ -516,6 +516,7 @@
         <li><a href="pages/transparency.html" class="navbar__link">Transparency</a></li>
         <li><a href="pages/blacklist.html"    class="navbar__link">Blacklist</a></li>
         <li><a href="pages/privacy.html"      class="navbar__link">Privacy</a></li>
+        <li><a href="pages/demo.html"         class="navbar__link">Live Demo</a></li>
       </ul>
 
       <div class="navbar__actions">
@@ -534,7 +535,6 @@
     ══════════════════════════════════════ -->
     <section class="hero" aria-label="Hero — OfferVault overview">
       <div class="hero__bg" aria-hidden="true"></div>
-      <canvas id="three-canvas" class="hero__canvas" aria-hidden="true"></canvas>
       <div class="hero__glow" aria-hidden="true"></div>
 
       <div class="hero__inner">
@@ -558,6 +558,9 @@
             <a href="pages/signup.html" class="btn btn--gold btn--lg">
               Get Started Free
               <span aria-hidden="true">→</span>
+            </a>
+            <a href="pages/demo.html" class="btn btn--primary btn--lg">
+              <span aria-hidden="true">▶</span> Try Live Demo
             </a>
             <a href="pages/verification.html" class="btn btn--outline-light btn--lg">
               Verify an Offer
@@ -586,6 +589,7 @@
 
         <div class="hero__visual" aria-hidden="true">
           <div class="canvas-wrapper">
+            <canvas id="three-canvas" class="hero__canvas" aria-hidden="true"></canvas>
             <div class="orb3d">
             <div class="ring3d ring3d--c"></div>
             <div class="ring3d ring3d--a"></div>
@@ -750,29 +754,29 @@
       </div>
 
       <div class="roles__grid">
-        <a href="pages/login.html?role=candidate" class="role-card-lg" data-reveal data-stagger="0">
+        <a href="pages/demo.html?role=candidate&amp;go=1" class="role-card-lg" data-reveal data-stagger="0">
           <div class="role-card-lg__icon">👤</div>
           <h3 class="role-card-lg__title">Candidate</h3>
           <p class="role-card-lg__desc">View your offers, manage consent fields, track the lifecycle timeline, download your data (DPDP Act 2023).</p>
-          <span class="role-card-lg__cta">View dashboard →</span>
+          <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
-        <a href="pages/login.html?role=hr" class="role-card-lg" data-reveal data-stagger="1">
+        <a href="pages/demo.html?role=hr&amp;go=1" class="role-card-lg" data-reveal data-stagger="1">
           <div class="role-card-lg__icon">📋</div>
           <h3 class="role-card-lg__title">HR Team</h3>
           <p class="role-card-lg__desc">Issue offers with live Offer Gap pre-scan, generate ORNs, track the full pipeline with status filters.</p>
-          <span class="role-card-lg__cta">View dashboard →</span>
+          <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
-        <a href="pages/login.html?role=company" class="role-card-lg" data-reveal data-stagger="2">
+        <a href="pages/demo.html?role=company&amp;go=1" class="role-card-lg" data-reveal data-stagger="2">
           <div class="role-card-lg__icon">🏢</div>
           <h3 class="role-card-lg__title">Company</h3>
           <p class="role-card-lg__desc">Company-wide offer pipeline, SHA-256 fingerprint column, full audit log with actor attribution.</p>
-          <span class="role-card-lg__cta">View dashboard →</span>
+          <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
-        <a href="pages/login.html?role=admin" class="role-card-lg" data-reveal data-stagger="3">
+        <a href="pages/demo.html?role=admin&amp;go=1" class="role-card-lg" data-reveal data-stagger="3">
           <div class="role-card-lg__icon">🛡</div>
           <h3 class="role-card-lg__title">Admin</h3>
           <p class="role-card-lg__desc">User management, fraud report review queue, system-wide audit log, manual status overrides.</p>
-          <span class="role-card-lg__cta">View dashboard →</span>
+          <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
       </div>
     </section>
@@ -790,7 +794,7 @@
         </p>
         <div class="cta-banner__actions">
           <a href="pages/signup.html"      class="btn btn--gold btn--lg">Create Free Account</a>
-          <a href="pages/verification.html" class="btn btn--outline-light btn--lg">Try ORN Lookup</a>
+          <a href="pages/demo.html" class="btn btn--outline-light btn--lg">▶ Try Live Demo</a>
         </div>
       </div>
     </section>
@@ -947,15 +951,16 @@
         roughness  : 0.3,
         wireframe  : false,
         transparent: true,
-        opacity    : 0.85,
+        opacity    : 0.55,
       });
       const mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.setScalar(1.35);
       scene.add(mesh);
 
       /* Wireframe overlay */
       const wireMat  = new THREE.MeshBasicMaterial({ color: 0xff4fa3, wireframe: true, transparent: true, opacity: 0.2 });
       const wireMesh = new THREE.Mesh(geo, wireMat);
-      wireMesh.scale.setScalar(1.02);
+      wireMesh.scale.setScalar(1.38);
       scene.add(wireMesh);
 
       /* Orbital ring */
