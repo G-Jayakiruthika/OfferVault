@@ -160,7 +160,7 @@ function naiteiDiffScan(offer) {
   }
 
   // 3. JOINING_BONUS_CLAWBACK — joining bonus present (clawback risk) or flagged in diffFlags
-  const hasJoiningBonus = (offer.joiningBonus && offer.joiningBonus > 0) ||
+  const hasJoiningBonus = (offer.joiningBonus && offer.joiningBonus > 0) || offer.hasJoiningBonus === true ||
     (Array.isArray(offer.diffFlags) && offer.diffFlags.includes('JOINING_BONUS_CLAWBACK'));
   if (hasJoiningBonus) {
     flags.push({
@@ -278,6 +278,29 @@ function renderDiffFlags(flags, container) {
   });
 }
 
+/**
+ * Turn pasted offer-letter text into an offer object for the risk scanner.
+ * Amounts are read in LPA; nothing is stored or sent anywhere.
+ */
+function parseOfferText(text) {
+  const t = String(text || '');
+  const num = re => { const m = t.match(re); return m ? parseFloat(m[1]) : 0; };
+  const headline = num(/(?:ctc|package|total\s*compensation)[^\d]{0,25}(\d+(?:\.\d+)?)\s*(?:lpa|lac|lakh)/i) ||
+                   num(/(\d+(?:\.\d+)?)\s*(?:lpa|lac|lakh)/i);
+  const fixed = num(/fixed[^\d]{0,25}(\d+(?:\.\d+)?)\s*(?:lpa|lac|lakh)/i);
+  const variable = num(/variable[^\d]{0,25}(\d+(?:\.\d+)?)\s*(?:lpa|lac|lakh)/i);
+  const probation = num(/probation[^\d]{0,40}(\d+)\s*month/i) || num(/(\d+)\s*[- ]?months?\s*probation/i);
+  const hasLocation = /(office|location|based)\s*(at|in|:)\s*[a-z]{3,}/i.test(t) || /(bengaluru|bangalore|mumbai|delhi|gurugram|noida|hyderabad|chennai|pune|kolkata|coimbatore)/i.test(t);
+  return {
+    ctcHeadline: headline || undefined,
+    ctcFixed: fixed || undefined,
+    ctcVariable: variable || undefined,
+    probationMonths: probation,
+    hasJoiningBonus: /joining\s*bonus|relocation\s*bonus|sign-?on/i.test(t) || /claw\s*-?back|repay/i.test(t),
+    officeLocation: hasLocation ? 'stated' : '',
+  };
+}
+
 /** Salary band label for an offer in any field convention (never exact CTC). */
 function salaryBandLabel(offer) {
   let v = Number(offer && (offer.ctcHeadline || offer.ctcLpa || offer.ctc)) || 0;
@@ -287,6 +310,7 @@ function salaryBandLabel(offer) {
 
 // Export public API
 window.OfferVaultVerification = {
+  parseOfferText,
   salaryBandLabel,
   sha256,
   fingerprintOffer,

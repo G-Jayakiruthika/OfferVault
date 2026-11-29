@@ -379,7 +379,7 @@
         const probation = parseInt(document.getElementById('probation-months').value) || 0;
         const hasJoining = document.getElementById('has-joining-bonus').checked;
         const hasVariable = document.getElementById('has-variable-pay').checked;
-        const mockOffer = { ctcLpa, probationMonths: probation, hasJoiningBonus: hasJoining, hasVariablePay: hasVariable };
+        const mockOffer = { ctcHeadline: ctcLpa, probationMonths: probation, hasJoiningBonus: hasJoining, hasVariablePay: hasVariable, officeLocation: (document.getElementById('work-location')?.value || '').trim() };
         const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
         const preview = document.getElementById('naitei-preview');
         preview.hidden = false;
@@ -408,12 +408,7 @@
       document.getElementById('run-naitei-btn')?.addEventListener('click', () => {
         const text = document.getElementById('naitei-text').value.trim();
         if (!text) { window.OfferVaultUI.toast('Please paste some text first.', 'error'); return; }
-        const mockOffer = {
-          probationMonths: text.match(/probation[^.]*(\d+)\s*month/i)?.[1] ? parseInt(text.match(/probation[^.]*(\d+)\s*month/i)[1]) : 0,
-          hasJoiningBonus: /joining\s*bonus/i.test(text),
-          hasVariablePay: /variable\s*pay/i.test(text) || /performance\s*bonus/i.test(text),
-          ctcLpa: parseFloat(text.match(/(\d+(\.\d+)?)\s*(lpa|lac|lakh)/i)?.[1] || 0),
-        };
+        const mockOffer = window.OfferVaultVerification.parseOfferText(text);
         const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
         const results = document.getElementById('naitei-results');
         results.innerHTML = '';

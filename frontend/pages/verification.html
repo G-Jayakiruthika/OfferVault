@@ -314,13 +314,7 @@
         const resultEl = document.getElementById('naitei-scan-result');
         if (!text) { window.OfferVaultUI.toast('Please paste offer text first.', 'error'); return; }
 
-        const mockOffer = {
-          probationMonths: parseInt(text.match(/probation[^.]*(\d+)\s*month/i)?.[1] || 0),
-          hasJoiningBonus: /joining\s*bonus/i.test(text),
-          hasVariablePay: /variable\s*pay/i.test(text) || /performance\s*(linked|bonus)/i.test(text),
-          ctcLpa: parseFloat(text.match(/(\d+(\.\d+)?)\s*(lpa|lac|lakh)/i)?.[1] || 0),
-          officeLocation: text.match(/office\s*at\s*([a-z\s]+)/i)?.[1] || '',
-        };
+        const mockOffer = window.OfferVaultVerification.parseOfferText(text);
 
         const flags = window.OfferVaultVerification.naiteiDiffScan(mockOffer);
         resultEl.innerHTML = '';
