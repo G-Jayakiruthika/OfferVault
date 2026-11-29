@@ -956,3 +956,12 @@ table td, table th { vertical-align: middle; }
 /* compact ORN chips inside tables so the Actions column stays visible */
 td .orn-badge, td code.orn-badge { padding: 0.3rem 0.55rem; font-size: 0.74rem; letter-spacing: 0.02em; border-radius: 8px; }
 td .btn--xs { white-space: nowrap; }
+
+/* click ripple: positioned overlay, never affects button layout */
+.btn { position: relative; overflow: hidden; }
+.btn > .ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, 0.35); transform: scale(0);
+  animation: ovRipple 0.6s ease-out forwards;
+}
+@keyframes ovRipple { to { transform: scale(2.6); opacity: 0; } }

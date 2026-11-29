@@ -305,6 +305,7 @@ function initRipple() {
     btn.appendChild(ripple);
 
     ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    setTimeout(() => ripple.remove(), 700); // safety: never leave a ripple behind
   });
 }
 
