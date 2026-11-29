@@ -84,7 +84,7 @@
         </a></li>
         <li><a href="#naitei-scanner" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Naitei Scanner
+          Offer Gap Scanner
         </a></li>
         <li><a href="../pages/blacklist.html" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -185,7 +185,7 @@
           </div>
           <div class="form-group">
             <fieldset>
-              <legend class="form-label">Naitei Pre-Scan</legend>
+              <legend class="form-label">Offer Pre-Scan</legend>
               <label class="form-check">
                 <input type="checkbox" id="has-joining-bonus" class="form-check-input">
                 <span>Joining Bonus included (may have clawback)</span>
@@ -198,7 +198,7 @@
           </div>
           <div id="naitei-preview" class="naitei-preview" hidden aria-live="polite"></div>
           <div class="form-actions">
-            <button type="button" class="btn btn-ghost" id="pre-scan-btn">Pre-Scan Naitei Flags</button>
+            <button type="button" class="btn btn-ghost" id="pre-scan-btn">Pre-Scan Risk Flags</button>
             <button type="submit" class="btn btn-primary">Generate ORN &amp; Issue</button>
           </div>
         </form>
@@ -222,7 +222,7 @@
                 <th scope="col">CTC Band</th>
                 <th scope="col">Joining Date</th>
                 <th scope="col">Status</th>
-                <th scope="col">Naitei</th>
+                <th scope="col">Offer Gap</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
@@ -234,18 +234,18 @@
         </div>
       </section>
 
-      <!-- Naitei Scanner -->
+      <!-- Offer Gap Scanner -->
       <section id="naitei-scanner" class="section-card" aria-labelledby="naitei-heading" data-reveal>
         <div class="section-card__header">
-          <h2 id="naitei-heading" class="section-card__title">Naitei Diff Scanner</h2>
-          <span class="badge badge-info">Japan Naitei Model</span>
+          <h2 id="naitei-heading" class="section-card__title">Offer Gap Scanner</h2>
+          <span class="badge badge-info">Offer Gap Model</span>
         </div>
-        <p class="section-desc">Paste written offer terms to scan for gaps between the informal Naitei and binding written contract.</p>
+        <p class="section-desc">Paste written offer terms to scan for gaps between the informal Offer Gap and binding written contract.</p>
         <div class="form-group">
           <label for="naitei-text" class="form-label">Paste Offer / Contract Text</label>
           <textarea id="naitei-text" class="form-textarea" rows="6" placeholder="Paste offer letter or contract text here…"></textarea>
         </div>
-        <button class="btn btn-primary" id="run-naitei-btn">Run Naitei Scan</button>
+        <button class="btn btn-primary" id="run-naitei-btn">Run Risk Scan</button>
         <div id="naitei-results" class="naitei-results" aria-live="polite"></div>
       </section>
     </main>
@@ -386,7 +386,7 @@
         preview.innerHTML = '';
         if (flags.length === 0) {
           const p = document.createElement('p');
-          p.textContent = '✅ No Naitei flags detected.';
+          p.textContent = '✅ No risk flags detected.';
           p.style.color = 'var(--success)';
           preview.appendChild(p);
         } else {
@@ -404,7 +404,7 @@
         }
       });
 
-      // Naitei scanner
+      // Offer Gap scanner
       document.getElementById('run-naitei-btn')?.addEventListener('click', () => {
         const text = document.getElementById('naitei-text').value.trim();
         if (!text) { window.OfferVaultUI.toast('Please paste some text first.', 'error'); return; }
@@ -419,7 +419,7 @@
         results.innerHTML = '';
         if (flags.length === 0) {
           const p = document.createElement('p');
-          p.textContent = '✅ No Naitei flags detected in the provided text.';
+          p.textContent = '✅ No risk flags detected in the provided text.';
           results.appendChild(p);
         } else {
           const h4 = document.createElement('h4');

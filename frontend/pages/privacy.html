@@ -51,7 +51,7 @@
         <div class="page-hero__content">
           <div class="badge badge-success">ISO/IEC 27701</div>
           <h1 id="privacy-title" class="page-hero__title">Privacy &amp; Data Rights</h1>
-          <p class="page-hero__desc">OfferVault is built on privacy-by-design principles aligned with ISO/IEC 27701 Privacy Information Management, EU GDPR, and India's DPDP Act 2023. Exercise your data rights below.</p>
+          <p class="page-hero__desc">OfferVault is built on privacy-by-design principles aligned with ISO/IEC 27701 Privacy Information Management, and India's DPDP Act 2023. Exercise your data rights below.</p>
         </div>
       </div>
     </section>
@@ -94,10 +94,9 @@
             <h3>Applicable Frameworks</h3>
             <ul style="margin-top:0.5rem;padding-left:1.5rem;">
               <li><strong>ISO/IEC 27701:2019</strong> — Privacy Information Management System</li>
-              <li><strong>EU GDPR (2016/679)</strong> — General Data Protection Regulation</li>
-              <li><strong>EU eIDAS 2 (910/2014 as amended)</strong> — Electronic Identification and Trust Services with EUDI Wallet</li>
+              <li><strong>IT Act 2000 &amp; SPDI Rules 2011</strong> — Reasonable security practices for sensitive personal data</li>
               <li><strong>India DPDP Act 2023</strong> — Digital Personal Data Protection Act</li>
-              <li><strong>Japan Act on the Protection of Personal Information (APPI)</strong></li>
+              <li><strong>Digital India / DigiLocker</strong> — Consent-based document sharing model</li>
             </ul>
           </div>
         </div>
@@ -107,7 +106,7 @@
       <div id="tab-rights" role="tabpanel" aria-labelledby="tab-btn-rights" class="tab-panel" hidden data-reveal>
         <div class="section-card">
           <h2 class="section-card__title">Your Data Rights</h2>
-          <p>Under GDPR, DPDP Act, and ISO/IEC 27701, you have the following rights:</p>
+          <p>Under the DPDP Act 2023 and ISO/IEC 27701, you have the following rights:</p>
           <div class="rights-grid" style="margin-top:1.5rem;">
             <div class="right-card">
               <div class="right-card__icon" aria-hidden="true">👁️</div>
@@ -153,8 +152,8 @@
       <!-- Tab: Consent Controls -->
       <div id="tab-consent" role="tabpanel" aria-labelledby="tab-btn-consent" class="tab-panel" hidden data-reveal>
         <div class="section-card">
-          <h2 class="section-card__title">EU eIDAS 2 Selective Disclosure Controls</h2>
-          <p>Under EU eIDAS 2 / EUDI Wallet model, you control exactly which fields are shared with HR teams. Toggle any field below — changes take effect immediately.</p>
+          <h2 class="section-card__title">Selective Disclosure Controls (DPDP Consent)</h2>
+          <p>Under the DPDP Act 2023 consent model (DigiLocker-style sharing), you control exactly which fields are shared with HR teams. Toggle any field below — changes take effect immediately.</p>
           <div id="consent-fields-container" style="margin-top:1.5rem;">
             <!-- filled by JS -->
           </div>
@@ -188,7 +187,7 @@
       <div id="tab-cookies" role="tabpanel" aria-labelledby="tab-btn-cookies" class="tab-panel" id="cookies" hidden data-reveal>
         <div class="section-card">
           <h2 class="section-card__title">Cookie Policy</h2>
-          <p>OfferVault uses cookies in accordance with the EU ePrivacy Directive and GDPR. We do <strong>not</strong> use tracking, advertising, or third-party analytics cookies.</p>
+          <p>OfferVault uses cookies in accordance with the India's DPDP Act 2023 and IT Act 2000. We do <strong>not</strong> use tracking, advertising, or third-party analytics cookies.</p>
           <table class="data-table" style="margin-top:1.5rem;">
             <thead>
               <tr>
@@ -260,10 +259,10 @@
     <div class="container footer__inner">
       <span class="footer__copy">© 2026 OfferVault</span>
       <div class="footer__badges">
-        <span class="badge badge-info">EU GDPR</span>
+        <span class="badge badge-info">DPDP Act</span>
         <span class="badge badge-secondary">India DPDP</span>
         <span class="badge badge-success">ISO/IEC 27701</span>
-        <span class="badge badge-primary">eIDAS 2</span>
+        <span class="badge badge-primary">DPDP Consent</span>
       </div>
     </div>
   </footer>
@@ -325,7 +324,7 @@
         });
       });
 
-      // Consent fields (eIDAS 2 selective disclosure)
+      // Consent fields (DPDP Consent selective disclosure)
       const consentContainer = document.getElementById('consent-fields-container');
       if (consentContainer && window.OfferVaultConsent) {
         const fields = window.OfferVaultConsent.DISCLOSABLE_FIELDS || [];
@@ -393,7 +392,7 @@
           offers: (window.OfferVaultState.get('offers') || []).filter(o => o.candidateEmail === user.email),
           consentSettings: window.OfferVaultState.get('userConsent') || {},
           exportedAt: new Date().toISOString(),
-          notice: 'This export is provided under GDPR Art. 20 Right to Data Portability and India DPDP Act 2023 §13.',
+          notice: 'This export is provided under India DPDP Act 2023 (right to access and correct your data).',
         };
         const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -411,7 +410,7 @@
         const div = document.createElement('div');
         div.className = 'verification-result verification-result--info';
         const p = document.createElement('p');
-        p.textContent = `Access request submitted for ${user.email}. In a production environment, you would receive a full data report within 30 days per GDPR Art. 15.`;
+        p.textContent = `Access request submitted for ${user.email}. In a production environment, you would receive a full data report within 30 days per DPDP Act 2023 §11.`;
         div.appendChild(p);
         resultEl.innerHTML = '';
         resultEl.appendChild(div);
@@ -420,7 +419,7 @@
       document.getElementById('right-erasure-btn')?.addEventListener('click', () => {
         if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
         if (confirm('This will permanently delete your account and all associated data. Continue?')) {
-          window.OfferVaultUI.toast('Erasure request submitted. Account will be deleted within 30 days per GDPR Art. 17.', 'success');
+          window.OfferVaultUI.toast('Erasure request submitted. Account will be deleted within 30 days per DPDP Act 2023 §12.', 'success');
         }
       });
 

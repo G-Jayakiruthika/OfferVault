@@ -26,7 +26,7 @@
 
 The modern hiring ecosystem is plagued by a trust deficit that harms all parties:
 
-- **Candidates** receive informal verbal offers ("Naitei" in Japan) that differ significantly from final written terms — variable pay ratios, hidden probation clauses, and joining-bonus clawbacks catch them off guard.
+- **Candidates** receive informal verbal offers (common in India, from fake recruiters to inflated CTC claims) that differ significantly from final written terms — variable pay ratios, hidden probation clauses, and joining-bonus clawbacks catch them off guard.
 - **HR teams and companies** face duplicate offer fraud, candidates holding multiple competing offers simultaneously, and no tamper-proof audit trail.
 - **The ecosystem** lacks a transparent, standards-based mechanism for candidates to share verified compensation data without exposing private salary figures to unauthorized parties.
 - **Regulators and auditors** cannot verify offer authenticity or track the lifecycle of offers from issuance to onboarding.
@@ -41,8 +41,8 @@ No existing platform combines **offer verification**, **selective data disclosur
 
 | Framework | What It Solves |
 |-----------|---------------|
-| 🇪🇺 **EU eIDAS 2 Selective Disclosure** | Candidates share only the fields they consent to — salary is always returned as a band/range, never the raw CTC figure |
-| 🇯🇵 **Japan Naitei-to-Terms Diff Scanner** | Flags gaps between informal offers and binding written terms (LOW_FIXED_RATIO, LONG_PROBATION, JOINING_BONUS_CLAWBACK, HIDDEN_OFFICE_CLAUSE, VARIABLE_DISCREPANCY) |
+| 🔐 **DPDP-style Selective Disclosure** | Candidates share only the fields they consent to — salary is always returned as a band/range, never the raw CTC figure |
+| 🔎 **Fake-Offer Gap Scanner** | Flags gaps between informal offers and binding written terms (LOW_FIXED_RATIO, LONG_PROBATION, JOINING_BONUS_CLAWBACK, HIDDEN_OFFICE_CLAUSE, VARIABLE_DISCREPANCY) |
 | 🌐 **OfferEscrow Lifecycle Tracker** | Tracks the full offer lifecycle — `offered → accepted → pre_joining → joined / delayed / revoked` — with tamper-evident timestamps and actor attribution |
 
 Every offer is assigned an **OfferIRN (ORN)** — a unique reference number in the format `ORN-{YEAR}-{COMP4}-{RAND4}-{RAND4}` — inspired by India's GST Invoice Reference Number system, adapted for employment offers.
@@ -55,8 +55,8 @@ Every offer is assigned an **OfferIRN (ORN)** — a unique reference number in t
 
 | Role | Capabilities |
 |------|-------------|
-| **Candidate** | View personal offers, manage consent/disclosure, download data (GDPR Art. 20), track lifecycle |
-| **HR** | Issue offers with live Naitei pre-scan, generate ORNs, manage offer pipeline |
+| **Candidate** | View personal offers, manage consent/disclosure, download data (DPDP Act 2023), track lifecycle |
+| **HR** | Issue offers with live Offer-gap pre-scan, generate ORNs, manage offer pipeline |
 | **Company** | View all company offers, SHA-256 fingerprint dedup column, full audit log |
 | **Admin** | User management, fraud report queue, system-wide audit log, manual status overrides |
 
@@ -64,17 +64,17 @@ Every offer is assigned an **OfferIRN (ORN)** — a unique reference number in t
 
 | Page | Purpose |
 |------|---------|
-| `/pages/verification.html` | Public ORN lookup + SHA-256 fingerprint checker + Naitei scanner |
+| `/pages/verification.html` | Public ORN lookup + SHA-256 fingerprint checker + Offer-gap scanner |
 | `/pages/transparency.html` | Aggregated stats portal with accessible bar charts |
 | `/pages/blacklist.html` | Fraud registry with company search and evidence-based reporting |
-| `/pages/privacy.html` | ISO 27701 / GDPR rights portal — 5 tabs: Overview, Rights, Process, Data Map, Contact |
+| `/pages/privacy.html` | ISO 27701 / DPDP Act 2023 rights portal — 5 tabs: Overview, Rights, Process, Data Map, Contact |
 
 ### Key Technical Differentiators
 
 - 🔐 **Argon2id** password hashing (memory=64 MiB, timeCost=3, parallelism=4) — OWASP 2024
 - 🧮 **SHA-256 fingerprinting** via Web Crypto API for deterministic duplicate detection
-- 🔒 **EU eIDAS 2 Selective Disclosure** — `salary_band` range only, raw CTC never exposed
-- 🕵️ **Naitei Diff Scanner** — 5 risk flags with LOW/MEDIUM/HIGH scoring
+- 🔒 **DPDP-style Selective Disclosure** — `salary_band` range only, raw CTC never exposed
+- 🕵️ **Offer-gap Diff Scanner** — 5 risk flags with LOW/MEDIUM/HIGH scoring
 - ♿ **WCAG 2.1 AA** — full keyboard nav, ARIA live regions, focus traps, high-contrast mode
 - 🌙 **Light / Dark / High-Contrast** themes via CSS custom properties (`data-theme`)
 - 🎨 **Three.js 3D hero** — rotating octahedron shield with orbital ring and particle field
@@ -97,8 +97,8 @@ offervault/
 │   ├── js/
 │   │   ├── state.js             # localStorage-backed state store with pub/sub
 │   │   ├── auth.js              # RBAC + PBKDF2-SHA256 (210k iterations) demo
-│   │   ├── verification.js      # SHA-256 fingerprint, ORN generator, Naitei scan
-│   │   ├── consent.js           # EU eIDAS 2 Selective Disclosure engine
+│   │   ├── verification.js      # SHA-256 fingerprint, ORN generator, Offer-gap scan
+│   │   ├── consent.js           # DPDP-style Selective Disclosure engine
 │   │   ├── ui.js                # XSS-safe helpers (textContent only), toasts
 │   │   ├── accessibility.js     # Theme + font-size management
 │   │   └── api.js               # AbortController timeout, demo fallback
@@ -127,8 +127,8 @@ offervault/
 │
 ├── testing/                     # Test suite (Node.js built-ins only)
 │   ├── unit/
-│   │   ├── verification.test.js # ORN, Naitei, SHA-256, salary bands
-│   │   ├── consent.test.js      # eIDAS 2 disclosure packet + adversarial
+│   │   ├── verification.test.js # ORN, Offer-gap, SHA-256, salary bands
+│   │   ├── consent.test.js      # DPDP consent disclosure packet + adversarial
 │   │   └── state.test.js        # State store pub/sub + CRUD
 │   ├── integration/
 │   │   └── api.test.js          # Direct handler invocation tests
@@ -221,14 +221,14 @@ vercel --prod
 
 1. **Sign up / Log in** at `/pages/login.html`
 2. **View your offers** on the dashboard — lifecycle timeline shown per offer
-3. **Manage consent** — choose exactly which fields to share (eIDAS 2 Selective Disclosure)
+3. **Manage consent** — choose exactly which fields to share (DPDP consent Selective Disclosure)
 4. **Accept or decline** offers directly from the dashboard
-5. **Export your data** as JSON (GDPR Art. 20 Data Portability)
+5. **Export your data** as JSON (DPDP Act 2023 Data Portability)
 
 ### For HR Teams
 
 1. **Issue offers** using the HR dashboard form
-   - Live Naitei pre-scan fires before submission
+   - Live Offer-gap pre-scan fires before submission
    - SHA-256 fingerprint computed automatically to prevent duplicates
    - ORN generated on successful issue
 2. **Track pipeline** — filter by status (offered / accepted / pre_joining / joined / revoked)
@@ -246,7 +246,7 @@ Navigate to `/pages/verification.html` to:
 
 - **Look up an ORN** — verify any offer reference number
 - **Check a fingerprint** — paste a SHA-256 hash to detect duplicates
-- **Run a Naitei scan** — paste offer JSON to get a risk assessment
+- **Run a Offer-gap scan** — paste offer JSON to get a risk assessment
 
 ---
 
@@ -277,18 +277,18 @@ Login and registration endpoints add a **constant-time delay** (200 ms + random 
 - `validateOfferPayload()` — full offer schema with CTC range checks
 - `sanitizeText()` — strips HTML/script tags
 
-### EU eIDAS 2 Selective Disclosure
+### DPDP-style Selective Disclosure
 
-The consent engine (`frontend/js/consent.js`) implements the core principle of eIDAS 2 Selective Disclosure:
+The consent engine (`frontend/js/consent.js`) implements the core principle of DPDP consent Selective Disclosure:
 
 - Candidates explicitly consent to each field before it is shared
 - **Raw CTC is never disclosed** — only `salary_band` (a computed range) is in the DISCLOSABLE_FIELDS array
 - Disclosure packets include version, timestamp, and framework reference (`EU_EIDAS2_SD_1.0`)
 - Adversarial test: attacker consenting to field `ctc` still never receives the raw value
 
-### Japan Naitei Compliance
+### Offer Gap Scanner (India fake-offer fraud)
 
-The Naitei diff scanner detects 5 high-risk patterns in offer letters:
+The Offer-gap diff scanner detects 5 high-risk patterns in offer letters:
 
 | Flag | Condition | Risk |
 |------|-----------|------|
@@ -302,7 +302,7 @@ The Naitei diff scanner detects 5 high-risk patterns in offer letters:
 
 ### ISO/IEC 27701 Privacy Information Management
 
-The Privacy Portal (`/pages/privacy.html`) implements the full GDPR rights suite aligned with ISO 27701:
+The Privacy Portal (`/pages/privacy.html`) implements the full DPDP Act 2023 rights suite aligned with ISO 27701:
 
 - **Art. 15** — Right to Access
 - **Art. 16** — Right to Rectification
@@ -331,8 +331,9 @@ Built for **PromptWars 2026** · **Hack2Skill** · **Codex Monarch Community**
 Hackathon deadline: **29 November 2026, 5:00 PM IST**
 
 Frameworks referenced:
-- EU eIDAS 2 Regulation (Selective Disclosure Credentials)
-- Japan Ministry of Health, Labour and Welfare — Naitei (内定) Guidelines
+- DPDP consent Regulation (Selective Disclosure Credentials)
+- India Digital Personal Data Protection Act, 2023 (MeitY)
+- DigiLocker consent-based document sharing
 - India GST Invoice Reference Number (IRN) system — adapted for OfferIRN
 - ISO/IEC 27701:2019 — Privacy Information Management
 - OWASP Password Storage Cheat Sheet (Argon2id parameters)

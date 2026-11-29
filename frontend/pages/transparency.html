@@ -40,7 +40,7 @@
         <div class="page-hero__content">
           <div class="badge badge-success">Public Data</div>
           <h1 id="transparency-title" class="page-hero__title">Transparency Portal</h1>
-          <p class="page-hero__desc">Anonymized, aggregate statistics about offers registered on OfferVault. No personal data is exposed. All figures reflect consented, pseudonymized records per EU eIDAS 2 Selective Disclosure and ISO/IEC 27701.</p>
+          <p class="page-hero__desc">Anonymized, aggregate statistics about offers registered on OfferVault. No personal data is exposed. All figures reflect consented, pseudonymized records per DPDP Selective Disclosure and ISO/IEC 27701.</p>
         </div>
       </div>
     </section>
@@ -65,23 +65,23 @@
         <p class="section-desc" style="margin-top:1rem;">Data reflects OfferEscrow lifecycle stages: offered → accepted → pre-joining → joined/delayed/revoked. No candidate-identifying information is included.</p>
       </section>
 
-      <!-- Naitei Flag Frequency -->
+      <!-- Risk Flag Frequency -->
       <section class="section-card" aria-labelledby="naitei-freq-heading" style="margin-top:2rem;" data-reveal>
         <div class="section-card__header">
-          <h2 id="naitei-freq-heading" class="section-card__title">Naitei Flag Frequency</h2>
-          <span class="badge badge-secondary">Japan Naitei Model</span>
+          <h2 id="naitei-freq-heading" class="section-card__title">Risk Flag Frequency</h2>
+          <span class="badge badge-secondary">Offer Gap Model</span>
         </div>
         <p class="section-desc">Most common gap types detected between informal offers and written employment terms.</p>
-        <div id="naitei-chart" class="bar-chart" role="img" aria-label="Naitei flag frequency chart"></div>
+        <div id="naitei-chart" class="bar-chart" role="img" aria-label="Offer Gap flag frequency chart"></div>
       </section>
 
       <!-- CTC Band Distribution (anonymized) -->
       <section class="section-card" aria-labelledby="ctc-heading" style="margin-top:2rem;" data-reveal>
         <div class="section-card__header">
           <h2 id="ctc-heading" class="section-card__title">CTC Band Distribution</h2>
-          <span class="badge badge-primary">EU eIDAS 2 Selective Disclosure</span>
+          <span class="badge badge-primary">DPDP Selective Disclosure</span>
         </div>
-        <p class="section-desc">Exact compensation values are never disclosed. Salary bands (ranges) are shown per EU eIDAS 2 Selective Disclosure — candidates share ranges, not exact CTC.</p>
+        <p class="section-desc">Exact compensation values are never disclosed. Salary bands (ranges) are shown per DPDP Selective Disclosure — candidates share ranges, not exact CTC.</p>
         <div id="ctc-chart" class="bar-chart" role="img" aria-label="CTC salary band distribution chart"></div>
       </section>
 
@@ -124,13 +124,13 @@
         <h2 id="framework-heading" class="section-card__title">Compliance Frameworks</h2>
         <div class="framework-grid">
           <div class="framework-card">
-            <div class="framework-card__icon" aria-hidden="true">🇪🇺</div>
-            <h3>EU eIDAS 2</h3>
-            <p>Selective Disclosure — candidates share salary bands not exact CTC; powered by EUDI Wallet model.</p>
+            <div class="framework-card__icon" aria-hidden="true">🔐</div>
+            <h3>DPDP Consent &amp; DigiLocker Model</h3>
+            <p>Selective Disclosure — candidates share salary bands not exact CTC; inspired by DigiLocker consent sharing.</p>
           </div>
           <div class="framework-card">
-            <div class="framework-card__icon" aria-hidden="true">🇯🇵</div>
-            <h3>Japan Naitei Model</h3>
+            <div class="framework-card__icon" aria-hidden="true">🔎</div>
+            <h3>Fake-Offer Gap Detection</h3>
             <p>Informal offer vs. written terms gap detection — LONG_PROBATION, JOINING_BONUS_CLAWBACK, and more.</p>
           </div>
           <div class="framework-card">
@@ -153,8 +153,8 @@
     <div class="container footer__inner">
       <span class="footer__copy">© 2026 OfferVault</span>
       <div class="footer__badges">
-        <span class="badge badge-info">EU eIDAS 2</span>
-        <span class="badge badge-secondary">Japan Naitei</span>
+        <span class="badge badge-info">DPDP Consent</span>
+        <span class="badge badge-secondary">Offer Gap Scan</span>
         <span class="badge badge-primary">India GST IRN</span>
         <span class="badge badge-success">ISO/IEC 27701</span>
       </div>
@@ -227,7 +227,7 @@
         'delayed': { label: 'Delayed', color: 'var(--text-secondary)' },
       });
 
-      // Naitei flag frequency (simulated from demo data)
+      // Offer Gap flag frequency (simulated from demo data)
       const naiteiCounts = {
         'LONG_PROBATION': 4,
         'JOINING_BONUS_CLAWBACK': 3,

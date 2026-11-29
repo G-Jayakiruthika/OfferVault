@@ -104,18 +104,18 @@
         <div id="text-fp-result" class="verification-result" aria-live="polite" hidden></div>
       </section>
 
-      <!-- Naitei Scan -->
+      <!-- Offer Gap Scan -->
       <section class="section-card" aria-labelledby="naitei-verify-heading" data-reveal>
         <div class="section-card__header">
-          <h2 id="naitei-verify-heading" class="section-card__title">Naitei Diff Scanner</h2>
-          <span class="badge badge-secondary">Japan Naitei Model</span>
+          <h2 id="naitei-verify-heading" class="section-card__title">Offer Gap Scanner</h2>
+          <span class="badge badge-secondary">Offer Gap Model</span>
         </div>
-        <p class="section-desc">Scan your offer letter for terms that may differ from verbal/informal offers — a Japanese legal model applied globally. Flags probation clauses, joining bonus clawbacks, variable pay discrepancies and hidden office relocation.</p>
+        <p class="section-desc">Scan your offer letter for terms that may differ from verbal/informal offers — a common trick in Indian offer-letter scams. Flags probation clauses, joining bonus clawbacks, variable pay discrepancies and hidden office relocation.</p>
         <div class="form-group">
           <label for="naitei-scan-text" class="form-label">Paste Offer or Contract Text</label>
           <textarea id="naitei-scan-text" class="form-textarea" rows="8" placeholder="Paste your offer letter or employment contract text…"></textarea>
         </div>
-        <button class="btn btn-primary" id="naitei-scan-btn">Run Naitei Scan</button>
+        <button class="btn btn-primary" id="naitei-scan-btn">Run Risk Scan</button>
         <div id="naitei-scan-result" aria-live="polite"></div>
       </section>
 
@@ -126,8 +126,8 @@
     <div class="container footer__inner">
       <span class="footer__copy">© 2026 OfferVault</span>
       <div class="footer__badges">
-        <span class="badge badge-info">EU eIDAS 2</span>
-        <span class="badge badge-secondary">Japan Naitei</span>
+        <span class="badge badge-info">DPDP Consent</span>
+        <span class="badge badge-secondary">Offer Gap Scan</span>
         <span class="badge badge-primary">India GST IRN</span>
         <span class="badge badge-success">ISO/IEC 27701</span>
       </div>
@@ -308,7 +308,7 @@
         resultEl.appendChild(div);
       });
 
-      // Naitei scan
+      // Offer Gap scan
       document.getElementById('naitei-scan-btn')?.addEventListener('click', () => {
         const text = document.getElementById('naitei-scan-text').value.trim();
         const resultEl = document.getElementById('naitei-scan-result');
@@ -330,7 +330,7 @@
           const div = document.createElement('div');
           div.className = 'verification-result verification-result--success';
           const title = document.createElement('h3');
-          title.textContent = '✅ No Naitei Flags Detected';
+          title.textContent = '✅ No Risk Flags Detected';
           const p = document.createElement('p');
           p.textContent = 'The scanned text shows no significant gaps between informal offer and written terms.';
           div.appendChild(title);
@@ -340,7 +340,7 @@
           const summary = document.createElement('div');
           summary.className = 'verification-result verification-result--warning';
           const title = document.createElement('h3');
-          title.textContent = `⚠️ ${flags.length} Naitei Flag${flags.length > 1 ? 's' : ''} Found`;
+          title.textContent = `⚠️ ${flags.length} Risk Flag${flags.length > 1 ? 's' : ''} Found`;
           const p = document.createElement('p');
           p.textContent = 'Review these potential gaps between verbal offer and written terms:';
           summary.appendChild(title);
