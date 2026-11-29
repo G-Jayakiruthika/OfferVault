@@ -1241,3 +1241,31 @@ html[data-theme="light"] .feature-card__badge { color: #155e75; background: rgba
 /* verification results: the outer live-region and the inner panel share one class — show both */
 [aria-live].verification-result:not([hidden]) { display: block; padding: 0; border: 0; background: none; animation: none; }
 .verification-result .verification-result { display: block; }
+
+/* =====================================================
+   v4 — performance (composited-only animation), footer nav, demo video
+   ===================================================== */
+/* background-position animations can't run on the compositor → keep gradients static */
+.btn--primary, .btn-primary, .cta-banner,
+.hero__title span, .hero__title em, .hero__title .accent, .hero__title-accent,
+.page-hero__title, .section-title .accent { animation: none !important; background-size: 100% 100% !important; }
+
+.footer__nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; justify-content: center; width: 100%; margin-bottom: 1rem; }
+.footer__nav a { color: var(--text-secondary); font-weight: 700; font-size: .92rem; text-decoration: none; padding: .35rem 0; }
+.footer__nav a:hover, .footer__nav a:focus-visible { color: var(--text-primary); text-decoration: underline; }
+.footer__inner { flex-wrap: wrap; }
+.auth-footer-links { text-align: center; padding: 1rem; font-size: .9rem; color: var(--text-secondary); }
+.auth-footer-links a { font-weight: 700; }
+html[data-theme="light"] .footer__nav a { color: #43386b; }
+
+/* a11y contrast fixes (light theme) */
+html[data-theme="light"] .footer__badge--blue  { color: #155e75; border-color: rgba(8,145,178,.5); background: rgba(8,145,178,.1); }
+html[data-theme="light"] .footer__badge--gold  { color: #7c2d12; border-color: rgba(234,88,12,.5); background: rgba(234,88,12,.1); }
+html[data-theme="light"] .footer__badge--green { color: #14532d; border-color: rgba(22,163,74,.5); background: rgba(22,163,74,.1); }
+html[data-theme="light"] .cookie-banner { background: #ffffff; color: var(--text-primary); border-color: var(--border-strong); }
+html[data-theme="light"] .cookie-banner p, html[data-theme="light"] .cookie-banner strong { color: var(--text-primary); }
+html[data-theme="light"] .cookie-banner a { color: #5b21b6; text-decoration: underline; }
+html[data-theme="light"] input.form-input, html[data-theme="light"] .form-input { color: #1b1238; }
+.file-drop-zone { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.file-drop-zone.focus { outline: 3px solid var(--ov-cyan, #22d3ee); outline-offset: 3px; }
+.table-wrapper:focus-visible, .table-responsive:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }

@@ -11,7 +11,6 @@ try {
   argon2 = require('argon2');
 } catch {
   // argon2 not installed — provide stubs for environments without native bindings
-  console.warn('[hash] argon2 package not found. Using stub (not production-safe).');
   argon2 = null;
 }
 
@@ -38,12 +37,16 @@ async function hashPassword(password) {
   if (!password || typeof password !== 'string') {
     throw new Error('Password must be a non-empty string');
   }
-  if (password.length < 8) {
-    throw new Error('Password must be at least 8 characters');
+  if (password.length > 128) {
+    throw new Error('Password too long');
   }
   if (!argon2) {
-    // Stub for CI/test environments without native bindings
-    return `stub:${Buffer.from(password).toString('base64')}`;
+    // Fallback when native argon2 bindings are unavailable: memory-hard scrypt
+    // (never plain text / base64). Production builds install argon2.
+    const crypto = require('crypto');
+    const salt = crypto.randomBytes(16);
+    const key = crypto.scryptSync(password, salt, 32, { N: 16384, r: 8, p: 1 });
+    return `scrypt$${salt.toString('hex')}$${key.toString('hex')}`;
   }
   return argon2.hash(password, ARGON2_OPTIONS);
 }
@@ -58,10 +61,15 @@ async function hashPassword(password) {
  */
 async function verifyPassword(hash, password) {
   if (!hash || !password) return false;
-  if (!argon2) {
-    // Stub verification
-    return hash === `stub:${Buffer.from(password).toString('base64')}`;
+  if (hash.startsWith('scrypt$')) {
+    const crypto = require('crypto');
+    const [, saltHex, keyHex] = hash.split('$');
+    const expected = Buffer.from(keyHex || '', 'hex');
+    if (expected.length !== 32) return false;
+    const got = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), 32, { N: 16384, r: 8, p: 1 });
+    return crypto.timingSafeEqual(got, expected);
   }
+  if (!argon2) return false;
   try {
     return await argon2.verify(hash, password, ARGON2_OPTIONS);
   } catch {
@@ -75,7 +83,9 @@ async function verifyPassword(hash, password) {
  * @returns {boolean} True if the hash should be rehashed with current parameters
  */
 function needsRehash(hash) {
-  if (!argon2 || !hash) return false;
+  if (!hash) return false;
+  if (hash.startsWith('scrypt$')) return Boolean(argon2); // upgrade to Argon2id when available
+  if (!argon2) return false;
   try {
     return argon2.needsRehash(hash, ARGON2_OPTIONS);
   } catch {
@@ -94,4 +104,7 @@ function sha256Hex(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-module.exports = { hashPassword, verifyPassword, needsRehash, sha256Hex };
+/** True when the native Argon2id implementation is active. */
+const usingArgon2 = () => Boolean(argon2);
+
+module.exports = { usingArgon2, ARGON2_OPTIONS, hashPassword, verifyPassword, needsRehash, sha256Hex };

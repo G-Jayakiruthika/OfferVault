@@ -1,220 +1,156 @@
 /**
- * @fileoverview Fraud reporting Vercel serverless function.
- * Authenticated users submit fraud reports; admin reviews queue.
+ * @fileoverview Fraud reports, public blacklist and appeals.
+ *   GET   /api/fraud?q=            public blacklist (confirmed only, reporter identity hidden)
+ *   POST  /api/fraud               submit evidence-backed report (candidate, hr)
+ *   GET   /api/fraud/queue         admin review queue
+ *   GET   /api/fraud/:id           report (admin or reporter)
+ *   PATCH /api/fraud/:id           admin review: investigating | confirmed | dismissed | appeal_upheld | appeal_rejected
+ *   POST  /api/fraud/:id/appeal    company / hr of the named company appeals a confirmed listing with evidence
  * @module backend/api/fraud
  */
 
 'use strict';
 
-const { validateFraudReportPayload, validateOrn, sanitizeText } = require('../utils/validation');
+const crypto = require('crypto');
+const { validateFraudReportPayload, sanitizeText } = require('../utils/validation');
+const S = require('../utils/security');
+const store = require('../utils/store');
 
-/** In-memory fraud report store (demo). @type {Array<Object>} */
-const FRAUD_REPORTS = [
-  {
-    id: 'FR-0001',
-    reportedCompany: 'FakeHire Solutions',
-    orn: null,
-    description: 'Issued multiple fake offer letters with fabricated ORNs.',
-    evidence: 'Screenshot of offer letters with same ORN for different candidates.',
-    reportedBy: 'candidate@demo.com',
-    reportedAt: '2025-11-15T08:00:00Z',
-    status: 'confirmed',
-    reviewNote: 'Verified — company not registered. ORNs are fabricated.',
-  },
-  {
-    id: 'FR-0002',
-    reportedCompany: 'GlobalRecruit Scam Co',
-    orn: null,
-    description: 'Collected processing fees from candidates and disappeared.',
-    evidence: 'Bank transfer receipts and email trail.',
-    reportedBy: 'hr@demo.com',
-    reportedAt: '2025-11-20T14:30:00Z',
-    status: 'confirmed',
-    reviewNote: 'Multiple victims reported. Escalated to authorities.',
-  },
-];
+const MIN_EVIDENCE = 20;
+const ADMIN_DECISIONS = ['investigating', 'confirmed', 'dismissed', 'appeal_upheld', 'appeal_rejected'];
 
-/** Monotonic counter for report IDs. */
-let reportCounter = FRAUD_REPORTS.length;
+async function handler(req, res) {
+  if (!S.applyBaseSecurity(req, res, 'GET, POST, PATCH')) return undefined;
+  const parts = (req.url || '').split('?')[0].split('/').filter(Boolean); // api, fraud, :id, appeal
+  const id = parts[2] ? decodeURIComponent(parts[2]).toUpperCase() : null;
+  const sub = parts[3] || null;
 
-/**
- * Verify JWT token (demo).
- * @param {string} authHeader
- * @returns {{ email: string, role: string }|null}
- */
-function verifyToken(authHeader) {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const [, body] = authHeader.slice(7).split('.');
-    return JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Set security response headers.
- * @param {Object} res
- */
-function setSecurityHeaders(res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-}
-
-/**
- * Main Vercel serverless handler for /api/fraud routes.
- * @async
- * @param {Object} req
- * @param {Object} res
- */
-module.exports = async function handler(req, res) {
-  setSecurityHeaders(res);
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
-  const { method, url } = req;
-  const parts = (url || '').split('/').filter(Boolean);
-  const reportId = parts[2] || null;
-
-  // Public endpoint — GET blacklist (no auth required)
-  if (method === 'GET' && !reportId) {
+  if (req.method === 'GET' && !id) {
+    if (!S.rateLimit(req, res, 'blacklist', 120, 60 * 1000)) return S.send(res, 429, { error: 'Too many requests' });
     return listBlacklist(req, res);
   }
 
-  // All other endpoints require authentication
-  const user = verifyToken(req.headers.authorization);
-  if (!user) return res.status(401).json({ error: 'Authentication required' });
+  const { user, viaCookie } = S.authenticate(req);
+  if (!user) return S.send(res, 401, { error: 'Authentication required' });
+  if (!S.csrfOk(req, viaCookie)) return S.send(res, 403, { error: 'CSRF check failed' });
+  if (!S.rateLimit(req, res, 'fraud', 20, 60 * 1000)) return S.send(res, 429, { error: 'Too many requests' });
 
-  if (method === 'POST' && !reportId) return submitReport(req, res, user);
-  if (method === 'GET' && reportId) return getReport(req, res, user, reportId);
-  if (method === 'PATCH' && reportId) return reviewReport(req, res, user, reportId);
-
-  return res.status(405).json({ error: 'Method not allowed' });
-};
-
-/**
- * Public blacklist — returns confirmed fraud entries only (anonymized).
- * @param {Object} req @param {Object} res
- */
-function listBlacklist(req, res) {
-  const url = req.url || '';
-  const params = new URLSearchParams(url.includes('?') ? url.slice(url.indexOf('?') + 1) : '');
-  const query = (params.get('q') || '').toLowerCase().trim();
-
-  let results = FRAUD_REPORTS
-    .filter(r => r.status === 'confirmed')
-    .map(r => ({
-      id: r.id,
-      reportedCompany: r.reportedCompany,
-      description: r.description,
-      status: r.status,
-      reportedAt: r.reportedAt,
-      reportCount: FRAUD_REPORTS.filter(x => x.reportedCompany === r.reportedCompany).length,
-    }));
-
-  if (query) {
-    results = results.filter(r =>
-      r.reportedCompany.toLowerCase().includes(query) ||
-      r.description.toLowerCase().includes(query)
-    );
+  let body = {};
+  if (req.method === 'POST' || req.method === 'PATCH') {
+    const parsed = S.readJsonBody(req);
+    if (!parsed.ok) return S.send(res, 400, { error: parsed.error });
+    body = parsed.body;
   }
 
-  // De-duplicate by company name
-  const seen = new Set();
-  results = results.filter(r => {
-    if (seen.has(r.reportedCompany)) return false;
-    seen.add(r.reportedCompany);
-    return true;
-  });
-
-  return res.status(200).json({ results, total: results.length });
+  if (req.method === 'GET' && id === 'QUEUE') return queue(res, user);
+  if (req.method === 'POST' && !id) return submitReport(res, user, body);
+  if (req.method === 'POST' && id && sub === 'appeal') return submitAppeal(res, user, id, body);
+  if (req.method === 'GET' && id) return getReport(res, user, id);
+  if (req.method === 'PATCH' && id) return review(res, user, id, body);
+  return S.send(res, 405, { error: 'Method not allowed' });
 }
 
-/**
- * Submit a fraud report (candidates and HR only).
- * @param {Object} req @param {Object} res @param {Object} user
- */
-function submitReport(req, res, user) {
-  if (!['candidate', 'hr'].includes(user.role)) {
-    return res.status(403).json({ error: 'Only candidates and HR may submit fraud reports' });
-  }
+function listBlacklist(req, res) {
+  const params = new URLSearchParams((req.url || '').split('?')[1] || '');
+  const q = String(params.get('q') || '').toLowerCase().trim().slice(0, 100);
+  const byCompany = new Map();
+  store.reports.filter(r => r.status === 'confirmed' || r.status === 'appeal_rejected' || r.status === 'appealed').forEach(r => {
+    const key = r.reportedCompany.toLowerCase();
+    const e = byCompany.get(key) || { company: r.reportedCompany, reportCount: 0, reasons: [], underAppeal: false, firstReportedAt: r.reportedAt };
+    e.reportCount += 1;
+    e.reasons.push(r.description);
+    if (r.status === 'appealed') e.underAppeal = true;
+    byCompany.set(key, e);
+  });
+  let results = [...byCompany.values()];
+  if (q) results = results.filter(r => r.company.toLowerCase().includes(q));
+  return S.send(res, 200, { results, total: results.length });
+}
 
-  const body = req.body || {};
+function submitReport(res, user, body) {
+  if (!['candidate', 'hr'].includes(user.role)) return S.send(res, 403, { error: 'Only candidates and HR may submit fraud reports' });
+  if (store.reports.length >= store.MAX_REPORTS) return S.send(res, 503, { error: 'Report queue is at capacity' });
+
   const validation = validateFraudReportPayload(body);
-  if (!validation.valid) return res.status(400).json({ errors: validation.errors });
+  const errors = validation.errors.slice();
+  const ev = sanitizeText(body.evidence || '', 2000);
+  if (!ev.valid || ev.value.length < MIN_EVIDENCE) errors.push(`evidence: describe your evidence (at least ${MIN_EVIDENCE} characters)`);
+  if (errors.length) return S.send(res, 400, { errors });
 
-  // Validate ORN if provided
-  if (body.orn) {
-    const ornRes = validateOrn(body.orn);
-    if (!ornRes.valid) return res.status(400).json({ error: ornRes.error });
-  }
+  // Rate-limit duplicate reports from the same user against the same company
+  const dup = store.reports.find(r => r.reportedBy === user.email && r.reportedCompany.toLowerCase() === validation.sanitized.reportedCompany.toLowerCase() && r.status === 'pending');
+  if (dup) return S.send(res, 409, { error: 'You already have a pending report for this company', id: dup.id });
 
-  reportCounter += 1;
   const report = {
-    id: `FR-${String(reportCounter).padStart(4, '0')}`,
-    reportedCompany: sanitizeText(body.reportedCompany, 200).value,
-    orn: body.orn ? body.orn.toUpperCase() : null,
-    description: sanitizeText(body.description, 2000).value,
-    evidence: body.evidence ? sanitizeText(body.evidence, 2000).value : null,
+    id: `FR-${String(store.reports.length + 1).padStart(4, '0')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+    reportedCompany: validation.sanitized.reportedCompany,
+    orn: validation.sanitized.orn || null,
+    description: validation.sanitized.description,
+    evidence: ev.value,
+    evidenceHash: crypto.createHash('sha256').update(ev.value).digest('hex'),
     reportedBy: user.email,
     reportedAt: new Date().toISOString(),
     status: 'pending',
     reviewNote: null,
+    appeal: null,
   };
-
-  FRAUD_REPORTS.push(report);
-  // Omit reportedBy from public response (use destructuring, not undefined-spread,
-  // so the key is fully absent from the response object)
-  const { reportedBy: _r, ...publicReport } = report;
-  return res.status(201).json({ report: publicReport });
+  store.reports.push(report);
+  store.audit(user.email, 'FRAUD_REPORTED', report.id);
+  const { reportedBy: _hidden, ...pub } = report;
+  return S.send(res, 201, { report: pub });
 }
 
-/**
- * Get a specific fraud report (admin only sees all, others see their own).
- * @param {Object} req @param {Object} res @param {Object} user @param {string} reportId
- */
-function getReport(req, res, user, reportId) {
-  const report = FRAUD_REPORTS.find(r => r.id === reportId.toUpperCase());
-  if (!report) return res.status(404).json({ error: 'Report not found' });
-
-  if (user.role !== 'admin' && report.reportedBy !== user.email) {
-    return res.status(403).json({ error: 'Access denied' });
-  }
-
-  const result = user.role === 'admin'
-    ? report
-    : { ...report, reportedBy: undefined };
-
-  return res.status(200).json({ report: result });
+function queue(res, user) {
+  if (user.role !== 'admin') return S.send(res, 403, { error: 'Admin only' });
+  return S.send(res, 200, { reports: store.reports, total: store.reports.length });
 }
 
-/**
- * Review a fraud report (admin only) — update status and add review note.
- * @param {Object} req @param {Object} res @param {Object} user @param {string} reportId
- */
-function reviewReport(req, res, user, reportId) {
-  if (user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only admins may review fraud reports' });
-  }
-
-  const report = FRAUD_REPORTS.find(r => r.id === reportId.toUpperCase());
-  if (!report) return res.status(404).json({ error: 'Report not found' });
-
-  const { status, reviewNote } = req.body || {};
-  const VALID_STATUSES = ['pending', 'investigating', 'confirmed', 'dismissed'];
-  if (status && !VALID_STATUSES.includes(status)) {
-    return res.status(400).json({ error: `Status must be one of: ${VALID_STATUSES.join(', ')}` });
-  }
-
-  if (status) report.status = status;
-  if (reviewNote) report.reviewNote = sanitizeText(reviewNote, 2000).value;
-  report.reviewedBy = user.email;
-  report.reviewedAt = new Date().toISOString();
-
-  return res.status(200).json({ report });
+function getReport(res, user, id) {
+  const r = store.reports.find(x => x.id === id);
+  if (!r) return S.send(res, 404, { error: 'Report not found' });
+  if (user.role !== 'admin' && r.reportedBy !== user.email) return S.send(res, 403, { error: 'Access denied' });
+  if (user.role === 'admin') return S.send(res, 200, { report: r });
+  const { reportedBy: _h, ...pub } = r;
+  return S.send(res, 200, { report: pub });
 }
+
+function review(res, user, id, body) {
+  if (user.role !== 'admin') return S.send(res, 403, { error: 'Only admins may review fraud reports' });
+  const r = store.reports.find(x => x.id === id);
+  if (!r) return S.send(res, 404, { error: 'Report not found' });
+  const status = typeof body.status === 'string' ? body.status : '';
+  if (!ADMIN_DECISIONS.includes(status)) return S.send(res, 400, { error: `status must be one of: ${ADMIN_DECISIONS.join(', ')}` });
+  if (status.startsWith('appeal_') && r.status !== 'appealed') return S.send(res, 422, { error: 'There is no open appeal on this report' });
+  const note = sanitizeText(body.reviewNote || '', 2000);
+  if (status !== 'investigating' && (!note.valid || note.value.length < 10)) {
+    return S.send(res, 400, { error: 'A review note (at least 10 characters) is required for a decision' });
+  }
+  r.status = status === 'appeal_upheld' ? 'dismissed' : status === 'appeal_rejected' ? 'confirmed' : status;
+  if (r.appeal && status.startsWith('appeal_')) r.appeal.outcome = status;
+  r.reviewNote = note.valid ? note.value : r.reviewNote;
+  r.reviewedBy = user.email;
+  r.reviewedAt = new Date().toISOString();
+  store.audit(user.email, `FRAUD_${status.toUpperCase()}`, r.id);
+  return S.send(res, 200, { report: r });
+}
+
+function submitAppeal(res, user, id, body) {
+  if (!['company', 'hr'].includes(user.role)) return S.send(res, 403, { error: 'Only the listed company may appeal' });
+  const r = store.reports.find(x => x.id === id);
+  if (!r) return S.send(res, 404, { error: 'Report not found' });
+  if (r.status !== 'confirmed') return S.send(res, 422, { error: 'Only confirmed listings can be appealed' });
+  if (r.appeal) return S.send(res, 409, { error: 'An appeal has already been filed for this report' });
+  const statement = sanitizeText(body.statement || '', 2000);
+  const evidence = sanitizeText(body.evidence || '', 2000);
+  if (!statement.valid || statement.value.length < 20) return S.send(res, 400, { error: 'statement must be at least 20 characters' });
+  if (!evidence.valid || evidence.value.length < MIN_EVIDENCE) return S.send(res, 400, { error: `evidence must be at least ${MIN_EVIDENCE} characters` });
+  r.appeal = {
+    by: user.email, at: new Date().toISOString(), statement: statement.value,
+    evidence: evidence.value, evidenceHash: crypto.createHash('sha256').update(evidence.value).digest('hex'), outcome: null,
+  };
+  r.status = 'appealed';
+  store.audit(user.email, 'APPEAL_FILED', r.id);
+  return S.send(res, 201, { id: r.id, status: r.status, appeal: r.appeal });
+}
+
+module.exports = S.safeHandler(handler);

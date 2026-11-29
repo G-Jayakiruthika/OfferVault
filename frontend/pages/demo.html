@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="Try OfferVault with ready-made demo data. Open any role dashboard in one click, follow the guided walkthrough, or watch the demo video.">
   <title>Live Demo — OfferVault</title>
   <link rel="stylesheet" href="../css/variables.css">
@@ -44,8 +51,8 @@
     .story-step code { white-space: nowrap; }
     @media (max-width: 720px) { .story-step { grid-template-columns: 44px 1fr; } .story-step .btn { grid-column: 1 / -1; } }
 
-    .video-box { border-radius: 24px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b0620; box-shadow: var(--shadow-lg); }
-    .video-box video { display: block; width: 100%; height: auto; max-height: 640px; background: #0b0620; }
+    .video-box { max-width: 860px; margin: 0 auto; border-radius: 20px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b0620; box-shadow: var(--shadow-lg); }
+    .video-box video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0b0620; }
     .video-missing { padding: 3rem 1.5rem; text-align: center; color: #fff; }
 
     .try-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
@@ -75,17 +82,16 @@
 
   <nav class="navbar" role="navigation" aria-label="Main navigation">
     <div class="navbar__inner">
-      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home"><span>OfferVault</span></a>
+      <a href="../index.html" class="navbar__brand"><span>OfferVault</span></a>
       <ul class="navbar__links" role="list">
         <li><a href="verification.html" class="navbar__link">Verify</a></li>
         <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
         <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
-        <li><a href="privacy.html" class="navbar__link">Privacy</a></li>
         <li><a href="demo.html" class="navbar__link active" aria-current="page">Demo</a></li>
       </ul>
       <div class="navbar__actions">
         <button id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode">🌙</button>
-        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="Increase font size">A+</button>
+        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
         <a href="login.html" class="btn btn-ghost btn--sm">Login</a>
         <a href="signup.html" class="btn btn-primary btn--sm">Sign Up</a>
       </div>
@@ -198,10 +204,10 @@
 
     <!-- Video -->
     <section id="video" aria-labelledby="video-h">
-      <h2 id="video-h" class="demo-h2">4 · Watch the 2-minute demo</h2>
-      <p class="demo-sub">A screen recording of the full story: HR issues an offer, the scanner flags risk, the candidate reviews, and the public verifies.</p>
+      <h2 id="video-h" class="demo-h2">4 · Watch the demo video</h2>
+      <p class="demo-sub">A captioned screen recording: create an account, HR issues an offer, the scanner flags risk, the candidate reviews, the public verifies and the admin handles fraud.</p>
       <div class="video-box">
-        <video id="demo-video" controls preload="metadata" playsinline poster="../assets/demo-poster.jpg">
+        <video id="demo-video" controls preload="none" playsinline width="1280" height="720" poster="../assets/demo-poster.jpg">
           <source src="../assets/demo.mp4" type="video/mp4">
           <source src="../assets/demo.webm" type="video/webm">
         </video>
@@ -218,6 +224,20 @@
       </div>
     </section>
   </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="privacy.html">Privacy &amp; Data (DPDP)</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="blacklist.html">Blacklist &amp; Appeals</a>
+        <a href="verification.html">Verify an Offer</a>
+        <a href="demo.html">Live Demo</a>
+        <a href="https://github.com/G-Jayakiruthika/OfferVault" rel="noopener">GitHub</a>
+      </nav>
+      <span class="footer__copy">© 2026 OfferVault · Built for India · PromptWars 2026</span>
+    </div>
+  </footer>
 
   <script src="../js/state.js"></script>
   <script src="../js/accessibility.js"></script>

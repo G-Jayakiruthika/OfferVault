@@ -1,28 +1,33 @@
 {
   "name": "offervault",
   "version": "1.0.0",
-  "description": "OfferVault — International Offer Letter Trust & Verification Platform (PromptWars 2026)",
+  "description": "OfferVault — India's Offer Letter Trust & Verification Platform (PromptWars 2026, Hack2Skill)",
   "private": true,
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test": "npm run test:unit && npm run test:integration && npm run test:security && npm run test:load && npm run test:e2e && npm run test:a11y",
     "test:unit": "node testing/unit/verification.test.js && node testing/unit/consent.test.js && node testing/unit/state.test.js",
-    "test:integration": "node testing/integration/api.test.js",
+    "test:integration": "NODE_ENV=test node testing/integration/api.test.js",
     "test:e2e": "node testing/e2e/workflow.test.js",
-    "test:coverage": "npm run test 2>&1 | grep -E '(PASS|FAIL|Tests:|✓|✗)'",
     "lint": "npx eslint backend/ testing/ --ext .js",
     "lint:fix": "npx eslint backend/ testing/ --ext .js --fix",
     "dev": "vercel dev",
     "build": "echo 'Static frontend — no build step required'",
-    "deploy": "vercel --prod"
+    "deploy": "vercel --prod",
+    "test:security": "NODE_ENV=test node testing/security/security.test.js",
+    "test:load": "NODE_ENV=test node testing/load/load.test.js",
+    "test:a11y": "node testing/a11y/a11y.test.js"
   },
   "dependencies": {
     "argon2": "^0.31.2"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "eslint": "^8.57.0",
+    "lighthouse": "^12.8.2",
+    "playwright-core": "^1.65.1",
     "vercel": "^34.0.0"
   },
   "eslintConfig": {
@@ -45,11 +50,11 @@
   "keywords": [
     "offer-letter",
     "verification",
-    "eidas2",
-    "naitei",
-    "selective-disclosure",
+    "dpdp-act-2023",
+    "fraud-detection",
     "hackathon",
-    "promptwars2026"
+    "promptwars2026",
+    "hack2skill"
   ],
   "author": "OfferVault Team",
   "license": "MIT"

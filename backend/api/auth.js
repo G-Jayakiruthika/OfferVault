@@ -1,7 +1,8 @@
 /**
- * @fileoverview Authentication Vercel serverless function.
- * Handles POST /api/auth (login) and POST /api/auth/register.
- * Passwords hashed with Argon2id. JWT tokens issued for sessions.
+ * @fileoverview Authentication — POST /api/auth (login), POST /api/auth/register,
+ * POST /api/auth/logout, GET /api/auth/me.
+ * Argon2id (m=64 MiB, t=3, p=4) password hashing, HMAC-signed tokens,
+ * HttpOnly/Secure/SameSite=Strict cookie, rate limiting and account lockout.
  * @module backend/api/auth
  */
 
@@ -9,126 +10,96 @@
 
 const { hashPassword, verifyPassword, needsRehash } = require('../utils/hash');
 const { validateEmail, validatePassword, validateRole, sanitizeText } = require('../utils/validation');
+const S = require('../utils/security');
+const store = require('../utils/store');
 
-/**
- * In-memory user store (demo mode).
- * In production: replace with database queries.
- * @type {Map<string, Object>}
- */
-const DEMO_USERS = new Map([
-  ['candidate@demo.com', { email: 'candidate@demo.com', name: 'Demo Candidate', role: 'candidate', passwordHash: 'stub:ZGVtbzEyMw==' }],
-  ['hr@demo.com', { email: 'hr@demo.com', name: 'Demo HR', role: 'hr', companyName: 'Demo Corp', passwordHash: 'stub:ZGVtbzEyMw==' }],
-  ['company@demo.com', { email: 'company@demo.com', name: 'Company Admin', role: 'company', companyName: 'Demo Corp', passwordHash: 'stub:ZGVtbzEyMw==' }],
-  ['admin@demo.com', { email: 'admin@demo.com', name: 'System Admin', role: 'admin', passwordHash: 'stub:ZGVtbzEyMw==' }],
-]);
+/** Demo accounts. The password is hashed with Argon2id at cold start — never stored in plain text. */
+const DEMO_ACCOUNTS = [
+  { email: 'candidate@demo.com', name: 'Arjun Sharma', role: 'candidate' },
+  { email: 'hr@demo.com', name: 'Priya Mehra', role: 'hr', companyName: 'TechCorp India Ltd' },
+  { email: 'company@demo.com', name: 'TechCorp India', role: 'company', companyName: 'TechCorp India Ltd' },
+  { email: 'admin@demo.com', name: 'Platform Admin', role: 'admin' },
+];
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'demo123';
 
-/**
- * Generate a simple JWT-like token (demo — replace with jsonwebtoken in production).
- * @param {Object} payload - Token payload
- * @returns {string} Base64-encoded token
- */
-function generateToken(payload) {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-  const body = Buffer.from(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 86400 })).toString('base64url');
-  // In production: sign with process.env.JWT_SECRET using jsonwebtoken
-  const sig = Buffer.from('demo_signature').toString('base64url');
-  return `${header}.${body}.${sig}`;
+/** @type {Map<string, Object>} */
+const USERS = new Map();
+let ready = null;
+function ensureUsers() {
+  if (!ready) {
+    ready = hashPassword(DEMO_PASSWORD).then(hash => {
+      DEMO_ACCOUNTS.forEach(u => USERS.set(u.email, { ...u, passwordHash: hash }));
+    });
+  }
+  return ready;
 }
 
-/**
- * Set security headers on the response.
- * @param {Object} res - Vercel response object
- */
-function setSecurityHeaders(res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Content-Security-Policy', "default-src 'none'");
-  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+/** Failed-login tracking for lockout: email -> { count, until } */
+const FAILS = new Map();
+const LOCK_AFTER = 5;
+const LOCK_MS = 15 * 60 * 1000;
+
+const delay = () => new Promise(r => setTimeout(r, 150 + Math.floor(Math.random() * 100)));
+const publicUser = u => ({ email: u.email, name: u.name, role: u.role, companyName: u.companyName || null });
+
+async function handler(req, res) {
+  if (!S.applyBaseSecurity(req, res, 'GET, POST')) return undefined;
+  const path = (req.url || '').split('?')[0];
+
+  if (req.method === 'GET' && path.endsWith('/me')) {
+    const { user } = S.authenticate(req);
+    if (!user) return S.send(res, 401, { error: 'Authentication required' });
+    return S.send(res, 200, { user });
+  }
+  if (req.method !== 'POST') return S.send(res, 405, { error: 'Method not allowed' });
+  if (!S.csrfOk(req, false)) return S.send(res, 415, { error: 'Content-Type must be application/json' });
+  if (!S.rateLimit(req, res, 'auth', 10, 60 * 1000)) return S.send(res, 429, { error: 'Too many attempts. Try again later.' });
+
+  const parsed = S.readJsonBody(req);
+  if (!parsed.ok) return S.send(res, 400, { error: parsed.error });
+  await ensureUsers();
+
+  if (path.endsWith('/logout')) {
+    res.setHeader('Set-Cookie', `${S.COOKIE_NAME}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0`);
+    return S.send(res, 200, { ok: true });
+  }
+  if (path.endsWith('/register')) return handleRegister(parsed.body, res);
+  return handleLogin(parsed.body, res);
 }
 
-/**
- * Main Vercel serverless handler for auth endpoints.
- * @async
- * @param {Object} req - Vercel/Node request object
- * @param {Object} res - Vercel/Node response object
- */
-module.exports = async function handler(req, res) {
-  setSecurityHeaders(res);
-  res.setHeader('Content-Type', 'application/json');
-
-  // CORS preflight
-  res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const path = req.url || '';
-
-  // POST /api/auth/register
-  if (path.endsWith('/register')) {
-    return handleRegister(req, res);
-  }
-
-  // POST /api/auth (login)
-  return handleLogin(req, res);
-};
-
-/**
- * Handle user login.
- * @async
- * @param {Object} req - Request object
- * @param {Object} res - Response object
- */
-async function handleLogin(req, res) {
-  const body = req.body || {};
+async function handleLogin(body, res) {
   const emailRes = validateEmail(body.email);
-
-  if (!emailRes.valid) return res.status(400).json({ error: emailRes.error });
-  // Login only requires non-empty password — strength was enforced at registration
-  if (typeof body.password !== 'string' || body.password.length === 0) {
-    return res.status(400).json({ error: 'Password is required' });
+  if (!emailRes.valid) return S.send(res, 400, { error: emailRes.error });
+  if (typeof body.password !== 'string' || !body.password || body.password.length > 128) {
+    return S.send(res, 400, { error: 'Password is required' });
   }
 
-  const user = DEMO_USERS.get(emailRes.value);
-  if (!user) {
-    // Constant-time delay to prevent user enumeration via timing attacks
-    await new Promise(r => setTimeout(r, 200 + Math.random() * 100));
-    return res.status(401).json({ error: 'Invalid email or password' });
+  const f = FAILS.get(emailRes.value);
+  if (f && f.until > Date.now()) {
+    await delay();
+    return S.send(res, 423, { error: 'Account temporarily locked after repeated failures. Try again in 15 minutes.' });
   }
 
-  const valid = await verifyPassword(user.passwordHash, body.password);
+  const user = USERS.get(emailRes.value);
+  const valid = user ? await verifyPassword(user.passwordHash, body.password) : false;
   if (!valid) {
-    await new Promise(r => setTimeout(r, 200 + Math.random() * 100));
-    return res.status(401).json({ error: 'Invalid email or password' });
+    const rec = FAILS.get(emailRes.value) || { count: 0, until: 0 };
+    rec.count += 1;
+    if (rec.count >= LOCK_AFTER) { rec.until = Date.now() + LOCK_MS; rec.count = 0; }
+    FAILS.set(emailRes.value, rec);
+    await delay(); // same response + timing for unknown user and wrong password
+    return S.send(res, 401, { error: 'Invalid email or password' });
   }
+  FAILS.delete(emailRes.value);
+  if (needsRehash(user.passwordHash)) user.passwordHash = await hashPassword(body.password);
 
-  // Rehash if parameters are outdated
-  if (needsRehash(user.passwordHash)) {
-    user.passwordHash = await hashPassword(body.password);
-  }
-
-  const token = generateToken({ email: user.email, role: user.role });
-
-  return res.status(200).json({
-    token,
-    user: { email: user.email, name: user.name, role: user.role, companyName: user.companyName || null },
-  });
+  const token = S.signToken(user);
+  res.setHeader('Set-Cookie', S.sessionCookie(token));
+  store.audit(user.email, 'LOGIN', user.role);
+  return S.send(res, 200, { token, user: publicUser(user) });
 }
 
-/**
- * Handle user registration.
- * @async
- * @param {Object} req - Request object
- * @param {Object} res - Response object
- */
-async function handleRegister(req, res) {
-  const body = req.body || {};
+async function handleRegister(body, res) {
   const emailRes = validateEmail(body.email);
   const passRes = validatePassword(body.password);
   const roleRes = validateRole(body.role);
@@ -138,28 +109,33 @@ async function handleRegister(req, res) {
   if (!emailRes.valid) errors.push(emailRes.error);
   if (!passRes.valid) errors.push(passRes.error);
   if (!roleRes.valid) errors.push(roleRes.error);
+  else if (roleRes.value === 'admin') errors.push('Admin accounts cannot be self-registered');
   if (!nameRes.valid) errors.push(nameRes.error);
-  if (errors.length) return res.status(400).json({ errors });
+  if (body.consent !== true) errors.push('You must accept the privacy notice (DPDP Act 2023 consent)');
+  if (errors.length) return S.send(res, 400, { errors });
 
-  if (DEMO_USERS.has(emailRes.value)) {
-    // Constant-time delay to prevent user enumeration
-    await new Promise(r => setTimeout(r, 200 + Math.random() * 100));
-    return res.status(409).json({ error: 'An account with this email already exists' });
+  if (USERS.has(emailRes.value)) {
+    await delay();
+    return S.send(res, 409, { error: 'An account with this email already exists' });
   }
 
-  const hash = await hashPassword(body.password);
   const newUser = {
     email: emailRes.value,
     name: nameRes.value,
     role: roleRes.value,
-    companyName: roleRes.value !== 'candidate' ? sanitizeText(body.companyName || '', 200).value || null : null,
-    passwordHash: hash,
+    companyName: roleRes.value !== 'candidate' ? (sanitizeText(body.companyName || '', 200).value || null) : null,
+    passwordHash: await hashPassword(body.password),
+    consentAt: new Date().toISOString(),
   };
-  DEMO_USERS.set(newUser.email, newUser);
+  USERS.set(newUser.email, newUser);
+  store.audit(newUser.email, 'REGISTER', newUser.role);
 
-  const token = generateToken({ email: newUser.email, role: newUser.role });
-  return res.status(201).json({
-    token,
-    user: { email: newUser.email, name: newUser.name, role: newUser.role, companyName: newUser.companyName },
-  });
+  const token = S.signToken(newUser);
+  res.setHeader('Set-Cookie', S.sessionCookie(token));
+  return S.send(res, 201, { token, user: publicUser(newUser) });
 }
+
+module.exports = S.safeHandler(handler);
+module.exports._users = USERS;
+module.exports._ensureUsers = ensureUsers;
+module.exports._fails = FAILS;

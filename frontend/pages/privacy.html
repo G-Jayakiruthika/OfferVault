@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferVault privacy & data controls: DPDP Act 2023 consent, data export, erasure and ISO/IEC 27701-aligned practices.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Privacy & Data Rights — OfferVault</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -29,7 +37,7 @@
 
   <nav class="navbar" role="navigation" aria-label="Main navigation">
     <div class="navbar__inner">
-      <a href="../index.html" class="navbar__brand" aria-label="OfferVault home">
+      <a href="../index.html" class="navbar__brand">
         <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
         <span>OfferVault</span>
       </a>
@@ -37,7 +45,6 @@
         <li><a href="verification.html" class="navbar__link">Verify</a></li>
         <li><a href="transparency.html" class="navbar__link">Transparency</a></li>
         <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
-        <li><a href="privacy.html" class="navbar__link" aria-current="page">Privacy</a></li>
         <li><a href="demo.html" class="navbar__link">Demo</a></li>
       </ul>
       <div class="navbar__actions">
@@ -259,6 +266,14 @@
 
   <footer class="footer" role="contentinfo">
     <div class="container footer__inner">
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="privacy.html">Privacy &amp; Data (DPDP)</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="blacklist.html">Blacklist &amp; Appeals</a>
+        <a href="verification.html">Verify an Offer</a>
+        <a href="demo.html">Live Demo</a>
+        <a href="https://github.com/G-Jayakiruthika/OfferVault" rel="noopener">GitHub</a>
+      </nav>
       <span class="footer__copy">© 2026 OfferVault</span>
       <div class="footer__badges">
         <span class="badge badge-info">DPDP Act</span>
@@ -486,8 +501,17 @@
       document.getElementById('delete-account-btn')?.addEventListener('click', () => {
         if (!user) { window.OfferVaultUI.toast('Please log in first.', 'error'); return; }
         if (confirm('Delete your account permanently? This cannot be undone.')) {
-          window.OfferVaultState.set('currentUser', null);
-          window.OfferVaultUI.toast('Account deletion requested. You will be logged out.', 'success');
+          const St = window.OfferVaultState;
+          const alias = 'erased-' + Date.now().toString(36) + '@redacted.invalid';
+          St.set('users', (St.get('users') || []).filter(u => u.id !== user.id && u.email !== user.email));
+          St.set('offers', (St.get('offers') || []).map(o => (o.candidateId === user.id || o.candidateEmail === user.email)
+            ? { ...o, candidateId: null, candidateEmail: alias, candidateName: 'Erased (DPDP §12)', notes: null } : o));
+          St.set('consentRequests', (St.get('consentRequests') || []).filter(c => c.candidateId !== user.id));
+          const log = St.get('auditLog') || [];
+          log.unshift({ id: 'al-' + Date.now(), action: 'DATA_ERASED', actor: alias, detail: 'Account erased; offers pseudonymised to keep ORN registry intact', timestamp: new Date().toISOString() });
+          St.set('auditLog', log);
+          St.set('currentUser', null);
+          window.OfferVaultUI.toast('Your account and personal data were erased. Offers are pseudonymised so ORNs stay verifiable.', 'success');
           setTimeout(() => { window.location.href = '../index.html'; }, 2000);
         }
       });

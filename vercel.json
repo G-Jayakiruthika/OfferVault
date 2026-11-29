@@ -13,38 +13,104 @@
     }
   ],
   "routes": [
-    { "src": "/api/auth/register", "dest": "/backend/api/auth.js" },
-    { "src": "/api/auth",          "dest": "/backend/api/auth.js" },
-    { "src": "/api/offers/(.*)",   "dest": "/backend/api/offers.js" },
-    { "src": "/api/offers",        "dest": "/backend/api/offers.js" },
-    { "src": "/api/verify/naitei", "dest": "/backend/api/verify.js" },
-    { "src": "/api/verify",        "dest": "/backend/api/verify.js" },
-    { "src": "/api/fraud/(.*)",    "dest": "/backend/api/fraud.js" },
-    { "src": "/api/fraud",         "dest": "/backend/api/fraud.js" },
-    { "src": "/(.*)",              "dest": "/frontend/$1" }
+    {
+      "src": "/api/auth(/.*)?",
+      "dest": "/backend/api/auth.js"
+    },
+    {
+      "src": "/api/offers(/.*)?",
+      "dest": "/backend/api/offers.js"
+    },
+    {
+      "src": "/api/verify(/.*)?",
+      "dest": "/backend/api/verify.js"
+    },
+    {
+      "src": "/api/fraud(/.*)?",
+      "dest": "/backend/api/fraud.js"
+    },
+    {
+      "src": "/api/privacy(/.*)?",
+      "dest": "/backend/api/privacy.js"
+    },
+    {
+      "src": "/api/health",
+      "dest": "/backend/api/privacy.js"
+    },
+    {
+      "src": "/api/(.*)",
+      "status": 404,
+      "dest": "/backend/api/privacy.js"
+    },
+    {
+      "src": "/favicon.ico",
+      "dest": "/frontend/favicon.ico"
+    },
+    {
+      "src": "/",
+      "dest": "/frontend/index.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/$1"
+    }
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options",    "value": "nosniff" },
-        { "key": "X-Frame-Options",           "value": "DENY" },
-        { "key": "Referrer-Policy",           "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy",        "value": "geolocation=(), microphone=(), camera=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(), camera=(), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
       ]
     },
     {
-      "source": "/(.*).html",
+      "source": "/((?!api/).*)",
       "headers": [
-        { "key": "X-Frame-Options",           "value": "DENY" },
-        { "key": "X-Content-Type-Options",    "value": "nosniff" },
-        { "key": "Referrer-Policy",           "value": "strict-origin-when-cross-origin" },
-        { "key": "Content-Security-Policy",   "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/(css|js|assets)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
       ]
     }
   ],
   "env": {
     "NODE_ENV": "production"
+  },
+  "functions": {
+    "backend/api/*.js": {
+      "memory": 1024,
+      "maxDuration": 10
+    }
   }
 }

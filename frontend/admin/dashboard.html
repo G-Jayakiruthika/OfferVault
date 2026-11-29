@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferVault admin portal: fraud review queue, blacklist decisions, appeals and audit log.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Admin Dashboard — OfferVault</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -41,7 +49,7 @@
   <div class="layout">
     <aside class="sidebar" role="navigation" aria-label="Admin navigation">
       <div class="sidebar__brand">
-        <a href="../index.html" aria-label="OfferVault home">
+        <a href="../index.html">
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
           <span class="sidebar__brand-text">OfferVault</span>
         </a>
@@ -67,6 +75,7 @@
           Fraud Reports
           <span class="sidebar__badge" id="fraud-badge">0</span>
         </a></li>
+        <li><a href="#appeals" class="sidebar__link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Appeals</a></li>
         <li><a href="../pages/blacklist.html" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           Blacklist Registry
@@ -122,7 +131,7 @@
         <div class="section-card__header">
           <h2 id="users-heading" class="section-card__title">User Management</h2>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
           <table class="table" aria-label="All users">
             <thead>
               <tr>
@@ -150,12 +159,20 @@
       </section>
 
       <!-- System Audit -->
+      <section id="appeals" class="section-card" aria-labelledby="appeals-heading">
+        <div class="section-card__header">
+          <h2 id="appeals-heading" class="section-card__title">Blacklist Appeals</h2>
+          <span class="badge badge-warning" id="appeals-count">0 pending</span>
+        </div>
+        <div id="appeals-list"></div>
+      </section>
+
       <section id="system-audit" class="section-card" aria-labelledby="audit-heading" data-reveal>
         <div class="section-card__header">
           <h2 id="audit-heading" class="section-card__title">System-Wide Audit Log</h2>
           <span class="badge badge-info">ISO/IEC 27701</span>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
           <table class="table" aria-label="System audit log">
             <thead>
               <tr><th scope="col">Timestamp</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Details</th></tr>
@@ -273,6 +290,8 @@
         const orn = document.createElement('code');
         orn.textContent = report.orn || 'ORN not provided';
         body.appendChild(desc);
+        if (report.evidence) { const ev = document.createElement('p'); ev.textContent = `Evidence: ${report.evidence}`; body.appendChild(ev); }
+        if (report.evidenceFileHash) { const fh = document.createElement('p'); const c = document.createElement('code'); c.textContent = `${report.evidenceFileName || 'file'} · SHA-256 ${report.evidenceFileHash.slice(0, 16)}…`; fh.appendChild(c); body.appendChild(fh); }
         body.appendChild(orn);
 
         const actions = document.createElement('div');
@@ -335,6 +354,8 @@
       document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
     });
   </script>
+  <script src="../js/appeals.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",()=>window.OfferVaultAppeals.mountAdmin(document.getElementById("appeals-list"),document.getElementById("appeals-count")));</script>
   <script src="../js/reveal.js"></script>
 </body>
 </html>

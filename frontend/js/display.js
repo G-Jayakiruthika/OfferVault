@@ -41,7 +41,7 @@
     var label = { 'default': 'A+', large: 'A++', larger: 'A−' }[prefs.fontSize];
     document.querySelectorAll('#font-size-toggle').forEach(function (b) {
       b.textContent = label;
-      b.setAttribute('aria-label', 'Text size: ' + prefs.fontSize + '. Click to change.');
+      b.setAttribute('aria-label', label + ' text size (' + prefs.fontSize + ')');
       b.title = b.getAttribute('aria-label');
     });
     document.querySelectorAll('.font-size-btn').forEach(function (b) {

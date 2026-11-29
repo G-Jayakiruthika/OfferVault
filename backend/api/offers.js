@@ -1,6 +1,11 @@
 /**
- * @fileoverview Offers Vercel serverless function.
- * Handles CRUD for offer letters with ORN generation and SHA-256 fingerprinting.
+ * @fileoverview Offers API — RBAC-protected CRUD with ORN generation, SHA-256
+ * duplicate detection, lifecycle state machine and consent-gated compensation.
+ *   GET    /api/offers                 list (scoped by role)
+ *   GET    /api/offers/:orn            single offer
+ *   POST   /api/offers                 issue (hr, company)
+ *   PATCH  /api/offers/:orn            status transition
+ *   PATCH  /api/offers/:orn/consent    candidate grants/withdraws exact-CTC sharing
  * @module backend/api/offers
  */
 
@@ -8,274 +13,166 @@
 
 const crypto = require('crypto');
 const { validateOrn, validateOfferPayload, sanitizeText } = require('../utils/validation');
+const S = require('../utils/security');
+const store = require('../utils/store');
 
 /**
- * ORN format: ORN-{YEAR}-{COMP4}-{RAND4}-{RAND4}
- * Mirrors the GST IRN system applied to offer letters.
- * @param {string} companyName - Issuing company name
- * @returns {string} Generated ORN
+ * ORN format: ORN-{YEAR}-{COMP4}-{RAND4}-{RAND4} (modelled on India's GST IRN).
+ * @param {string} companyName
+ * @returns {string}
  */
 function generateOrn(companyName) {
-  const year = new Date().getFullYear();
-  const comp4 = companyName
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .padEnd(4, 'X')
-    .slice(0, 4);
-  const rand1 = crypto.randomBytes(2).toString('hex').toUpperCase();
-  const rand2 = crypto.randomBytes(2).toString('hex').toUpperCase();
-  return `ORN-${year}-${comp4}-${rand1}-${rand2}`;
+  const comp4 = String(companyName).toUpperCase().replace(/[^A-Z0-9]/g, '').padEnd(4, 'X').slice(0, 4);
+  const r = () => crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `ORN-${new Date().getFullYear()}-${comp4}-${r()}-${r()}`;
 }
 
-/**
- * Compute SHA-256 fingerprint of an offer object (deterministic).
- * @param {Object} offer - Offer data
- * @returns {string} Hex fingerprint
- */
-function computeFingerprint(offer) {
-  const canonical = JSON.stringify({
-    companyName: offer.companyName,
-    candidateEmail: offer.candidateEmail,
-    roleTitle: offer.roleTitle,
-    ctc: offer.ctc,
-    joiningDate: offer.joiningDate,
-  });
-  return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
+/** Shape an offer for the requesting user (selective disclosure). */
+function view(offer, user) {
+  const canSeeExact = user.role === 'admin'
+    || ((user.role === 'hr' || user.role === 'company') && offer.issuedBy === user.email)
+    || (user.role === 'company' && offer.companyName === user.companyName);
+  const { ctc, ...rest } = offer;
+  const out = { ...rest, ctcBand: store.ctcToBand(ctc) };
+  if (canSeeExact) out.ctc = ctc;
+  return out;
 }
 
-/** In-memory offer store (demo — replace with DB in production). @type {Map<string, Object>} */
-const OFFERS = new Map();
+async function handler(req, res) {
+  if (!S.applyBaseSecurity(req, res, 'GET, POST, PATCH')) return undefined;
+  const { user, viaCookie } = S.authenticate(req);
+  if (!user) return S.send(res, 401, { error: 'Authentication required' });
+  if (!S.csrfOk(req, viaCookie)) return S.send(res, 403, { error: 'CSRF check failed' });
+  if (!S.rateLimit(req, res, 'offers', 60, 60 * 1000)) return S.send(res, 429, { error: 'Too many requests' });
 
-// Seed demo offers
-[
-  {
-    orn: 'ORN-2026-DEMO-A1B2-C3D4',
-    companyName: 'Demo Corp',
-    candidateEmail: 'candidate@demo.com',
-    roleTitle: 'Software Engineer',
-    ctc: 1200000,
-    joiningDate: '2026-01-15',
-    status: 'accepted',
-    issuedBy: 'hr@demo.com',
-    issuedAt: '2025-12-01T10:00:00Z',
-  },
-  {
-    orn: 'ORN-2026-DEMO-E5F6-G7H8',
-    companyName: 'Demo Corp',
-    candidateEmail: 'candidate@demo.com',
-    roleTitle: 'Product Analyst',
-    ctc: 900000,
-    joiningDate: '2026-02-01',
-    status: 'offered',
-    issuedBy: 'hr@demo.com',
-    issuedAt: '2025-12-10T09:30:00Z',
-  },
-].forEach(o => {
-  o.fingerprint = computeFingerprint(o);
-  OFFERS.set(o.orn, o);
-});
+  const parts = (req.url || '').split('?')[0].split('/').filter(Boolean); // api, offers, :orn, consent
+  const orn = parts[2] ? decodeURIComponent(parts[2]) : null;
+  const sub = parts[3] || null;
 
-/**
- * Verify a JWT token and return payload (demo — replace with jsonwebtoken in production).
- * @param {string} authHeader - Authorization header value
- * @returns {{ email: string, role: string }|null}
- */
-function verifyToken(authHeader) {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const token = authHeader.slice(7);
-    const [, body] = token.split('.');
-    return JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Set security response headers.
- * @param {Object} res - Response object
- */
-function setSecurityHeaders(res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-}
-
-/**
- * Main Vercel handler for /api/offers routes.
- * @async
- * @param {Object} req - Request
- * @param {Object} res - Response
- */
-module.exports = async function handler(req, res) {
-  setSecurityHeaders(res);
-  res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
-  const user = verifyToken(req.headers.authorization);
-  if (!user) return res.status(401).json({ error: 'Authentication required' });
-
-  const { method, url } = req;
-  const parts = (url || '').split('/').filter(Boolean);
-  // parts: ['api', 'offers'] or ['api', 'offers', ':orn']
-  const orn = parts[2] || null;
-
-  if (method === 'GET' && !orn) return listOffers(req, res, user);
-  if (method === 'GET' && orn) return getOffer(req, res, user, orn);
-  if (method === 'POST' && !orn) return createOffer(req, res, user);
-  if (method === 'PATCH' && orn) return updateOfferStatus(req, res, user, orn);
-
-  return res.status(405).json({ error: 'Method not allowed' });
-};
-
-/**
- * List offers filtered by role.
- * @param {Object} req @param {Object} res @param {Object} user
- */
-function listOffers(req, res, user) {
-  let offers = [...OFFERS.values()];
-
-  if (user.role === 'candidate') {
-    offers = offers.filter(o => o.candidateEmail === user.email);
-  } else if (user.role === 'hr') {
-    offers = offers.filter(o => o.issuedBy === user.email);
-  }
-  // company and admin see all
-
-  // Strip exact CTC for candidate role (selective disclosure — only salary band returned)
-  if (user.role === 'candidate') {
-    offers = offers.map(o => {
-      const { ctc, ...rest } = o;
-      return { ...rest, ctcBand: ctcToBand(ctc) };
-    });
+  let body = {};
+  if (req.method === 'POST' || req.method === 'PATCH') {
+    const parsed = S.readJsonBody(req);
+    if (!parsed.ok) return S.send(res, 400, { error: parsed.error });
+    body = parsed.body;
   }
 
-  return res.status(200).json({ offers, total: offers.length });
+  if (req.method === 'GET' && !orn) return listOffers(res, user);
+  if (req.method === 'GET' && orn) return getOffer(res, user, orn);
+  if (req.method === 'POST' && !orn) return createOffer(res, user, body);
+  if (req.method === 'PATCH' && orn && sub === 'consent') return updateConsent(res, user, orn, body);
+  if (req.method === 'PATCH' && orn && (!sub || sub === 'status')) return updateStatus(res, user, orn, body);
+  return S.send(res, 405, { error: 'Method not allowed' });
 }
 
-/**
- * Get a single offer by ORN.
- * @param {Object} req @param {Object} res @param {Object} user @param {string} orn
- */
-function getOffer(req, res, user, orn) {
-  const ornValidation = validateOrn(orn);
-  if (!ornValidation.valid) return res.status(400).json({ error: ornValidation.error });
-
-  const offer = OFFERS.get(orn.toUpperCase());
-  if (!offer) return res.status(404).json({ error: 'Offer not found' });
-
-  // Candidates may only view their own offers
-  if (user.role === 'candidate' && offer.candidateEmail !== user.email) {
-    return res.status(403).json({ error: 'Access denied' });
-  }
-
-  const result = user.role === 'candidate'
-    ? { ...offer, ctc: undefined, ctcBand: ctcToBand(offer.ctc) }
-    : offer;
-
-  return res.status(200).json({ offer: result });
+function listOffers(res, user) {
+  let offers = [...store.offers.values()];
+  if (user.role === 'candidate') offers = offers.filter(o => o.candidateEmail === user.email);
+  else if (user.role === 'hr') offers = offers.filter(o => o.issuedBy === user.email);
+  return S.send(res, 200, { offers: offers.map(o => view(o, user)), total: offers.length });
 }
 
-/**
- * Create a new offer (HR and company roles only).
- * @param {Object} req @param {Object} res @param {Object} user
- */
-function createOffer(req, res, user) {
-  if (!['hr', 'company'].includes(user.role)) {
-    return res.status(403).json({ error: 'Only HR or company users may issue offers' });
-  }
+function findOffer(res, orn) {
+  const v = validateOrn(orn);
+  if (!v.valid) { S.send(res, 400, { error: v.error }); return null; }
+  const offer = store.offers.get(v.value);
+  if (!offer) { S.send(res, 404, { error: 'Offer not found' }); return null; }
+  return offer;
+}
 
-  const body = req.body || {};
+function canAccess(user, offer) {
+  if (user.role === 'admin' || user.role === 'company') return true;
+  if (user.role === 'candidate') return offer.candidateEmail === user.email;
+  if (user.role === 'hr') return offer.issuedBy === user.email;
+  return false;
+}
+
+function getOffer(res, user, orn) {
+  const offer = findOffer(res, orn);
+  if (!offer) return undefined;
+  if (!canAccess(user, offer)) return S.send(res, 403, { error: 'Access denied' });
+  return S.send(res, 200, { offer: view(offer, user) });
+}
+
+function createOffer(res, user, body) {
+  if (!['hr', 'company'].includes(user.role)) return S.send(res, 403, { error: 'Only HR or company users may issue offers' });
+  if (store.offers.size >= store.MAX_OFFERS) return S.send(res, 503, { error: 'Offer registry is at capacity' });
+
   const validation = validateOfferPayload(body);
-  if (!validation.valid) return res.status(400).json({ errors: validation.errors });
+  if (!validation.valid) return S.send(res, 400, { errors: validation.errors });
+  const v = validation.sanitized;
 
-  const orn = generateOrn(body.companyName || 'CORP');
-  const fingerprint = computeFingerprint(body);
-
-  // Duplicate detection — same fingerprint means duplicate offer
-  const duplicate = [...OFFERS.values()].find(o => o.fingerprint === fingerprint);
-  if (duplicate) {
-    return res.status(409).json({
-      error: 'Duplicate offer detected',
-      existingOrn: duplicate.orn,
-      fingerprint,
-    });
+  const probation = body.probationMonths === undefined ? 6 : v.probationMonths;
+  const joiningBonus = body.joiningBonus === undefined ? null : Number(body.joiningBonus);
+  if (joiningBonus !== null && (!Number.isFinite(joiningBonus) || joiningBonus < 0 || joiningBonus > v.ctc)) {
+    return S.send(res, 400, { errors: ['joiningBonus: must be between 0 and the CTC'] });
   }
 
+  const fingerprint = store.fingerprintOf(v);
+  const duplicate = [...store.offers.values()].find(o => o.fingerprint === fingerprint);
+  if (duplicate) {
+    store.audit(user.email, 'DUPLICATE_BLOCKED', duplicate.orn);
+    return S.send(res, 409, { error: 'Duplicate offer detected', existingOrn: duplicate.orn, fingerprint });
+  }
+
+  const blacklisted = store.reports.some(r => r.status === 'confirmed' && r.reportedCompany.toLowerCase() === v.companyName.toLowerCase());
+  if (blacklisted) return S.send(res, 403, { error: 'This company is on the fraud blacklist and cannot issue offers' });
+
+  const now = new Date().toISOString();
   const offer = {
-    orn,
+    orn: generateOrn(v.companyName),
     fingerprint,
-    companyName: sanitizeText(body.companyName, 200).value,
-    candidateEmail: body.candidateEmail,
-    roleTitle: sanitizeText(body.roleTitle, 200).value,
-    ctc: Number(body.ctc),
-    joiningDate: body.joiningDate,
-    probationMonths: Number(body.probationMonths) || 6,
-    joiningBonus: body.joiningBonus ? Number(body.joiningBonus) : null,
-    officeLocation: body.officeLocation ? sanitizeText(body.officeLocation, 200).value : null,
+    companyName: v.companyName,
+    candidateEmail: v.candidateEmail,
+    roleTitle: v.roleTitle,
+    ctc: v.ctc,
+    joiningDate: v.joiningDate || null,
+    probationMonths: probation,
+    joiningBonus,
+    officeLocation: body.officeLocation ? (sanitizeText(body.officeLocation, 200).value || null) : null,
+    notes: v.notes || null,
     status: 'offered',
     issuedBy: user.email,
-    issuedAt: new Date().toISOString(),
-    lifecycle: [{ event: 'offered', at: new Date().toISOString(), actor: user.email }],
+    issuedAt: now,
+    consent: { shareExactCtc: false, updatedAt: null },
+    lifecycle: [{ event: 'offered', at: now, actor: user.email }],
   };
-
-  OFFERS.set(orn, offer);
-  return res.status(201).json({ offer, orn, fingerprint });
+  store.offers.set(offer.orn, offer);
+  store.audit(user.email, 'OFFER_ISSUED', offer.orn);
+  return S.send(res, 201, { offer: view(offer, user), orn: offer.orn, fingerprint });
 }
 
-/**
- * Update offer lifecycle status.
- * @param {Object} req @param {Object} res @param {Object} user @param {string} orn
- */
-function updateOfferStatus(req, res, user, orn) {
-  const ornValidation = validateOrn(orn);
-  if (!ornValidation.valid) return res.status(400).json({ error: ornValidation.error });
+function updateStatus(res, user, orn, body) {
+  const offer = findOffer(res, orn);
+  if (!offer) return undefined;
+  if (!canAccess(user, offer)) return S.send(res, 403, { error: 'Access denied' });
 
-  const offer = OFFERS.get(orn.toUpperCase());
-  if (!offer) return res.status(404).json({ error: 'Offer not found' });
-
-  const VALID_TRANSITIONS = {
-    candidate: { offered: ['accepted', 'declined'] },
-    hr: { offered: ['revoked'], accepted: ['revoked', 'pre_joining'], pre_joining: ['joined', 'revoked', 'delayed'] },
-    company: { offered: ['revoked'], accepted: ['revoked', 'pre_joining'], pre_joining: ['joined', 'revoked', 'delayed'] },
-    admin: { '*': ['*'] },
-  };
-
-  const { status } = req.body || {};
-  if (!status) return res.status(400).json({ error: 'status is required' });
-
-  const transitions = VALID_TRANSITIONS[user.role] || {};
-  const allowed = transitions[offer.status] || transitions['*'] || [];
-
-  if (user.role !== 'admin' && !allowed.includes(status) && !allowed.includes('*')) {
-    return res.status(422).json({
-      error: `Transition from ${offer.status} to ${status} is not permitted for role ${user.role}`,
-    });
+  const status = typeof body.status === 'string' ? body.status.trim().toLowerCase() : '';
+  if (!store.OFFER_STATUSES.includes(status)) {
+    return S.send(res, 400, { error: `status must be one of: ${store.OFFER_STATUSES.join(', ')}` });
   }
-
+  if (user.role !== 'admin') {
+    const allowed = ((store.TRANSITIONS[user.role] || {})[offer.status]) || [];
+    if (!allowed.includes(status)) {
+      return S.send(res, 422, { error: `Transition from ${offer.status} to ${status} is not permitted for role ${user.role}` });
+    }
+  }
   offer.status = status;
-  offer.lifecycle = offer.lifecycle || [];
   offer.lifecycle.push({ event: status, at: new Date().toISOString(), actor: user.email });
-  OFFERS.set(orn.toUpperCase(), offer);
-
-  return res.status(200).json({ offer, status });
+  store.audit(user.email, `STATUS_${status.toUpperCase()}`, offer.orn);
+  return S.send(res, 200, { offer: view(offer, user), status });
 }
 
-/**
- * Map exact CTC to a salary band string (selective disclosure).
- * @param {number} ctc - Annual CTC in INR
- * @returns {string} Salary band label
- */
-function ctcToBand(ctc) {
-  if (!ctc) return 'Not disclosed';
-  if (ctc < 300000) return 'Below ₹3 LPA';
-  if (ctc < 600000) return '₹3–6 LPA';
-  if (ctc < 1000000) return '₹6–10 LPA';
-  if (ctc < 1500000) return '₹10–15 LPA';
-  if (ctc < 2000000) return '₹15–20 LPA';
-  return 'Above ₹20 LPA';
+function updateConsent(res, user, orn, body) {
+  const offer = findOffer(res, orn);
+  if (!offer) return undefined;
+  if (user.role !== 'candidate' || offer.candidateEmail !== user.email) {
+    return S.send(res, 403, { error: 'Only the candidate can change consent for this offer' });
+  }
+  if (typeof body.shareExactCtc !== 'boolean') return S.send(res, 400, { error: 'shareExactCtc must be true or false' });
+  offer.consent = { shareExactCtc: body.shareExactCtc, updatedAt: new Date().toISOString() };
+  store.audit(user.email, body.shareExactCtc ? 'CONSENT_GRANTED' : 'CONSENT_WITHDRAWN', offer.orn);
+  return S.send(res, 200, { orn: offer.orn, consent: offer.consent });
 }
+
+module.exports = S.safeHandler(handler);
+module.exports.generateOrn = generateOrn;

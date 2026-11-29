@@ -1,336 +1,157 @@
 /**
- * @fileoverview Integration tests for backend API serverless functions.
- * Tests HTTP handler logic by directly invoking module exports
- * without spinning up a real server (no port needed).
- * Run: npm test -- testing/integration/api.test.js
+ * @fileoverview API integration tests — full OfferTrust workflows through the real handlers:
+ * auth → issue offer → duplicate detection → candidate accept → lifecycle → consent-gated
+ * compensation → public verification → fraud report → admin confirm → blacklist → appeal →
+ * DPDP export / erasure → audit chain.
  */
-
 'use strict';
 
-// ---------------------------------------------------------------------------
-// Minimal test harness
-// ---------------------------------------------------------------------------
-let passed = 0;
-let failed = 0;
-const results = [];
+const { assert, describe, call, run } = require('../helpers');
+const auth = require('../../backend/api/auth');
+const offers = require('../../backend/api/offers');
+const verify = require('../../backend/api/verify');
+const fraud = require('../../backend/api/fraud');
+const privacy = require('../../backend/api/privacy');
+const store = require('../../backend/utils/store');
 
-function assert(name, condition, message) {
-  if (condition) {
-    passed++;
-    results.push(`  ✓ ${name}`);
-  } else {
-    failed++;
-    results.push(`  ✗ ${name}${message ? ` — ${message}` : ''}`);
-  }
+const T = {};
+async function login(email) {
+  const r = await call(auth, { method: 'POST', url: '/api/auth', body: { email, password: 'demo123' } });
+  return r.body && r.body.token;
 }
 
-/** Collect suites; run sequentially so results stay in order. */
-const suites = [];
-function describe(label, fn) {
-  suites.push({ label, fn });
-}
-
-// ---------------------------------------------------------------------------
-// Mock request/response builders
-// ---------------------------------------------------------------------------
-
-/**
- * Create a mock Vercel-style req object.
- * @param {Object} opts
- * @returns {Object}
- */
-function mockReq({ method = 'GET', url = '/', body = null, headers = {} } = {}) {
-  return { method, url, body, headers };
-}
-
-/**
- * Create a mock res object that captures calls.
- * @returns {Object}
- */
-function mockRes() {
-  const res = {
-    _status: 200,
-    _body: null,
-    _headers: {},
-    status(code) { this._status = code; return this; },
-    json(data) { this._body = data; return this; },
-    end() { return this; },
-    setHeader(k, v) { this._headers[k] = v; return this; },
-  };
-  return res;
-}
-
-/**
- * Generate a demo JWT token (matches auth.js token format).
- * @param {{ email: string, role: string }} payload
- * @returns {string}
- */
-function demoToken(payload) {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-  const body = Buffer.from(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000) })).toString('base64url');
-  const sig = Buffer.from('demo_signature').toString('base64url');
-  return `${header}.${body}.${sig}`;
-}
-
-// ---------------------------------------------------------------------------
-// Load API handlers
-// ---------------------------------------------------------------------------
-let authHandler, offersHandler, verifyHandler, fraudHandler;
-
-try {
-  authHandler = require('../../backend/api/auth');
-  offersHandler = require('../../backend/api/offers');
-  verifyHandler = require('../../backend/api/verify');
-  fraudHandler = require('../../backend/api/fraud');
-} catch (err) {
-  results.push(`\n[ERROR] Could not load API handlers: ${err.message}`);
-  results.push('[SKIP] Remaining integration tests skipped.\n');
-  results.forEach(r => console.log(r));
-  process.exitCode = 1;
-  process.exit(1);
-}
-
-// ---------------------------------------------------------------------------
-// auth.js integration tests
-// ---------------------------------------------------------------------------
-
-describe('POST /api/auth — login', async () => {
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/auth',
-    body: { email: 'candidate@demo.com', password: 'demo123' },
-  });
-  const res = mockRes();
-  await authHandler(req, res);
-
-  assert('200 on valid credentials', res._status === 200);
-  assert('returns token', typeof res._body?.token === 'string');
-  assert('returns user object', typeof res._body?.user === 'object');
-  assert('user.role is candidate', res._body?.user?.role === 'candidate');
-  assert('no password in response', !('password' in (res._body?.user || {})));
+describe('Auth', async () => {
+  const ok = await call(auth, { method: 'POST', url: '/api/auth', body: { email: 'candidate@demo.com', password: 'demo123' } });
+  assert('200 on valid demo credentials', ok.statusCode === 200, String(ok.statusCode));
+  assert('signed 3-part token returned', typeof ok.body.token === 'string' && ok.body.token.split('.').length === 3);
+  assert('HttpOnly + SameSite=Strict session cookie set', /HttpOnly/.test(ok.headers['set-cookie']) && /SameSite=Strict/.test(ok.headers['set-cookie']));
+  assert('password hash never returned', !JSON.stringify(ok.body).includes('argon2') && !('passwordHash' in ok.body.user));
+  const bad = await call(auth, { method: 'POST', url: '/api/auth', body: { email: 'candidate@demo.com', password: 'wrong' } });
+  assert('401 on wrong password', bad.statusCode === 401);
+  const unknown = await call(auth, { method: 'POST', url: '/api/auth', body: { email: 'nobody@demo.com', password: 'wrong' } });
+  assert('same generic error for unknown user (no enumeration)', unknown.statusCode === 401 && unknown.body.error === bad.body.error);
+  const reg = await call(auth, { method: 'POST', url: '/api/auth/register', body: { email: 'meera@example.com', password: 'StrongPass123', role: 'candidate', name: 'Meera Nair', consent: true } });
+  assert('201 on registration with consent', reg.statusCode === 201, JSON.stringify(reg.body));
+  const noConsent = await call(auth, { method: 'POST', url: '/api/auth/register', body: { email: 'x1@example.com', password: 'StrongPass123', role: 'candidate', name: 'X', consent: false } });
+  assert('400 when DPDP consent not given', noConsent.statusCode === 400);
+  const dup = await call(auth, { method: 'POST', url: '/api/auth/register', body: { email: 'meera@example.com', password: 'StrongPass123', role: 'candidate', name: 'Meera', consent: true } });
+  assert('409 on duplicate email', dup.statusCode === 409);
+  const me = await call(auth, { method: 'GET', url: '/api/auth/me', token: ok.body.token });
+  assert('GET /me returns identity', me.statusCode === 200 && me.body.user.role === 'candidate');
+  T.candidate = ok.body.token;
+  T.hr = await login('hr@demo.com');
+  T.company = await login('company@demo.com');
+  T.admin = await login('admin@demo.com');
+  assert('all four demo roles can log in', T.hr && T.company && T.admin);
 });
 
-describe('POST /api/auth — wrong password', async () => {
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/auth',
-    body: { email: 'candidate@demo.com', password: 'wrongpassword' },
-  });
-  const res = mockRes();
-  await authHandler(req, res);
-  assert('401 on wrong password', res._status === 401);
-  assert('generic error message (no user enumeration)', typeof res._body?.error === 'string');
+describe('HR issues offer + duplicate detection', async () => {
+  const body = { companyName: 'TechCorp India Ltd', candidateEmail: 'candidate@demo.com', roleTitle: 'Backend Engineer', ctc: 1400000, joiningDate: '2027-01-15', probationMonths: 6, officeLocation: 'Bengaluru' };
+  const c = await call(offers, { method: 'POST', url: '/api/offers', token: T.hr, body });
+  assert('201 offer created', c.statusCode === 201, JSON.stringify(c.body));
+  assert('ORN matches ORN-YYYY-XXXX-XXXX-XXXX', /^ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c.body.orn));
+  assert('64-hex SHA-256 fingerprint', /^[0-9a-f]{64}$/.test(c.body.fingerprint));
+  T.orn = c.body.orn; T.fp = c.body.fingerprint;
+  const d = await call(offers, { method: 'POST', url: '/api/offers', token: T.hr, body: { ...body, roleTitle: '  backend engineer ' } });
+  assert('409 duplicate (normalised terms) blocked', d.statusCode === 409 && d.body.existingOrn === T.orn);
+  const bl = await call(offers, { method: 'POST', url: '/api/offers', token: T.hr, body: { ...body, companyName: 'GlobalSoft Technologies' } });
+  assert('403 blacklisted company cannot issue offers', bl.statusCode === 403);
+  const cand = await call(offers, { method: 'POST', url: '/api/offers', token: T.candidate, body });
+  assert('403 candidate cannot issue offers', cand.statusCode === 403);
 });
 
-describe('POST /api/auth/register', async () => {
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/auth/register',
-    body: {
-      email: 'newuser@test.com',
-      password: 'SecurePass1!',
-      name: 'New User',
-      role: 'candidate',
-    },
-  });
-  const res = mockRes();
-  await authHandler(req, res);
-  assert('201 on registration', res._status === 201);
-  assert('returns token', typeof res._body?.token === 'string');
+describe('Lifecycle statuses', async () => {
+  const acc = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.candidate, body: { status: 'accepted' } });
+  assert('candidate accepts → accepted', acc.statusCode === 200 && acc.body.status === 'accepted');
+  const illegal = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.candidate, body: { status: 'joined' } });
+  assert('422 illegal transition for candidate', illegal.statusCode === 422);
+  const pre = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.hr, body: { status: 'pre_joining' } });
+  assert('HR → pre_joining', pre.statusCode === 200);
+  const del = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.hr, body: { status: 'delayed' } });
+  assert('HR → delayed', del.statusCode === 200);
+  const j = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.hr, body: { status: 'joined' } });
+  assert('HR → joined', j.statusCode === 200);
+  const bogus = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}`, token: T.admin, body: { status: 'hacked' } });
+  assert('400 unknown status rejected even for admin', bogus.statusCode === 400);
+  assert('lifecycle has actor attribution', store.offers.get(T.orn).lifecycle.every(e => e.actor && e.at));
+  assert('all 9 offer statuses defined', store.OFFER_STATUSES.length === 9);
 });
 
-describe('POST /api/auth/register — duplicate email', async () => {
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/auth/register',
-    body: { email: 'candidate@demo.com', password: 'SecurePass1!', name: 'Dup', role: 'candidate' },
-  });
-  const res = mockRes();
-  await authHandler(req, res);
-  assert('409 on duplicate email', res._status === 409);
+describe('Consent-gated compensation', async () => {
+  const list = await call(offers, { method: 'GET', url: '/api/offers', token: T.candidate });
+  assert('candidate sees own offers only', list.body.offers.every(o => o.candidateEmail === 'candidate@demo.com'));
+  const v1 = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
+  assert('public verify shows band, not exact CTC', v1.body.offer.ctcBand === '₹10–15 LPA' && v1.body.offer.ctc === undefined);
+  const notMine = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}/consent`, token: T.hr, body: { shareExactCtc: true } });
+  assert('403 HR cannot grant consent for candidate', notMine.statusCode === 403);
+  const g = await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}/consent`, token: T.candidate, body: { shareExactCtc: true } });
+  assert('candidate grants consent', g.statusCode === 200 && g.body.consent.shareExactCtc === true);
+  const v2 = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
+  assert('exact CTC visible only after consent', v2.body.offer.ctc === 1400000);
+  await call(offers, { method: 'PATCH', url: `/api/offers/${T.orn}/consent`, token: T.candidate, body: { shareExactCtc: false } });
+  const v3 = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
+  assert('consent withdrawal hides CTC again', v3.body.offer.ctc === undefined);
 });
 
-// ---------------------------------------------------------------------------
-// offers.js integration tests
-// ---------------------------------------------------------------------------
-
-describe('GET /api/offers — unauthenticated', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/offers' });
-  const res = mockRes();
-  await offersHandler(req, res);
-  assert('401 without token', res._status === 401);
+describe('Public verification statuses', async () => {
+  const ok = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
+  assert('VERIFIED', ok.body.offer.verificationStatus === 'VERIFIED' && ok.body.verified === true);
+  const fake = await call(verify, { method: 'GET', url: '/api/verify?orn=ORN-2024-FAKE-0099-ZZ0Z' });
+  assert('BLACKLISTED_ISSUER for fraud company', fake.body.offer.verificationStatus === 'BLACKLISTED_ISSUER' && fake.body.verified === false);
+  const nf = await call(verify, { method: 'GET', url: '/api/verify?orn=ORN-2026-NONE-AAAA-BBBB' });
+  assert('NOT_FOUND for unknown ORN', nf.statusCode === 404 && nf.body.verificationStatus === 'NOT_FOUND');
+  const inv = await call(verify, { method: 'GET', url: '/api/verify?orn=hello' });
+  assert('INVALID for malformed ORN', inv.statusCode === 400 && inv.body.verificationStatus === 'INVALID');
+  const fp = await call(verify, { method: 'GET', url: `/api/verify?fingerprint=${T.fp}` });
+  assert('fingerprint lookup finds ORN', fp.statusCode === 200 && fp.body.orn === T.orn);
+  const scan = await call(verify, { method: 'POST', url: '/api/verify/naitei', body: { ctc: 1200000, fixedCtc: 360000, probationMonths: 12, joiningBonus: 100000, feeAmount: 25000 } });
+  assert('risk scan → HIGH with fee flag', scan.body.riskLevel === 'HIGH' && scan.body.flags.some(f => f.flag === 'UPFRONT_FEE'));
 });
 
-describe('GET /api/offers — candidate sees own offers', async () => {
-  const token = demoToken({ email: 'candidate@demo.com', role: 'candidate' });
-  const req = mockReq({
-    method: 'GET',
-    url: '/api/offers',
-    headers: { authorization: `Bearer ${token}` },
-  });
-  const res = mockRes();
-  await offersHandler(req, res);
-  assert('200 on authenticated request', res._status === 200);
-  assert('returns offers array', Array.isArray(res._body?.offers));
-  assert('no raw ctc in candidate response', !res._body?.offers?.some(o => 'ctc' in o));
-  assert('ctcBand present for each offer', res._body?.offers?.every(o => 'ctcBand' in o));
+describe('Fraud report → admin → blacklist → appeal', async () => {
+  const weak = await call(fraud, { method: 'POST', url: '/api/fraud', token: T.candidate, body: { reportedCompany: 'QuickJobs Pvt', description: 'They asked for money' } });
+  assert('400 report without evidence', weak.statusCode === 400);
+  const rep = await call(fraud, { method: 'POST', url: '/api/fraud', token: T.candidate, body: { reportedCompany: 'QuickJobs Pvt', description: 'Asked for ₹15,000 security deposit before joining.', evidence: 'Email from hr@quickjobs.example dated 2 Nov requesting UPI payment.' } });
+  assert('201 evidence-backed report', rep.statusCode === 201 && rep.body.report.status === 'pending');
+  assert('evidence hashed (SHA-256)', /^[0-9a-f]{64}$/.test(rep.body.report.evidenceHash));
+  assert('reporter identity not returned', !('reportedBy' in rep.body.report));
+  const id = rep.body.report.id;
+  const q = await call(fraud, { method: 'GET', url: '/api/fraud/queue', token: T.candidate });
+  assert('403 non-admin cannot read queue', q.statusCode === 403);
+  const noNote = await call(fraud, { method: 'PATCH', url: `/api/fraud/${id}`, token: T.admin, body: { status: 'confirmed' } });
+  assert('400 admin decision needs a note', noNote.statusCode === 400);
+  const conf = await call(fraud, { method: 'PATCH', url: `/api/fraud/${id}`, token: T.admin, body: { status: 'confirmed', reviewNote: 'Payment request verified with bank trail.' } });
+  assert('admin confirms', conf.statusCode === 200 && conf.body.report.status === 'confirmed');
+  const bl = await call(fraud, { method: 'GET', url: '/api/fraud?q=quickjobs' });
+  assert('company appears on public blacklist', bl.body.results.length === 1 && bl.body.results[0].reportCount === 1);
+  const cand = await call(fraud, { method: 'POST', url: `/api/fraud/${id}/appeal`, token: T.candidate, body: { statement: 'x', evidence: 'y' } });
+  assert('403 candidate cannot appeal', cand.statusCode === 403);
+  const ap = await call(fraud, { method: 'POST', url: `/api/fraud/${id}/appeal`, token: T.company, body: { statement: 'The email domain is not ours; we never request deposits.', evidence: 'Domain WHOIS record and our official HR policy PDF hash.' } });
+  assert('201 company appeal with evidence', ap.statusCode === 201 && ap.body.status === 'appealed');
+  const bl2 = await call(fraud, { method: 'GET', url: '/api/fraud?q=quickjobs' });
+  assert('blacklist shows "under appeal"', bl2.body.results[0].underAppeal === true);
+  const up = await call(fraud, { method: 'PATCH', url: `/api/fraud/${id}`, token: T.admin, body: { status: 'appeal_upheld', reviewNote: 'Spoofed domain confirmed; listing removed.' } });
+  assert('appeal upheld removes listing', up.statusCode === 200 && up.body.report.status === 'dismissed');
+  const bl3 = await call(fraud, { method: 'GET', url: '/api/fraud?q=quickjobs' });
+  assert('company removed from blacklist', bl3.body.results.length === 0);
 });
 
-describe('POST /api/offers — HR creates offer', async () => {
-  const token = demoToken({ email: 'hr@demo.com', role: 'hr' });
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/offers',
-    headers: { authorization: `Bearer ${token}` },
-    body: {
-      companyName: 'Integration Test Corp',
-      candidateEmail: 'candidate@demo.com',
-      roleTitle: 'Integration Test Engineer',
-      ctc: 800000,
-      joiningDate: '2026-03-01',
-      probationMonths: 6,
-      officeLocation: 'Remote',
-    },
-  });
-  const res = mockRes();
-  await offersHandler(req, res);
-  assert('201 on offer creation', res._status === 201);
-  assert('ORN returned', typeof res._body?.orn === 'string');
-  assert('fingerprint returned', typeof res._body?.fingerprint === 'string');
-  assert('ORN matches pattern', /^ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(res._body?.orn));
+describe('DPDP rights + audit chain', async () => {
+  const ex = await call(privacy, { method: 'GET', url: '/api/privacy/export', token: T.candidate });
+  assert('export returns my offers', ex.statusCode === 200 && ex.body.offers.length >= 1);
+  const audit = await call(privacy, { method: 'GET', url: '/api/privacy/audit', token: T.admin });
+  assert('admin reads audit log', audit.statusCode === 200 && audit.body.entries.length > 5);
+  const chainOk = audit.body.entries.every((e, i, a) => i === 0 || e.prev === a[i - 1].hash);
+  assert('audit entries are hash-chained', chainOk);
+  const na = await call(privacy, { method: 'GET', url: '/api/privacy/audit', token: T.hr });
+  assert('403 non-admin audit access', na.statusCode === 403);
+  const er = await call(privacy, { method: 'DELETE', url: '/api/privacy/erase', token: T.candidate });
+  assert('erasure pseudonymises offers', er.statusCode === 200 && er.body.offersPseudonymised >= 1);
+  assert('no candidate email left in registry', ![...store.offers.values()].some(o => o.candidateEmail === 'candidate@demo.com'));
+  const v = await call(verify, { method: 'GET', url: `/api/verify?orn=${T.orn}` });
+  assert('ORN still verifiable after erasure (registry integrity)', v.statusCode === 200);
+  const h = await call(privacy, { method: 'GET', url: '/api/health' });
+  assert('health endpoint ok', h.statusCode === 200 && h.body.status === 'ok');
 });
 
-describe('POST /api/offers — candidate cannot create', async () => {
-  const token = demoToken({ email: 'candidate@demo.com', role: 'candidate' });
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/offers',
-    headers: { authorization: `Bearer ${token}` },
-    body: { companyName: 'Corp', candidateEmail: 'other@test.com', roleTitle: 'Dev', ctc: 500000, joiningDate: '2026-03-01' },
-  });
-  const res = mockRes();
-  await offersHandler(req, res);
-  assert('403 when candidate tries to create offer', res._status === 403);
-});
-
-// ---------------------------------------------------------------------------
-// verify.js integration tests
-// ---------------------------------------------------------------------------
-
-describe('GET /api/verify?orn= — valid ORN', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/verify?orn=ORN-2026-DEMO-A1B2-C3D4' });
-  const res = mockRes();
-  await verifyHandler(req, res);
-  assert('200 on valid ORN', res._status === 200);
-  assert('verified flag is true', res._body?.verified === true);
-  assert('offer data returned', typeof res._body?.offer === 'object');
-  assert('no raw ctc in public response', !('ctc' in (res._body?.offer || {})));
-});
-
-describe('GET /api/verify?orn= — invalid format', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/verify?orn=INVALID' });
-  const res = mockRes();
-  await verifyHandler(req, res);
-  assert('400 on invalid ORN format', res._status === 400);
-  assert('verified false', res._body?.verified === false);
-});
-
-describe('GET /api/verify?orn= — not found', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/verify?orn=ORN-2026-XXXX-9999-9999' });
-  const res = mockRes();
-  await verifyHandler(req, res);
-  assert('404 on unknown ORN', res._status === 404);
-});
-
-describe('POST /api/verify/naitei — scan with flags', async () => {
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/verify/naitei',
-    body: { ctc: 1000000, fixedCtc: 400000, probationMonths: 12 },
-  });
-  const res = mockRes();
-  await verifyHandler(req, res);
-  assert('200 on naitei scan', res._status === 200);
-  assert('flags array returned', Array.isArray(res._body?.flags));
-  assert('at least one flag detected', res._body?.flags?.length >= 1);
-  assert('riskLevel present', typeof res._body?.riskLevel === 'string');
-});
-
-// ---------------------------------------------------------------------------
-// fraud.js integration tests
-// ---------------------------------------------------------------------------
-
-describe('GET /api/fraud — public blacklist', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/fraud' });
-  const res = mockRes();
-  await fraudHandler(req, res);
-  assert('200 on public blacklist', res._status === 200);
-  assert('results array returned', Array.isArray(res._body?.results));
-  assert('only confirmed entries in blacklist', res._body?.results?.every(r => r.status === 'confirmed'));
-});
-
-describe('POST /api/fraud — submit report (authenticated)', async () => {
-  const token = demoToken({ email: 'candidate@demo.com', role: 'candidate' });
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/fraud',
-    headers: { authorization: `Bearer ${token}` },
-    body: {
-      reportedCompany: 'Scam Corp Ltd',
-      description: 'Sent fake offer letters with promises of relocation but no binding agreement.',
-      evidence: 'Email screenshots and bank transfer proof.',
-    },
-  });
-  const res = mockRes();
-  await fraudHandler(req, res);
-  assert('201 on fraud report submission', res._status === 201);
-  assert('report ID returned', typeof res._body?.report?.id === 'string');
-  assert('status is pending', res._body?.report?.status === 'pending');
-  assert('reportedBy not in response', !('reportedBy' in (res._body?.report || {})));
-});
-
-describe('POST /api/fraud — company cannot submit', async () => {
-  const token = demoToken({ email: 'company@demo.com', role: 'company' });
-  const req = mockReq({
-    method: 'POST',
-    url: '/api/fraud',
-    headers: { authorization: `Bearer ${token}` },
-    body: { reportedCompany: 'Corp', description: 'Test.' },
-  });
-  const res = mockRes();
-  await fraudHandler(req, res);
-  assert('403 when company tries to submit report', res._status === 403);
-});
-
-describe('Security headers present', async () => {
-  const req = mockReq({ method: 'GET', url: '/api/verify?orn=ORN-2026-DEMO-A1B2-C3D4' });
-  const res = mockRes();
-  await verifyHandler(req, res);
-  assert('X-Content-Type-Options header set', res._headers['X-Content-Type-Options'] === 'nosniff');
-  assert('X-Frame-Options header set', res._headers['X-Frame-Options'] === 'DENY');
-});
-
-// ---------------------------------------------------------------------------
-// Runner + Report — await all suites before printing
-// ---------------------------------------------------------------------------
-(async () => {
-  for (const { label, fn } of suites) {
-    results.push(`\n${label}`);
-    try {
-      await fn();
-    } catch (err) {
-      failed++;
-      results.push(`  ✗ [uncaught] ${label} — ${err.message}`);
-    }
-  }
-
-  results.forEach(r => console.log(r));
-  console.log(`\n${'─'.repeat(50)}`);
-  console.log(`Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);
-  if (failed > 0) {
-    console.error(`\n${failed} test(s) failed.`);
-    process.exitCode = 1;
-  } else {
-    console.log('\nAll tests passed.');
-  }
-})();
+run('OfferVault — API integration (OfferTrust workflows)');

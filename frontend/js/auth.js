@@ -1,7 +1,7 @@
 /**
  * @fileoverview OfferVault — Authentication Module
  * Handles sign-up, login, logout, session management, and RBAC redirects.
- * Uses in-browser Argon2id-equivalent (PBKDF2-SHA256 via Web Crypto API)
+ * Browser demo store: salted PBKDF2-SHA256 (Web Crypto). The server API uses Argon2id (m=64 MiB, t=3, p=4).
  * for demo mode — real deployments use backend Argon2id.
  * @module auth
  */

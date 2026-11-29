@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferVault company portal: offer pipeline, SHA-256 fingerprints and audit log.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Company Dashboard — OfferVault</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -49,7 +57,7 @@
   <div class="layout">
     <aside class="sidebar" role="navigation" aria-label="Company navigation">
       <div class="sidebar__brand">
-        <a href="../index.html" aria-label="OfferVault home">
+        <a href="../index.html">
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
           <span class="sidebar__brand-text">OfferVault</span>
         </a>
@@ -142,7 +150,7 @@
           <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="joined">Joined</button>
           <button class="pipeline-tab" role="tab" aria-selected="false" data-filter="revoked">Revoked</button>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
           <table class="table" aria-label="Offer pipeline">
             <thead>
               <tr>
@@ -167,7 +175,7 @@
           <h2 id="audit-heading" class="section-card__title">Audit Log</h2>
           <span class="badge badge-info">ISO/IEC 27701</span>
         </div>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0">
           <table class="table" aria-label="Company audit log">
             <thead>
               <tr>

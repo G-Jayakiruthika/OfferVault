@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferVault candidate portal: your offers, salary bands, consent controls and fraud reporting.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Candidate Dashboard — OfferVault</title>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/base.css">
@@ -67,7 +75,7 @@
     <!-- Sidebar -->
     <aside class="sidebar" role="navigation" aria-label="Candidate navigation">
       <div class="sidebar__brand">
-        <a href="../index.html" aria-label="OfferVault home">
+        <a href="../index.html">
           <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <rect width="32" height="32" rx="8" fill="#0D1B2A"/>
             <path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/>
@@ -194,7 +202,7 @@
         </div>
 
         <div id="offers-container" hidden>
-          <div class="table-responsive">
+          <div class="table-responsive" tabindex="0">
             <table class="table" aria-label="My offer letters">
               <thead>
                 <tr>
@@ -275,7 +283,16 @@
         </div>
         <div class="form-group">
           <label for="fraud-desc" class="form-label">Description *</label>
-          <textarea id="fraud-desc" class="form-textarea" rows="4" required placeholder="Describe the fraudulent activity…"></textarea>
+          <textarea id="fraud-desc" class="form-textarea" rows="3" required placeholder="Describe the fraudulent activity…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fraud-evidence" class="form-label">Evidence * (min 20 characters)</label>
+          <textarea id="fraud-evidence" class="form-textarea" rows="2" required maxlength="2000" placeholder="e.g. Email from hr@fake-domain asking for a ₹25,000 deposit on 2 Nov"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fraud-file" class="form-label">Evidence file (optional · PDF/PNG/JPEG · max 2 MB)</label>
+          <input type="file" id="fraud-file" class="form-input" accept="application/pdf,image/png,image/jpeg">
+          <span class="form-hint">Only the file's SHA-256 fingerprint is stored; the file stays on your device.</span>
         </div>
         <div class="modal__footer">
           <button type="button" class="btn btn-ghost modal__close-btn">Cancel</button>
@@ -490,8 +507,20 @@
         const company = document.getElementById('fraud-company').value.trim();
         const orn = document.getElementById('fraud-orn').value.trim();
         const desc = document.getElementById('fraud-desc').value.trim();
+        const evidence = document.getElementById('fraud-evidence').value.trim();
+        const file = document.getElementById('fraud-file').files[0];
         if (!company || !desc) { window.OfferVaultUI.toast('Please fill required fields.', 'error'); return; }
-        const sent = await window.OfferVaultAPI.submitFraudReport({ company, reportedCompany: company, orn, description: desc, reporterId: user.id });
+        if (evidence.length < 20) { window.OfferVaultUI.toast('Please describe your evidence (at least 20 characters).', 'error'); return; }
+        if (orn && !/^ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(orn)) { window.OfferVaultUI.toast('ORN format looks wrong (ORN-YYYY-XXXX-XXXX-XXXX).', 'error'); return; }
+        let evidenceFileHash = null, evidenceFileName = null;
+        if (file) {
+          const fileErr = await window.OfferVaultAppeals.validateFile(file);
+          if (fileErr) { window.OfferVaultUI.toast(fileErr, 'error'); return; }
+          const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+          evidenceFileHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+          evidenceFileName = file.name.slice(0, 120);
+        }
+        const sent = await window.OfferVaultAPI.submitFraudReport({ company, reportedCompany: company, orn: orn.toUpperCase(), description: desc, evidence, evidenceFileHash, evidenceFileName, reporterId: user.id });
         if (!sent || !sent.success) { window.OfferVaultUI.toast((sent && sent.error) || 'Could not submit the report.', 'error'); return; }
         window.OfferVaultUI.closeModal(fraudModal);
         window.OfferVaultUI.toast('Fraud report submitted. Thank you.', 'success');
@@ -524,6 +553,7 @@
       });
     });
   </script>
+  <script src="../js/appeals.js"></script>
   <script src="../js/reveal.js"></script>
 </body>
 </html>

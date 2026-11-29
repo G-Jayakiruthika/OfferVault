@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="OfferVault — India's Offer Letter Trust & Verification Platform. DPDP Selective Disclosure · Fake-Offer Risk Scanner · SHA-256 Duplicate Detection." />
   <title>OfferVault — Offer Letter Trust Platform</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -498,7 +502,7 @@
   ══════════════════════════════════════ -->
   <nav class="navbar" role="navigation" aria-label="Main navigation">
     <div class="navbar__inner">
-      <a href="index.html" class="navbar__logo" aria-label="OfferVault home">
+      <a href="index.html" class="navbar__logo">
         <div class="navbar__logo-mark" aria-hidden="true">OV</div>
         <span>OfferVault</span>
       </a>
@@ -515,13 +519,12 @@
         <li><a href="pages/verification.html" class="navbar__link">Verify</a></li>
         <li><a href="pages/transparency.html" class="navbar__link">Transparency</a></li>
         <li><a href="pages/blacklist.html"    class="navbar__link">Blacklist</a></li>
-        <li><a href="pages/privacy.html"      class="navbar__link">Privacy</a></li>
         <li><a href="pages/demo.html"         class="navbar__link">Live Demo</a></li>
       </ul>
 
       <div class="navbar__actions">
         <button id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode">🌙</button>
-        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="Increase font size">A+</button>
+        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
         <a href="pages/login.html"  class="btn btn--ghost btn--sm">Sign In</a>
         <a href="pages/signup.html" class="btn btn--primary btn--sm">Get Started</a>
       </div>
@@ -567,20 +570,20 @@
             </a>
           </div>
 
-          <div class="hero__stats" role="list" aria-label="Platform statistics">
-            <div class="hero-stat" role="listitem">
+          <div class="hero__stats" aria-label="Platform statistics">
+            <div class="hero-stat">
               <span class="hero-stat__value" aria-label="3 frameworks">3</span>
               <span class="hero-stat__label">International Frameworks</span>
             </div>
-            <div class="hero-stat" role="listitem">
+            <div class="hero-stat">
               <span class="hero-stat__value" aria-label="5 flags">5</span>
               <span class="hero-stat__label">Offer Risk Flags</span>
             </div>
-            <div class="hero-stat" role="listitem">
+            <div class="hero-stat">
               <span class="hero-stat__value" aria-label="4 roles">4</span>
               <span class="hero-stat__label">Role Dashboards</span>
             </div>
-            <div class="hero-stat" role="listitem">
+            <div class="hero-stat">
               <span class="hero-stat__value" aria-label="100% accessibility">AA</span>
               <span class="hero-stat__label">WCAG 2.1 Compliant</span>
             </div>
@@ -716,23 +719,23 @@
         </p>
       </div>
 
-      <div class="workflow__steps" role="list">
-        <div class="workflow-step" data-reveal data-stagger="0" role="listitem">
+      <div class="workflow__steps">
+        <div class="workflow-step" data-reveal data-stagger="0">
           <div class="workflow-step__num" aria-hidden="true">📝</div>
           <h3 class="workflow-step__title">HR Issues Offer</h3>
           <p class="workflow-step__desc">ORN generated, SHA-256 fingerprint computed, Offer Gap pre-scan fires before submission.</p>
         </div>
-        <div class="workflow-step" data-reveal data-stagger="1" role="listitem">
+        <div class="workflow-step" data-reveal data-stagger="1">
           <div class="workflow-step__num" aria-hidden="true">👤</div>
           <h3 class="workflow-step__title">Candidate Reviews</h3>
           <p class="workflow-step__desc">Sees salary band (never raw CTC), consents to disclosure fields, accepts or declines.</p>
         </div>
-        <div class="workflow-step" data-reveal data-stagger="2" role="listitem">
+        <div class="workflow-step" data-reveal data-stagger="2">
           <div class="workflow-step__num" aria-hidden="true">🔒</div>
           <h3 class="workflow-step__title">Escrow Tracks State</h3>
           <p class="workflow-step__desc">Lifecycle moves through accepted → pre_joining → joined with actor timestamps.</p>
         </div>
-        <div class="workflow-step" data-reveal data-stagger="3" role="listitem">
+        <div class="workflow-step" data-reveal data-stagger="3">
           <div class="workflow-step__num" aria-hidden="true">🌐</div>
           <h3 class="workflow-step__title">Public Verification</h3>
           <p class="workflow-step__desc">Anyone can verify an ORN or fingerprint — no account needed. Transparency without privacy loss.</p>
@@ -806,9 +809,17 @@
   ══════════════════════════════════════ -->
   <footer class="footer" aria-label="Site footer">
     <div class="footer__inner">
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="pages/privacy.html">Privacy &amp; Data (DPDP)</a>
+        <a href="pages/transparency.html">Transparency</a>
+        <a href="pages/blacklist.html">Blacklist &amp; Appeals</a>
+        <a href="pages/verification.html">Verify an Offer</a>
+        <a href="pages/demo.html">Live Demo</a>
+        <a href="https://github.com/G-Jayakiruthika/OfferVault" rel="noopener">GitHub</a>
+      </nav>
 
       <div class="footer__brand">
-        <a href="index.html" class="footer__logo" aria-label="OfferVault home">
+        <a href="index.html" class="footer__logo">
           <div class="footer__logo-mark" aria-hidden="true">OV</div>
           <span class="footer__logo-text">OfferVault</span>
         </a>
@@ -868,7 +879,6 @@
   <script src="js/accessibility.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
     /* ── Init ── */
@@ -930,7 +940,23 @@
 
     /* ── Three.js — 3D Shield Octahedron ── */
     function initThreeJS() {
-      if (typeof THREE === 'undefined') return;
+      if (document.documentElement.getAttribute('data-reduce-motion') === 'true') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (window.innerWidth < 900) return; // 3D crystal is hidden on small screens — skip the download
+      if (typeof THREE === 'undefined') {
+        if (initThreeJS._loading) return;
+        initThreeJS._loading = true;
+        const start = () => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+          sc.async = true;
+          sc.crossOrigin = 'anonymous';
+          sc.onload = initThreeJS;
+          document.body.appendChild(sc);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 1200);
+        return;
+      }
 
       const canvas = document.getElementById('three-canvas');
       if (!canvas) return;

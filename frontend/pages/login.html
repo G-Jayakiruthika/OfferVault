@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="Sign in to OfferVault — Offer Letter Trust & Verification Platform" />
   <title>Sign In — OfferVault</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -210,7 +214,7 @@
     <section class="auth-panel--form" aria-label="Sign in">
       <div class="auth-box" data-reveal>
 
-        <a href="../index.html" class="auth-box__logo" aria-label="OfferVault home">
+        <a href="../index.html" class="auth-box__logo">
           <div class="auth-box__logo-mark" aria-hidden="true">OV</div>
           <span class="auth-box__logo-text">OfferVault</span>
         </a>
@@ -288,20 +292,20 @@
 
         <div class="auth-divider">or try a demo account</div>
 
-        <div class="demo-accounts" role="list" aria-label="Demo accounts">
-          <button class="demo-btn" data-role="candidate" data-email="candidate@demo.com" role="listitem">
+        <div class="demo-accounts" aria-label="Demo accounts">
+          <button class="demo-btn" data-role="candidate" data-email="candidate@demo.com">
             <span class="demo-btn__role">👤 Candidate</span>
             <span>candidate@demo.com</span>
           </button>
-          <button class="demo-btn" data-role="hr" data-email="hr@demo.com" role="listitem">
+          <button class="demo-btn" data-role="hr" data-email="hr@demo.com">
             <span class="demo-btn__role">📋 HR</span>
             <span>hr@demo.com</span>
           </button>
-          <button class="demo-btn" data-role="company" data-email="company@demo.com" role="listitem">
+          <button class="demo-btn" data-role="company" data-email="company@demo.com">
             <span class="demo-btn__role">🏢 Company</span>
             <span>company@demo.com</span>
           </button>
-          <button class="demo-btn" data-role="admin" data-email="admin@demo.com" role="listitem">
+          <button class="demo-btn" data-role="admin" data-email="admin@demo.com">
             <span class="demo-btn__role">🛡 Admin</span>
             <span>admin@demo.com</span>
           </button>
@@ -328,6 +332,7 @@
     </section>
 
   </main>
+  <nav class="auth-footer-links" aria-label="Footer"><a href="privacy.html">Privacy &amp; Data</a> · <a href="demo.html">Live Demo</a> · <a href="verification.html">Verify an Offer</a></nav>
 
   <!-- ── Theme toggle (top-right) ── -->
   <button

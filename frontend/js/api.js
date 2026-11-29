@@ -156,6 +156,17 @@ async function createOffer(offerData) {
     const candidate = window.OfferVaultState.findUserByEmail
       ? window.OfferVaultState.findUserByEmail(offerData.candidateEmail) : null;
     const fingerprint = await fingerprintOffer(offerData);
+    const existing = (window.OfferVaultState.get('offers') || []).find(o => o.fingerprint === fingerprint
+      || (o.candidateEmail && offerData.candidateEmail && o.candidateEmail.toLowerCase() === offerData.candidateEmail.toLowerCase()
+        && String(o.role || '').trim().toLowerCase() === String(offerData.role || offerData.roleTitle || '').trim().toLowerCase()
+        && String(o.companyName || '').toLowerCase() === String(offerData.companyName || '').toLowerCase()
+        && Number(o.ctcLpa || o.ctcHeadline) === Number(offerData.ctcLpa) && o.joiningDate === offerData.joiningDate));
+    if (existing) {
+      window.OfferVaultState.addAuditEntry('DUPLICATE_BLOCKED', 'offer', existing.orn);
+      return { success: false, error: `Duplicate offer detected — identical terms already issued as ${existing.orn}.` };
+    }
+    const banned = (window.OfferVaultState.get('blacklist') || []).some(b => String(b.companyName || '').toLowerCase() === String(offerData.companyName || '').toLowerCase());
+    if (banned) return { success: false, error: 'This company is on the fraud blacklist and cannot issue offers.' };
     const newOffer = {
       ...offerData,
       candidateId: offerData.candidateId || (candidate ? candidate.id : null),

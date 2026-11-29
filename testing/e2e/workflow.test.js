@@ -1,286 +1,181 @@
 /**
- * @fileoverview End-to-end workflow tests for OfferVault.
- * Tests complete user journeys: register → login → issue offer → verify → fraud report.
- * Uses direct handler invocation (no HTTP server required).
- * Run: npm test -- testing/e2e/workflow.test.js
+ * @fileoverview Browser E2E (real Chrome): sign-up → login, HR issues offer with pre-scan,
+ * candidate sees salary band + reports fraud with evidence, public ORN verify, admin confirms
+ * fraud → blacklist, company appeals, admin upholds → delisted, privacy export + erasure,
+ * theme / text-size controls, Privacy link in footer (not top nav). Zero console errors.
  */
-
 'use strict';
 
-// ---------------------------------------------------------------------------
-// Minimal test harness
-// ---------------------------------------------------------------------------
-let passed = 0;
-let failed = 0;
-const results = [];
+const { assert, describe, run } = require('../helpers');
+const { start, watch } = require('../browser');
 
-function assert(name, condition, message) {
-  if (condition) {
-    passed++;
-    results.push(`  ✓ ${name}`);
-  } else {
-    failed++;
-    results.push(`  ✗ ${name}${message ? ` — ${message}` : ''}`);
-  }
+let env; let ctx; let page; let errors;
+const go = async p => { await page.goto(env.base + p); await page.waitForTimeout(400); };
+async function demoLogin(role) {
+  await go('/pages/demo.html');
+  await page.click(`.role-tile[data-demo-role="${role}"]`);
+  await page.waitForURL(`**/${role}/dashboard.html`);
+  await page.waitForTimeout(500);
 }
 
-/** Collect suites; run sequentially so results stay in order. */
-const suites = [];
-function describe(label, fn) {
-  suites.push({ label, fn });
-}
-
-// ---------------------------------------------------------------------------
-// Mock helpers
-// ---------------------------------------------------------------------------
-function mockReq({ method = 'GET', url = '/', body = null, headers = {} } = {}) {
-  return { method, url, body, headers };
-}
-
-function mockRes() {
-  const r = {
-    _status: 200, _body: null, _headers: {},
-    status(c) { this._status = c; return this; },
-    json(d) { this._body = d; return this; },
-    end() { return this; },
-    setHeader(k, v) { this._headers[k] = v; return this; },
-  };
-  return r;
-}
-
-// ---------------------------------------------------------------------------
-// Load handlers
-// ---------------------------------------------------------------------------
-let auth, offers, verify, fraud;
-try {
-  auth    = require('../../backend/api/auth');
-  offers  = require('../../backend/api/offers');
-  verify  = require('../../backend/api/verify');
-  fraud   = require('../../backend/api/fraud');
-} catch (err) {
-  console.error(`[ERROR] Cannot load handlers: ${err.message}`);
-  process.exitCode = 1;
-  process.exit(1);
-}
-
-// ---------------------------------------------------------------------------
-// E2E Journey 1: HR issues offer → Candidate views → ORN verified publicly
-// ---------------------------------------------------------------------------
-describe('Journey 1: HR issues offer → candidate views → public ORN verify', async () => {
-  // Step 1: HR logs in
-  const loginRes = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'hr@demo.com', password: 'demo123' } }), loginRes);
-  const hrToken = loginRes._body?.token;
-  assert('HR login succeeds', loginRes._status === 200 && typeof hrToken === 'string');
-
-  // Step 2: HR creates offer
-  const createRes = mockRes();
-  await offers(mockReq({
-    method: 'POST',
-    url: '/api/offers',
-    headers: { authorization: `Bearer ${hrToken}` },
-    body: {
-      companyName: 'E2E Test Corp',
-      candidateEmail: 'candidate@demo.com',
-      roleTitle: 'Full Stack Engineer',
-      ctc: 1100000,
-      joiningDate: '2026-04-01',
-      probationMonths: 6,
-      officeLocation: 'Bangalore',
-    },
-  }), createRes);
-  const orn = createRes._body?.orn;
-  assert('HR creates offer — 201 returned', createRes._status === 201);
-  assert('ORN generated', typeof orn === 'string' && orn.startsWith('ORN-'));
-  assert('fingerprint generated', typeof createRes._body?.fingerprint === 'string');
-
-  // Step 3: Candidate logs in and views offer
-  const candLoginRes = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'candidate@demo.com', password: 'demo123' } }), candLoginRes);
-  const candToken = candLoginRes._body?.token;
-  assert('Candidate login succeeds', candLoginRes._status === 200);
-
-  const listRes = mockRes();
-  await offers(mockReq({
-    method: 'GET',
-    url: '/api/offers',
-    headers: { authorization: `Bearer ${candToken}` },
-  }), listRes);
-  assert('Candidate sees offer list', listRes._status === 200 && Array.isArray(listRes._body?.offers));
-  assert('No raw CTC in candidate view', listRes._body?.offers?.every(o => !('ctc' in o)));
-  assert('CTC band present', listRes._body?.offers?.every(o => 'ctcBand' in o));
-
-  // Step 4: Public ORN verification using a known demo ORN (new ORNs aren't in the demo registry)
-  const ORN_FOR_VERIFY = 'ORN-2026-DEMO-A1B2-C3D4';
-  const verifRes = mockRes();
-  await verify(mockReq({ method: 'GET', url: `/api/verify?orn=${ORN_FOR_VERIFY}` }), verifRes);
-  assert('Public ORN verify returns 200', verifRes._status === 200);
-  assert('Verified flag is true', verifRes._body?.verified === true);
-  assert('No CTC in public response', !('ctc' in (verifRes._body?.offer || {})));
+describe('Sign up → sign in', async () => {
+  await go('/pages/signup.html');
+  await page.fill('#name', 'Meera Nair');
+  await page.fill('#email', 'meera.e2e@example.com');
+  await page.fill('#password', 'StrongPassw0rd!2026');
+  await page.fill('#confirm-password', 'StrongPassw0rd!2026');
+  const terms = await page.$('input[type="checkbox"][required], #terms, #agree-terms');
+  if (terms) await terms.check();
+  await page.click('#signup-btn');
+  await page.waitForTimeout(1500);
+  const url = page.url();
+  assert('signup succeeds and leaves signup page', !url.endsWith('/signup.html') || (await page.textContent('#auth-success')).length > 0, url);
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+  await go('/pages/login.html');
+  await page.fill('#email', 'meera.e2e@example.com');
+  await page.fill('#password', 'StrongPassw0rd!2026');
+  await page.click('#login-btn');
+  await page.waitForURL('**/candidate/dashboard.html', { timeout: 8000 });
+  assert('new account logs in to candidate dashboard', page.url().includes('/candidate/dashboard.html'));
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
 });
 
-// ---------------------------------------------------------------------------
-// E2E Journey 2: Candidate submits fraud report → Admin reviews → Blacklist updates
-// ---------------------------------------------------------------------------
-describe('Journey 2: Candidate submits fraud report → Admin reviews', async () => {
-  // Candidate logs in
-  const candLogin = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'candidate@demo.com', password: 'demo123' } }), candLogin);
-  const candToken = candLogin._body?.token;
-  assert('Candidate login for fraud journey', candLogin._status === 200);
-
-  // Submit fraud report
-  const reportRes = mockRes();
-  await fraud(mockReq({
-    method: 'POST',
-    url: '/api/fraud',
-    headers: { authorization: `Bearer ${candToken}` },
-    body: {
-      reportedCompany: 'E2E Scam Corp',
-      description: 'Sent duplicated ORNs to multiple candidates for the same role.',
-      evidence: 'Provided 3 candidate screenshots showing identical ORN.',
-    },
-  }), reportRes);
-  const reportId = reportRes._body?.report?.id;
-  assert('Fraud report submitted — 201', reportRes._status === 201);
-  assert('Report ID returned', typeof reportId === 'string');
-  assert('Status is pending', reportRes._body?.report?.status === 'pending');
-
-  // Admin logs in and reviews
-  const adminLogin = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'admin@demo.com', password: 'demo123' } }), adminLogin);
-  const adminToken = adminLogin._body?.token;
-  assert('Admin login succeeds', adminLogin._status === 200);
-
-  // Admin updates status to confirmed
-  const reviewRes = mockRes();
-  await fraud(mockReq({
-    method: 'PATCH',
-    url: `/api/fraud/${reportId}`,
-    headers: { authorization: `Bearer ${adminToken}` },
-    body: { status: 'confirmed', reviewNote: 'Verified — duplicate ORN confirmed by platform.' },
-  }), reviewRes);
-  assert('Admin review succeeds — 200', reviewRes._status === 200);
-  assert('Status updated to confirmed', reviewRes._body?.report?.status === 'confirmed');
-  assert('Review note saved', typeof reviewRes._body?.report?.reviewNote === 'string');
-
-  // Public blacklist now shows confirmed entry
-  const blacklistRes = mockRes();
-  await fraud(mockReq({ method: 'GET', url: '/api/fraud' }), blacklistRes);
-  assert('Blacklist accessible publicly', blacklistRes._status === 200);
-  assert('All blacklist entries are confirmed', blacklistRes._body?.results?.every(r => r.status === 'confirmed'));
+describe('HR issues an offer with risk pre-scan', async () => {
+  await demoLogin('hr');
+  await page.fill('#candidate-email', 'candidate@demo.com');
+  await page.fill('#candidate-name', 'Arjun Sharma');
+  await page.fill('#role-title', 'Backend Engineer E2E');
+  await page.fill('#ctc-lpa', '14');
+  await page.fill('#joining-date', '2027-01-15');
+  await page.fill('#probation-months', '12');
+  await page.check('#has-joining-bonus');
+  await page.click('#pre-scan-btn');
+  const preview = await page.$eval('#naitei-preview', e => ({ h: e.getBoundingClientRect().height, t: e.textContent }));
+  assert('pre-scan result is visible (not clipped)', preview.h > 80 && /LONG_PROBATION/.test(preview.t) && /JOINING_BONUS_CLAWBACK/.test(preview.t));
+  await page.click('#issue-offer-form button[type=submit]');
+  await page.waitForTimeout(2000);
+  const row = await page.$$eval('#offers-tbody tr', rows => rows.map(r => r.textContent).find(t => t.includes('Backend Engineer E2E')) || '');
+  const orn = (row.match(/ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/) || [])[0];
+  assert('offer appears with an ORN', Boolean(orn), row);
+  assert('pipeline shows salary band', /₹10–15 LPA/.test(row));
+  env.orn = orn;
+  for (const [sel, v] of [['#candidate-email', 'candidate@demo.com'], ['#candidate-name', 'Arjun Sharma'], ['#role-title', 'Backend Engineer E2E'], ['#ctc-lpa', '14'], ['#joining-date', '2027-01-15']]) await page.fill(sel, v);
+  await page.click('#issue-offer-form button[type=submit]');
+  await page.waitForTimeout(500);
+  const toast = await page.$$eval('.toast', t => t.map(x => x.textContent).join(' '));
+  assert('duplicate offer (same terms) blocked', /Duplicate offer/.test(toast), toast);
+  await page.waitForTimeout(1200);
 });
 
-// ---------------------------------------------------------------------------
-// E2E Journey 3: Naitei diff scan workflow
-// ---------------------------------------------------------------------------
-describe('Journey 3: HR scans offer via Naitei before issue', async () => {
-  // Scan a problematic offer
-  const scanRes = mockRes();
-  await verify(mockReq({
-    method: 'POST',
-    url: '/api/verify/naitei',
-    body: {
-      ctc: 1200000,
-      fixedCtc: 480000,     // 40% fixed — below 60% threshold
-      probationMonths: 18,  // > 6 months
-      joiningBonus: 100000, // clawback risk
-      // no officeLocation — hidden clause
-    },
-  }), scanRes);
-
-  assert('Naitei scan returns 200', scanRes._status === 200);
-  assert('Flags array returned', Array.isArray(scanRes._body?.flags));
-  assert('Risk level is HIGH (≥3 flags)', scanRes._body?.riskLevel === 'HIGH');
-  assert('LOW_FIXED_RATIO flagged', scanRes._body?.flags?.some(f => f.flag === 'LOW_FIXED_RATIO'));
-  assert('LONG_PROBATION flagged', scanRes._body?.flags?.some(f => f.flag === 'LONG_PROBATION'));
-  assert('JOINING_BONUS_CLAWBACK flagged', scanRes._body?.flags?.some(f => f.flag === 'JOINING_BONUS_CLAWBACK'));
-  assert('HIDDEN_OFFICE_CLAUSE flagged', scanRes._body?.flags?.some(f => f.flag === 'HIDDEN_OFFICE_CLAUSE'));
+describe('Candidate sees band, reports fraud with evidence', async () => {
+  await demoLogin('candidate');
+  const t = await page.textContent('#offers-tbody');
+  assert('new offer visible to candidate', t.includes('Backend Engineer E2E'));
+  assert('no exact CTC (14 LPA / 1400000) shown', !/1400000|14 LPA|₹14/.test(t));
+  await page.click('#report-fraud-btn');
+  await page.fill('#fraud-company', 'QuickJobs Pvt Ltd');
+  await page.fill('#fraud-desc', 'Asked for a ₹15,000 security deposit before joining.');
+  await page.fill('#fraud-evidence', 'short');
+  await page.click('#fraud-form button[type=submit]');
+  await page.waitForTimeout(300);
+  let reports = await page.evaluate(() => (window.OfferVaultState.get('fraudReports') || []).filter(r => r.reportedCompany === 'QuickJobs Pvt Ltd').length);
+  assert('report without real evidence is refused', reports === 0);
+  await page.fill('#fraud-evidence', 'Email from hr@quickjobs.example on 2 Nov asking for UPI payment.');
+  await page.setInputFiles('#fraud-file', { name: 'proof.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex') });
+  await page.click('#fraud-form button[type=submit]');
+  await page.waitForTimeout(700);
+  const rep = await page.evaluate(() => (window.OfferVaultState.get('fraudReports') || []).find(r => r.reportedCompany === 'QuickJobs Pvt Ltd'));
+  assert('evidence-backed report stored with file SHA-256', rep && /^[0-9a-f]{64}$/.test(rep.evidenceFileHash || ''));
+  await page.setInputFiles('#fraud-file', { name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('MZ-not-a-pdf') });
+  const bad = await page.evaluate(async () => window.OfferVaultAppeals.validateFile(document.getElementById('fraud-file').files[0]));
+  assert('spoofed file type rejected', Boolean(bad), String(bad));
 });
 
-// ---------------------------------------------------------------------------
-// E2E Journey 4: Security — RBAC enforcement
-// ---------------------------------------------------------------------------
-describe('Journey 4: RBAC boundary enforcement', async () => {
-  const candLogin = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'candidate@demo.com', password: 'demo123' } }), candLogin);
-  const cTok = candLogin._body?.token;
-
-  // Candidate cannot issue offers
-  const issueAttempt = mockRes();
-  await offers(mockReq({
-    method: 'POST', url: '/api/offers',
-    headers: { authorization: `Bearer ${cTok}` },
-    body: { companyName: 'Hacked Corp', candidateEmail: 'victim@test.com', roleTitle: 'Fake Role', ctc: 100, joiningDate: '2026-01-01' },
-  }), issueAttempt);
-  assert('Candidate cannot issue offers (403)', issueAttempt._status === 403);
-
-  // Candidate cannot review fraud reports
-  const reviewAttempt = mockRes();
-  await fraud(mockReq({
-    method: 'PATCH', url: '/api/fraud/FR-0001',
-    headers: { authorization: `Bearer ${cTok}` },
-    body: { status: 'dismissed' },
-  }), reviewAttempt);
-  assert('Candidate cannot review fraud reports (403)', reviewAttempt._status === 403);
-
-  // No token = 401
-  const noAuth = mockRes();
-  await offers(mockReq({ method: 'GET', url: '/api/offers' }), noAuth);
-  assert('No token returns 401', noAuth._status === 401);
+describe('Public verification (no login)', async () => {
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+  await go('/pages/verification.html');
+  await page.fill('#orn-input', env.orn || 'ORN-2024-TECH-0001-XJ7K');
+  await page.click('#orn-form button[type=submit]');
+  await page.waitForTimeout(1200);
+  const r = await page.$eval('#orn-result', e => ({ h: e.getBoundingClientRect().height, t: e.textContent }));
+  assert('ORN verified panel visible', r.h > 100 && /ORN Verified/.test(r.t));
+  assert('band shown, not "—"', /₹10–15 LPA/.test(r.t));
+  await page.fill('#orn-input', 'ORN-2026-NONE-AAAA-BBBB');
+  await page.click('#orn-form button[type=submit]');
+  await page.waitForTimeout(1000);
+  assert('unknown ORN reported as not found', /not found|No offer|Not Found/i.test(await page.textContent('#orn-result')));
 });
 
-// ---------------------------------------------------------------------------
-// E2E Journey 5: SHA-256 fingerprint deduplication
-// ---------------------------------------------------------------------------
-describe('Journey 5: SHA-256 fingerprint deduplication', async () => {
-  const hrLogin = mockRes();
-  await auth(mockReq({ method: 'POST', url: '/api/auth', body: { email: 'hr@demo.com', password: 'demo123' } }), hrLogin);
-  const hrTok = hrLogin._body?.token;
-
-  const offerBody = {
-    companyName: 'Dedup Test Corp',
-    candidateEmail: 'candidate@demo.com',
-    roleTitle: 'Dedup Engineer',
-    ctc: 750000,
-    joiningDate: '2026-05-01',
-    probationMonths: 6,
-    officeLocation: 'Remote',
-  };
-
-  // First issue — should succeed
-  const firstRes = mockRes();
-  await offers(mockReq({ method: 'POST', url: '/api/offers', headers: { authorization: `Bearer ${hrTok}` }, body: offerBody }), firstRes);
-  assert('First offer created (201)', firstRes._status === 201);
-
-  // Identical issue — should be rejected as duplicate
-  const dupeRes = mockRes();
-  await offers(mockReq({ method: 'POST', url: '/api/offers', headers: { authorization: `Bearer ${hrTok}` }, body: offerBody }), dupeRes);
-  assert('Duplicate offer rejected (409)', dupeRes._status === 409);
-  assert('Existing ORN in rejection response', typeof dupeRes._body?.existingOrn === 'string');
+describe('Admin confirms fraud → blacklist → company appeal → admin upholds', async () => {
+  await demoLogin('admin');
+  const card = page.locator('#fraud-list .card, #fraud-list > div').filter({ hasText: 'QuickJobs Pvt Ltd' }).first();
+  assert('report shows evidence to admin', (await card.textContent()).includes('Evidence:'));
+  await card.getByRole('button', { name: /Add to Blacklist/i }).first().click();
+  await page.waitForTimeout(500);
+  const bl = await page.evaluate(() => (window.OfferVaultState.get('blacklist') || []).map(b => b.companyName));
+  assert('company added to blacklist', bl.includes('QuickJobs Pvt Ltd'));
+  await demoLogin('company');
+  await go('/pages/blacklist.html');
+  await page.selectOption('#appeal-company', 'QuickJobs Pvt Ltd');
+  await page.fill('#appeal-statement', 'That domain is not ours; we never ask candidates for deposits.');
+  await page.fill('#appeal-evidence', 'WHOIS record of quickjobs.example and our HR policy document.');
+  await page.click('#appeal-form button[type=submit]');
+  await page.waitForTimeout(600);
+  const row = await page.$$eval('#blacklist-tbody tr', rows => rows.map(r => r.textContent).find(t => t.includes('QuickJobs')) || '');
+  assert('listing shows "Under appeal"', /Under appeal/.test(row));
+  await demoLogin('admin');
+  await page.locator('#appeals-list').getByRole('button', { name: /Uphold/ }).first().click();
+  await page.waitForTimeout(400);
+  const bl2 = await page.evaluate(() => (window.OfferVaultState.get('blacklist') || []).map(b => b.companyName));
+  assert('upheld appeal delists company', !bl2.includes('QuickJobs Pvt Ltd'));
+  const audit = await page.evaluate(() => (window.OfferVaultState.get('auditLog') || []).map(a => a.action));
+  assert('appeal decisions recorded in audit log', audit.includes('APPEAL_FILED') && audit.includes('APPEAL_UPHELD'));
 });
 
-// ---------------------------------------------------------------------------
-// Runner + Report — await all suites before printing
-// ---------------------------------------------------------------------------
+describe('Privacy: export + erasure', async () => {
+  await demoLogin('candidate');
+  await go('/pages/privacy.html');
+  await page.click('#tab-btn-rights');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#export-btn')]);
+  assert('data export downloads JSON', dl && /\.json$/.test(dl.suggestedFilename()));
+  await page.click('#tab-btn-data');
+  await page.click('#delete-account-btn');
+  await page.waitForTimeout(500);
+  const st = await page.evaluate(() => ({
+    user: window.OfferVaultState.get('currentUser'),
+    stillThere: (window.OfferVaultState.get('users') || []).some(u => u.email === 'candidate@demo.com'),
+    offers: (window.OfferVaultState.get('offers') || []).filter(o => o.candidateEmail === 'candidate@demo.com' || o.candidateId === 'u1').length,
+  }));
+  assert('erasure logs out and removes account', st.user === null && !st.stillThere);
+  assert('offers pseudonymised (no personal link remains)', st.offers === 0);
+});
+
+describe('Navigation, theme, text size', async () => {
+  await go('/index.html');
+  const topNav = await page.$$eval('.navbar__menu a, .navbar__links a', a => a.map(x => x.textContent.trim()));
+  assert('Privacy removed from top navigation', !topNav.some(t => /^Privacy/.test(t)));
+  assert('Privacy link present in footer', await page.$('.footer__nav a[href$="privacy.html"]') !== null);
+  const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  await page.click('#theme-toggle');
+  const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  assert('theme toggle switches theme', before !== after);
+  const fs0 = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+  await page.click('#font-size-toggle');
+  const fs1 = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+  assert('A+ increases text size', parseFloat(fs1) > parseFloat(fs0));
+  await go('/pages/demo.html');
+  const vw = await page.$eval('.video-box', e => e.getBoundingClientRect().width);
+  assert('demo video constrained (≤ 860px)', vw <= 861, String(vw));
+});
+
+describe('Console', async () => {
+  assert('no console / runtime errors during the whole journey', errors.length === 0, errors.slice(0, 5).join(' ; '));
+});
+
 (async () => {
-  for (const { label, fn } of suites) {
-    results.push(`\n${label}`);
-    try {
-      await fn();
-    } catch (err) {
-      failed++;
-      results.push(`  ✗ [uncaught] ${label} — ${err.message}`);
-    }
-  }
-
-  results.forEach(r => console.log(r));
-  console.log(`\n${'─'.repeat(50)}`);
-  console.log(`Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);
-  if (failed > 0) {
-    console.error(`\n${failed} test(s) failed.`);
-    process.exitCode = 1;
-  } else {
-    console.log('\nAll tests passed.');
-  }
-})();
+  env = await start();
+  ctx = await env.browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
+  page = await ctx.newPage();
+  errors = watch(page);
+  await run('OfferVault — Browser E2E');
+})().finally(() => env && env.close());
