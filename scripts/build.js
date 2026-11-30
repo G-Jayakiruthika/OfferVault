@@ -3,7 +3,9 @@
  * every HTML page at the minified, cache-busted assets.
  *   - css/core.min.css  = variables + base + components + animations + accessibility (one request)
  *   - css/theme.min.css = theme layer (kept separate so page-level <style> blocks keep their cascade order)
- *   - js/min/*.min.js   = each classic script minified (top-level names kept, so shared globals still work)
+ *   - css/pages/*.min.css = page-specific styles (one per page that has them)
+ *   - js/min/*.min.js   = each shared classic script minified (top-level names kept, so shared globals still work)
+ *   - js/min/pages/*.min.js = each page controller (js/pages/*.js) minified
  * Source files in css/ and js/ stay readable and are the only files to edit. Run: npm run build
  */
 'use strict';
@@ -26,12 +28,19 @@ const theme = minCss(read('css/theme.css'));
 write('css/core.min.css', core);
 write('css/theme.min.css', theme);
 
-fs.mkdirSync(path.join(FRONT, 'js', 'min'), { recursive: true });
-const jsFiles = fs.readdirSync(path.join(FRONT, 'js')).filter(f => f.endsWith('.js'));
+const pageCss = fs.readdirSync(path.join(FRONT, 'css', 'pages')).filter(f => f.endsWith('.css') && !f.endsWith('.min.css'));
+const cssHash = crypto.createHash('sha256');
+pageCss.forEach(f => { const out = minCss(read(`css/pages/${f}`)); cssHash.update(out); write(`css/pages/${f.replace(/\.css$/, '.min.css')}`, out); });
+
+fs.mkdirSync(path.join(FRONT, 'js', 'min', 'pages'), { recursive: true });
+const jsFiles = [
+  ...fs.readdirSync(path.join(FRONT, 'js')).filter(f => f.endsWith('.js')),
+  ...fs.readdirSync(path.join(FRONT, 'js', 'pages')).filter(f => f.endsWith('.js')).map(f => `pages/${f}`),
+];
 const jsHash = crypto.createHash('sha256');
 jsFiles.forEach(f => { const out = minJs(read(`js/${f}`)); jsHash.update(out); write(`js/min/${f.replace(/\.js$/, '.min.js')}`, out); });
 
-const ver = crypto.createHash('sha256').update(core + theme).update(jsHash.digest('hex')).digest('hex').slice(0, 10);
+const ver = crypto.createHash('sha256').update(core + theme).update(cssHash.digest('hex')).update(jsHash.digest('hex')).digest('hex').slice(0, 10);
 
 const pages = ['index.html', ...['pages', 'candidate', 'hr', 'company', 'admin'].flatMap(d =>
   fs.readdirSync(path.join(FRONT, d)).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`))];
@@ -44,7 +53,8 @@ pages.forEach(p => {
   let first = true;
   html = html.replace(coreRe, () => { if (!first) return ''; first = false; return `\n  <link rel="stylesheet" href="${pre}css/core.min.css?v=${ver}">`; });
   html = html.replace(/href="((?:\.\.\/)?)css\/theme(?:\.min)?\.css(?:\?v=\w+)?"/g, `href="$1css/theme.min.css?v=${ver}"`);
-  html = html.replace(/src="((?:\.\.\/)?)js\/(?:min\/)?([\w-]+?)(?:\.min)?\.js(?:\?v=\w+)?"/g, `src="$1js/min/$2.min.js?v=${ver}"`);
+  html = html.replace(/href="((?:\.\.\/)?)css\/pages\/([\w-]+?)(?:\.min)?\.css(?:\?v=\w+)?"/g, `href="$1css/pages/$2.min.css?v=${ver}"`);
+  html = html.replace(/src="((?:\.\.\/)?)js\/(?:min\/)?(pages\/)?([\w-]+?)(?:\.min)?\.js(?:\?v=\w+)?"/g, (m, pre2, sub, name) => `src="${pre2}js/min/${sub || ''}${name}.min.js?v=${ver}"`);
   write(p, html);
 });
 

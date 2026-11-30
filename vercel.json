@@ -22,7 +22,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -34,7 +35,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -46,7 +48,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -58,7 +61,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -70,7 +74,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -82,7 +87,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -95,7 +101,8 @@
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "Cross-Origin-Opener-Policy": "same-origin"
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "X-Permitted-Cross-Domain-Policies": "none"
       }
     },
     {
@@ -108,7 +115,9 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       }
     },
     {
@@ -121,7 +130,9 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       }
     },
     {
@@ -133,8 +144,10 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
-        "Cache-Control": "public, max-age=31536000, immutable"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       },
       "dest": "/frontend/css/$1"
     },
@@ -147,8 +160,10 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
-        "Cache-Control": "public, max-age=31536000, immutable"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       },
       "dest": "/frontend/js/min/$1"
     },
@@ -161,8 +176,10 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       },
       "dest": "/frontend/$1/$2"
     },
@@ -176,7 +193,9 @@
         "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
         "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
         "Cross-Origin-Opener-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Cross-Origin-Resource-Policy": "same-origin"
       }
     }
   ],

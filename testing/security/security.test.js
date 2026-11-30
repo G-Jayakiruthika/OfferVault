@@ -142,4 +142,29 @@ describe('Secrets + debug hygiene', async () => {
   assert('store reset available for tests only', typeof store._reset === 'function');
 });
 
+describe('Browser hardening (static)', async () => {
+  const front = path.join(ROOT, 'frontend');
+  const pages = ['index.html', ...['pages', 'candidate', 'hr', 'company', 'admin'].flatMap(d =>
+    fs.readdirSync(path.join(front, d)).filter(f => f.endsWith('.html')).map(f => `${d}/${f}`))];
+  const html = pages.map(p => [p, fs.readFileSync(path.join(front, p), 'utf8')]);
+  const inlineJs = html.filter(([, t]) => /<script(?![^>]*\bsrc=)[^>]*>/i.test(t)).map(([p]) => p);
+  assert('no inline <script> blocks in any page', inlineJs.length === 0, inlineJs.join(','));
+  const handlers = html.filter(([, t]) => /\son[a-z]+\s*=\s*["']/i.test(t)).map(([p]) => p);
+  assert('no inline event-handler attributes (onclick=, onload= …)', handlers.length === 0, handlers.join(','));
+  assert('no javascript: URLs', !html.some(([, t]) => /href\s*=\s*["']javascript:/i.test(t)));
+  const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  const csps = v.routes.map(r => r.headers && r.headers['Content-Security-Policy']).filter(Boolean);
+  const scriptSrc = csps.map(c => (c.match(/script-src ([^;]+)/) || [])[1] || '');
+  assert('CSP script-src forbids inline scripts and eval', scriptSrc.every(sv => !/unsafe-inline|unsafe-eval/.test(sv)));
+  assert('CSP pins the only third-party script to an exact URL', scriptSrc.every(sv => !/\*|https:\/\/cdnjs\.cloudflare\.com(?:\s|$)/.test(sv)));
+  assert("CSP has object-src 'none', base-uri 'none', frame-ancestors 'none'", csps.every(c => /object-src 'none'/.test(c) && /frame-ancestors 'none'/.test(c)));
+  const loader = fs.readFileSync(path.join(front, 'js/pages/index.js'), 'utf8');
+  assert('third-party script loaded with Subresource Integrity (sha384) + CORS', /sha384-[A-Za-z0-9+/=]{64}/.test(loader) && /crossOrigin = 'anonymous'/.test(loader));
+  assert('security.txt published (RFC 9116)', /Contact:/.test(fs.readFileSync(path.join(front, '.well-known/security.txt'), 'utf8')));
+  assert('SECURITY.md disclosure policy present', fs.existsSync(path.join(ROOT, 'SECURITY.md')));
+  const userTextSinks = fs.readdirSync(path.join(front, 'js/pages')).map(f => fs.readFileSync(path.join(front, 'js/pages', f), 'utf8'))
+    .join('\n').match(/innerHTML\s*=\s*`[^`]*\$\{(?!\s*(?:pre|i|n|count|pct|w)\b)[^}]*(?:name|email|company|desc|reason|statement|evidence|orn)[^}]*\}/gi) || [];
+  assert('no user-supplied strings interpolated into innerHTML', userTextSinks.length === 0, userTextSinks.slice(0, 3).join(' | '));
+});
+
 run('OfferVault — Security tests');

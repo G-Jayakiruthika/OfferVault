@@ -17,7 +17,8 @@ const VIEWPORTS = { desktop: { width: 1366, height: 860 }, mobile: { width: 390,
 
 let env;
 async function check(label, url, { role, theme, vp }) {
-  const ctx = await env.browser.newContext({ viewport: VIEWPORTS[vp], isMobile: vp === 'mobile', hasTouch: vp === 'mobile' });
+  // bypassCSP only lets the test inject axe-core; the page itself still runs under the strict CSP
+  const ctx = await env.browser.newContext({ viewport: VIEWPORTS[vp], isMobile: vp === 'mobile', hasTouch: vp === 'mobile', bypassCSP: true });
   await ctx.addInitScript(t => { try { localStorage.setItem('offervault_display', JSON.stringify({ theme: t, fontSize: 'default' })); } catch (e) { /* ignore */ } }, theme);
   const page = await ctx.newPage();
   const errors = watch(page);

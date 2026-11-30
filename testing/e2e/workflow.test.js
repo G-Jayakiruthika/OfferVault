@@ -168,6 +168,35 @@ describe('Navigation, theme, text size', async () => {
   assert('demo video constrained (≤ 860px)', vw <= 861, String(vw));
 });
 
+describe('UI helpers (busy state, render cache, hash memo)', async () => {
+  await go('/pages/verification.html');
+  const r = await page.evaluate(async () => {
+    const UI = window.OfferVaultUI;
+    const btn = document.createElement('button'); btn.textContent = 'Go'; document.body.appendChild(btn);
+    let release; let runs = 0;
+    const p1 = UI.withBusy(btn, () => { runs += 1; return new Promise(res => { release = res; }); }, 'Busy…');
+    const during = { text: btn.textContent, disabled: btn.disabled, aria: btn.getAttribute('aria-busy') };
+    const second = await UI.withBusy(btn, async () => { runs += 1; });
+    release('done');
+    const result = await p1;
+    const after = { text: btn.textContent, disabled: btn.disabled, aria: btn.getAttribute('aria-busy') };
+    let failed = false;
+    await UI.withBusy(btn, async () => { throw new Error('x'); }).catch(() => { failed = true; });
+    const div = document.createElement('div'); let renders = 0;
+    const draw = () => { renders += 1; };
+    UI.renderIfChanged(div, { a: 1 }, draw); UI.renderIfChanged(div, { a: 1 }, draw); UI.renderIfChanged(div, { a: 2 }, draw);
+    const V = window.OfferVaultVerification;
+    const h1 = await V.sha256('abc'); const h2 = await V.sha256('abc');
+    return { during, second, runs, result, after, failedRestored: failed && !btn.disabled, renders, h1, same: h1 === h2 };
+  });
+  assert('withBusy disables + labels the button while working', r.during.text === 'Busy…' && r.during.disabled && r.during.aria === 'true');
+  assert('withBusy ignores a double click', r.second === undefined && r.runs === 1);
+  assert('withBusy restores the button and returns the result', r.after.text === 'Go' && !r.after.disabled && r.after.aria === null && r.result === 'done');
+  assert('withBusy restores the button even when the action throws', r.failedRestored);
+  assert('renderIfChanged skips identical data (2 renders for 3 calls)', r.renders === 2);
+  assert('memoised SHA-256 is correct and stable', r.h1 === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' && r.same);
+});
+
 describe('Console', async () => {
   assert('no console / runtime errors during the whole journey', errors.length === 0, errors.slice(0, 5).join(' ; '));
 });

@@ -6,6 +6,13 @@
  */
 (function () {
   'use strict';
+
+  /* Non-blocking web fonts: links start as media="print" and switch to "all" once loaded
+     (done here instead of an inline onload="" so the CSP can forbid inline scripts). */
+  document.querySelectorAll('link[data-async-css]').forEach(function (link) {
+    const enable = function () { link.media = 'all'; };
+    if (link.sheet) enable(); else link.addEventListener('load', enable, { once: true });
+  });
   const KEY = 'offervault_display';
   const SIZES = ['default', 'large', 'larger'];
   const root = document.documentElement;

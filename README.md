@@ -76,7 +76,10 @@ You can also create your own Candidate, HR or Company account on **Sign Up**. Ad
 frontend/  (static HTML/CSS/JS — no framework, no build step)
   index.html · pages/{demo,verification,transparency,blacklist,privacy,login,signup}.html
   candidate/ hr/ company/ admin/ dashboards
-  js/  state.js (demo store) · auth.js · api.js · verification.js · consent.js · appeals.js · display.js · accessibility.js
+  js/        shared modules: state.js (demo store) · auth.js · api.js · verification.js · consent.js · appeals.js · ui.js · display.js · accessibility.js
+  js/pages/  one controller per page (no inline <script> anywhere)
+  css/       design tokens + components + theme layer;  css/pages/ page-specific styles
+  js/min/, *.min.css  build output from `npm run build` (served to browsers)
 backend/  (Vercel serverless functions, Node 18+)
   api/auth.js · offers.js · verify.js · fraud.js · privacy.js
   utils/security.js  — tokens, cookies, CORS, CSRF, rate limiting, headers, body validation
@@ -123,7 +126,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | **Brute force** | 10 login attempts/min/IP (429 + `Retry-After`); account lockout after 5 failures for 15 min (423); identical errors and timing for unknown user vs wrong password | Rate-limit + lockout tests |
 | **Rate limits** | Per-IP sliding window on every API (auth 10/min, fraud 20/min, offers 60/min, verify/blacklist 120/min); bucket memory guard | Load test: single-IP flood throttled at exactly 120 |
 | **CORS** | Explicit allow-list (no `*`) plus strict same-origin; disallowed origins → 403 | CORS tests |
-| **HTTPS / headers** | HSTS (2 years, preload), CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `upgrade-insecure-requests`), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP; API responses `Cache-Control: no-store` | Header tests (API + `vercel.json`) |
+| **HTTPS / headers** | HSTS (2 years, preload), CSP with **no inline scripts** (`script-src 'self'` + one pinned CDN file loaded with **Subresource Integrity**), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `upgrade-insecure-requests`; CORP/COOP, X-Permitted-Cross-Domain-Policies, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP; API responses `Cache-Control: no-store` | Header tests (API + `vercel.json`) |
 | **SQLi** | No SQL is built from strings anywhere; all lookups are keyed by validated values. A future DB adapter must use parameterised queries | `store.js` scanned for SQL strings; SQLi payloads rejected by validators |
 | **XSS** | Strict allow-list validation (ORN regex, email, lengths); APIs return JSON only; UI renders user data with `textContent` (never `innerHTML`); CSP | XSS payload tests |
 | **Input / price validation** | CTC must be a positive number ≤ ₹10 crore; bonus ≤ CTC; probation 0–24; body ≤ 16 KB; JSON object only; `__proto__`/`constructor` keys rejected | Negative/huge/non-numeric CTC, oversized body, prototype-pollution tests |
@@ -134,17 +137,19 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 467 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 481 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
 | Unit — verification, consent, state (frontend) | `testing/unit/{verification,consent,state}.test.js` | 81 |
 | Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
-| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets | `testing/security/security.test.js` | 54 |
+| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 64 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 28 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 34 |
 | Accessibility — axe-core WCAG 2.1 A/AA on 12 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 170 |
+
+**Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.
 
 **Backend coverage (`npm run test:coverage`, c8):** 97.2% lines · 98.7% functions · 80.6% branches.
 
@@ -184,6 +189,9 @@ npm test                         # lint + all suites (browser suites use your in
 Pushing to `main` deploys automatically. In **Vercel → Project → Settings → Environment Variables** set:
 - `JWT_SECRET` — 64 random hex characters. **Required** so tokens issued by `/api/auth` verify in the other functions.
 - `ALLOWED_ORIGIN` — optional, extra comma-separated origins.
+
+## Responsible disclosure
+See [SECURITY.md](SECURITY.md) and `/.well-known/security.txt`.
 
 ## 11. Known limitations
 - The API's repository is **in-memory per serverless instance** (the interface is ready for Postgres via `DATABASE_URL`). The browser demo uses `localStorage`, so data is per-browser. Use **Reset Demo Data** to restore it.
