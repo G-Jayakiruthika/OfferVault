@@ -1511,3 +1511,7 @@ html[data-reduce-motion="true"] .ov-preloader__bar { animation: none; width: 100
 :is(.demo-cta, .cta-banner, .ov-help__head, .auth-panel--brand, .hero-cta, .cta-section) :is(h1, h2, h3, h4) { color: #fff; }
 .role-tile__icon { background: var(--ov-grad); box-shadow: 0 8px 20px rgba(67, 56, 202, 0.35); }
 .feature-card__icon, .role-card-lg__icon { background: var(--ov-grad); border-color: transparent; box-shadow: 0 10px 24px rgba(67, 56, 202, 0.35); }
+/* Home hero: tighter top spacing so the badge, title and 3D model sit right under the navbar */
+.hero { min-height: auto; align-items: flex-start; padding-top: 0.75rem; padding-bottom: 1rem; }
+.hero__inner { padding: 2.25rem 0 3rem; align-items: center; }
+@media (max-width: 1024px) { .hero__inner { padding: 1.5rem 0 2.5rem; } }
