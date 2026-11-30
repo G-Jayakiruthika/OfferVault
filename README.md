@@ -2,6 +2,8 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-481%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
 📦 **Repository:** https://github.com/G-Jayakiruthika/OfferVault
