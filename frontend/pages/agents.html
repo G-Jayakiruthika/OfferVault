@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OfferVault AI agents: the Offer Check Agent verifies any ORN automatically, the Fraud Triage Agent ranks scam reports, and a 24/7 Help assistant answers questions.">
+  <meta name="theme-color" content="#070b16">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <title>AI Agents — OfferVault</title>
+  <link rel="stylesheet" href="../css/core.min.css?v=9226c767df">
+  <link rel="stylesheet" href="../css/theme.min.css?v=9226c767df" />
+  <script src="../js/min/display.min.js?v=9226c767df"></script>
+</head>
+<body>
+  <div class="ov-preloader" id="ov-preloader" aria-hidden="true"><span class="ov-preloader__bar"></span></div>
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+  <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar__inner">
+      <a href="../index.html" class="navbar__logo">
+        <span class="navbar__logo-mark" aria-hidden="true">OV</span>
+        <span class="navbar__logo-text">OfferVault</span>
+      </a>
+
+      <button class="navbar__toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+      </button>
+
+      <ul class="navbar__menu navbar__links" id="nav-menu">
+        <li><a href="verification.html" class="navbar__link" title="Verify an ORN, fingerprint or offer text">Check an Offer</a></li>
+        <li><a href="agents.html" class="navbar__link active" title="Offer Check, Fraud Triage and Help assistant" aria-current="page">AI Agents</a></li>
+        <li><a href="blacklist.html" class="navbar__link" title="Companies confirmed for fake offers">Scam Alerts</a></li>
+        <li><a href="transparency.html" class="navbar__link" title="Anonymised platform statistics">Public Stats</a></li>
+        <li><a href="demo.html" class="navbar__link" title="One-click demo dashboards">Try Demo</a></li>
+      </ul>
+
+      <div class="navbar__actions">
+        <button id="theme-toggle" type="button" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode"><svg class="ico ico--sun ico-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ico ico--moon ico-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button id="font-size-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
+        <a href="login.html" class="btn btn--ghost btn--sm" id="nav-login">Sign In</a>
+        <a href="signup.html" class="btn btn--primary btn--sm">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-hero" aria-labelledby="agents-title">
+      <div class="container">
+        <div class="page-hero__content">
+          <div class="badge badge-info">Explainable · human in the loop</div>
+          <h1 id="agents-title" class="page-hero__title">AI Agents</h1>
+          <p class="page-hero__desc">Three assistants that do the checking for you. Each one shows every step it took, and a person always makes the final decision.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container agents-page">
+      <ol class="agent-flow" aria-label="How every agent works">
+        <li><span class="agent-flow__n">1</span><strong>Observe</strong><span>reads the offer or report</span></li>
+        <li><span class="agent-flow__n">2</span><strong>Check</strong><span>registry, fingerprints, blacklist, risk rules</span></li>
+        <li><span class="agent-flow__n">3</span><strong>Explain</strong><span>verdict, score, reasons and every step</span></li>
+        <li><span class="agent-flow__n">4</span><strong>You decide</strong><span>no action without a person</span></li>
+      </ol>
+
+      <section id="offer-check" class="section-card agent-panel" aria-labelledby="oc-h">
+        <div class="section-card__header">
+          <h2 id="oc-h" class="section-card__title">Offer Check Agent</h2>
+          <span class="badge badge-success">Runs automatically</span>
+        </div>
+        <p class="section-desc">Type or paste an ORN — the agent starts as soon as the number is complete. It looks the offer up in the registry, compares its SHA-256 fingerprint with every other offer, checks the issuer against Scam Alerts and reads the risk flags.</p>
+        <div class="form-group">
+          <label for="agent-orn" class="form-label">Offer Registration Number</label>
+          <input type="text" id="agent-orn" class="form-input agent-orn" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="ORN-2026-XXXX-XXXX-XXXX" aria-describedby="agent-orn-hint">
+          <span id="agent-orn-hint" class="form-hint">Or try a sample:</span>
+        </div>
+        <div class="agent-samples">
+          <button type="button" class="btn btn-ghost btn--sm" data-sample-orn="ORN-2024-TECH-0001-XJ7K">Genuine offer</button>
+          <button type="button" class="btn btn-ghost btn--sm" data-sample-orn="ORN-2024-FINK-0017-MN3P">Needs review</button>
+          <button type="button" class="btn btn-ghost btn--sm" data-sample-orn="ORN-2024-FAKE-0099-ZZ0Z">Scam company</button>
+          <button type="button" class="btn btn-ghost btn--sm" data-sample-orn="ORN-2026-QKHR-0042-TT1A">Unregistered ORN</button>
+        </div>
+        <div class="agent-output" id="offer-check-output" aria-live="polite"></div>
+      </section>
+
+      <section id="fraud-triage" class="section-card agent-panel" aria-labelledby="ft-h">
+        <div class="section-card__header">
+          <h2 id="ft-h" class="section-card__title">Fraud Triage Agent</h2>
+          <span class="badge badge-info">Live on the admin queue</span>
+        </div>
+        <p class="section-desc">Ranks every pending fraud report by evidence strength, fee-scam language, the quoted ORN and earlier reports, then recommends <em>confirm</em>, <em>investigate</em> or <em>request evidence</em>. Below is today’s demo queue, ranked automatically.</p>
+        <div class="agent-output" id="fraud-triage-output" aria-live="polite"></div>
+        <p class="agent-note"><a href="demo.html?role=admin&amp;go=1">Open the admin dashboard</a> to act on these reports — the agent never decides by itself.</p>
+      </section>
+
+      <section id="help-assistant" class="section-card agent-panel" aria-labelledby="ha-h">
+        <div class="section-card__header">
+          <h2 id="ha-h" class="section-card__title">Help Assistant · 24/7</h2>
+          <span class="badge badge-secondary">On every page</span>
+        </div>
+        <p class="section-desc">Ask about fee scams, risk flags, salary bands, appeals, your data or the demo logins. Paste an ORN and it runs the Offer Check Agent for you. Answers come from OfferVault’s own knowledge base, instantly and offline.</p>
+        <button type="button" class="btn btn-primary" data-open-help>Ask the assistant</button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="privacy.html">Privacy &amp; Data (DPDP)</a>
+        <a href="transparency.html">Public Stats</a>
+        <a href="blacklist.html">Scam Alerts &amp; Appeals</a>
+        <a href="verification.html">Check an Offer</a>
+        <a href="agents.html">AI Agents</a>
+        <a href="demo.html">Live Demo</a>
+        <a href="https://github.com/G-Jayakiruthika/OfferVault" rel="noopener">GitHub</a>
+      </nav>
+      <span class="footer__copy">© 2026 OfferVault</span>
+      <div class="footer__badges">
+        <span class="badge badge-info">DPDP Consent</span>
+        <span class="badge badge-secondary">Offer Gap Scan</span>
+        <span class="badge badge-primary">India GST IRN</span>
+        <span class="badge badge-success">ISO/IEC 27701</span>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="../js/min/state.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/accessibility.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/ui.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/auth.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/agents.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/agents-ui.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/pages/agents.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/nav.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/chatbot.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/reveal.min.js?v=9226c767df"></script>
+</body>
+</html>

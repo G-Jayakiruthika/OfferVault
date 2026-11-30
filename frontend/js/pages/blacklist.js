@@ -121,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
     resultEl.appendChild(info);
   });
 
+  // Search filters as you type (Enter still works)
+  window.OfferVaultUI.autoRun(document.getElementById('blacklist-search'), () => document.getElementById('search-btn')?.click(), 300);
   document.getElementById('blacklist-search')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') document.getElementById('search-btn')?.click();
   });

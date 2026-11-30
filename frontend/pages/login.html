@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#070b16">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="Sign in to OfferVault — Offer Letter Trust & Verification Platform" />
   <title>Sign In — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="../css/pages/login.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
-  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=9226c767df">
+  <link rel="stylesheet" href="../css/pages/login.min.css?v=9226c767df">
+  <link rel="stylesheet" href="../css/theme.min.css?v=9226c767df" />
+  <script src="../js/min/display.min.js?v=9226c767df"></script>
 </head>
 <body>
+  <div class="ov-preloader" id="ov-preloader" aria-hidden="true"><span class="ov-preloader__bar"></span></div>
   <a href="#main-form" class="skip-to-content">Skip to sign-in form</a>
 
   <main class="auth-layout" id="main-form">
@@ -87,7 +88,7 @@
                 aria-label="Show password"
                
               >
-                <span aria-hidden="true" id="toggle-pw-icon">👁</span>
+                <span aria-hidden="true" id="toggle-pw-icon" class="pw-ico"><svg class="ico ico--eye ico-pw-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ico--eye-off ico-pw-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></svg></span>
               </button>
             </div>
           </div>
@@ -106,19 +107,19 @@
 
         <div class="demo-accounts" aria-label="Demo accounts">
           <button class="demo-btn" data-role="candidate" data-email="candidate@demo.com">
-            <span class="demo-btn__role">👤 Candidate</span>
+            <span class="demo-btn__role"><svg class="ico ico--user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Candidate</span>
             <span>candidate@demo.com</span>
           </button>
           <button class="demo-btn" data-role="hr" data-email="hr@demo.com">
-            <span class="demo-btn__role">📋 HR</span>
+            <span class="demo-btn__role"><svg class="ico ico--clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> HR</span>
             <span>hr@demo.com</span>
           </button>
           <button class="demo-btn" data-role="company" data-email="company@demo.com">
-            <span class="demo-btn__role">🏢 Company</span>
+            <span class="demo-btn__role"><svg class="ico ico--building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg> Company</span>
             <span>company@demo.com</span>
           </button>
           <button class="demo-btn" data-role="admin" data-email="admin@demo.com">
-            <span class="demo-btn__role">🛡 Admin</span>
+            <span class="demo-btn__role"><svg class="ico ico--shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Admin</span>
             <span>admin@demo.com</span>
           </button>
         </div>
@@ -132,7 +133,7 @@
 
     <!-- ── Brand Panel ── -->
     <section class="auth-panel--brand" aria-hidden="true">
-      <div class="brand-shield">🛡️</div>
+      <div class="brand-shield"><svg class="ico ico--shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
       <h2 class="brand-tagline">Trust in Every<br>Offer Letter</h2>
       <ul class="brand-features">
         <li>DPDP Selective Disclosure</li>
@@ -144,7 +145,7 @@
     </section>
 
   </main>
-  <nav class="auth-footer-links" aria-label="Footer"><a href="privacy.html">Privacy &amp; Data</a> · <a href="demo.html">Live Demo</a> · <a href="verification.html">Verify an Offer</a></nav>
+  <nav class="auth-footer-links" aria-label="Footer"><a href="privacy.html">Privacy &amp; Data</a> · <a href="demo.html">Live Demo</a> · <a href="verification.html">Check an Offer</a></nav>
 
   <!-- ── Theme toggle (top-right) ── -->
   <button
@@ -153,14 +154,17 @@
     aria-label="Toggle dark mode"
     title="Toggle dark mode"
    
-  >🌙</button>
+  ><svg class="ico ico--sun ico-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ico ico--moon ico-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 
-  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
+  <script defer src="../js/min/state.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/accessibility.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/ui.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/auth.min.js?v=9226c767df"></script>
 
-  <script src="../js/min/pages/login.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
+  <script defer src="../js/min/pages/login.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/nav.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/agents.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/chatbot.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/reveal.min.js?v=9226c767df"></script>
 </body>
 </html>

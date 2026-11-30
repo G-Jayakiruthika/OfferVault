@@ -3,53 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#070b16">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="OfferVault — India's Offer Letter Trust & Verification Platform. DPDP Selective Disclosure · Fake-Offer Risk Scanner · SHA-256 Duplicate Detection." />
   <title>OfferVault — Offer Letter Trust Platform</title>
-  <link rel="stylesheet" href="css/core.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="css/pages/index.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="css/theme.min.css?v=e61d4cf94f" />
-  <script src="js/min/display.min.js?v=e61d4cf94f"></script>
+  <link rel="stylesheet" href="css/core.min.css?v=9226c767df">
+  <link rel="stylesheet" href="css/pages/index.min.css?v=9226c767df">
+  <link rel="stylesheet" href="css/theme.min.css?v=9226c767df" />
+  <script src="js/min/display.min.js?v=9226c767df"></script>
 </head>
 <body>
+  <div class="ov-preloader" id="ov-preloader" aria-hidden="true"><span class="ov-preloader__bar"></span></div>
 
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
 
   <!-- ══════════════════════════════════
        NAVIGATION
   ══════════════════════════════════════ -->
-  <nav class="navbar" role="navigation" aria-label="Main navigation">
+  <nav class="navbar" aria-label="Main navigation">
     <div class="navbar__inner">
       <a href="index.html" class="navbar__logo">
-        <div class="navbar__logo-mark" aria-hidden="true">OV</div>
-        <span>OfferVault</span>
+        <span class="navbar__logo-mark" aria-hidden="true">OV</span>
+        <span class="navbar__logo-text">OfferVault</span>
       </a>
 
-      <button class="navbar__toggle" id="nav-toggle"
-        aria-expanded="false" aria-controls="nav-menu"
-        aria-label="Open navigation menu">
+      <button class="navbar__toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
         <span class="navbar__toggle-bar"></span>
         <span class="navbar__toggle-bar"></span>
         <span class="navbar__toggle-bar"></span>
       </button>
 
-      <ul class="navbar__menu" id="nav-menu" role="list">
-        <li><a href="pages/verification.html" class="navbar__link">Verify</a></li>
-        <li><a href="pages/transparency.html" class="navbar__link">Transparency</a></li>
-        <li><a href="pages/blacklist.html"    class="navbar__link">Blacklist</a></li>
-        <li><a href="pages/demo.html"         class="navbar__link">Live Demo</a></li>
+      <ul class="navbar__menu navbar__links" id="nav-menu">
+        <li><a href="pages/verification.html" class="navbar__link" title="Verify an ORN, fingerprint or offer text">Check an Offer</a></li>
+        <li><a href="pages/agents.html" class="navbar__link" title="Offer Check, Fraud Triage and Help assistant">AI Agents</a></li>
+        <li><a href="pages/blacklist.html" class="navbar__link" title="Companies confirmed for fake offers">Scam Alerts</a></li>
+        <li><a href="pages/transparency.html" class="navbar__link" title="Anonymised platform statistics">Public Stats</a></li>
+        <li><a href="pages/demo.html" class="navbar__link" title="One-click demo dashboards">Try Demo</a></li>
       </ul>
 
       <div class="navbar__actions">
-        <button id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode">🌙</button>
-        <button id="font-size-toggle" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
-        <a href="pages/login.html"  class="btn btn--ghost btn--sm">Sign In</a>
+        <button id="theme-toggle" type="button" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode"><svg class="ico ico--sun ico-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ico ico--moon ico-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button id="font-size-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
+        <a href="pages/login.html" class="btn btn--ghost btn--sm" id="nav-login">Sign In</a>
         <a href="pages/signup.html" class="btn btn--primary btn--sm">Get Started</a>
       </div>
     </div>
@@ -67,7 +67,7 @@
       <div class="hero__inner">
         <div class="hero__content" data-reveal>
           <div class="hero__eyebrow" aria-label="PromptWars 2026 · Hack2Skill">
-            🏆 PromptWars 2026 · Hack2Skill
+            <svg class="ico ico--trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> PromptWars 2026 · Hack2Skill
           </div>
 
           <h1 class="hero__title">
@@ -129,9 +129,9 @@
               <span class="cube3d__face">ESCROW</span>
               <span class="cube3d__face">INDIA</span>
             </div>
-            <span class="float-chip float-chip--1">✓ ORN verified</span>
-            <span class="float-chip float-chip--2">🔒 Salary band ₹10–15 LPA</span>
-            <span class="float-chip float-chip--3">⚠ 3 risk flags caught</span>
+            <span class="float-chip float-chip--1"><svg class="ico ico--check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> ORN verified</span>
+            <span class="float-chip float-chip--2"><svg class="ico ico--lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Salary band ₹10–15 LPA</span>
+            <span class="float-chip float-chip--3"><svg class="ico ico--alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> 3 risk flags caught</span>
           </div>
           </div>
         </div>
@@ -157,7 +157,7 @@
       <div class="features__grid">
 
         <div class="feature-card" data-reveal data-stagger="0">
-          <div class="feature-card__icon">🔐</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
           <div class="feature-card__badge">DPDP Consent</div>
           <h3 class="feature-card__title">Selective Disclosure</h3>
           <p class="feature-card__desc">
@@ -169,7 +169,7 @@
         </div>
 
         <div class="feature-card" data-reveal data-stagger="1">
-          <div class="feature-card__icon">🔎</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
           <div class="feature-card__badge">Offer Gap Model</div>
           <h3 class="feature-card__title">Fake-Offer Risk Scanner</h3>
           <p class="feature-card__desc">
@@ -181,7 +181,7 @@
         </div>
 
         <div class="feature-card" data-reveal data-stagger="2">
-          <div class="feature-card__icon">🌐</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
           <div class="feature-card__badge">OfferIRN / ORN</div>
           <h3 class="feature-card__title">OfferEscrow Lifecycle</h3>
           <p class="feature-card__desc">
@@ -193,7 +193,7 @@
         </div>
 
         <div class="feature-card" data-reveal data-stagger="3">
-          <div class="feature-card__icon">🔐</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
           <div class="feature-card__badge">Argon2id · OWASP</div>
           <h3 class="feature-card__title">Security-First Auth</h3>
           <p class="feature-card__desc">
@@ -205,7 +205,7 @@
         </div>
 
         <div class="feature-card" data-reveal data-stagger="4">
-          <div class="feature-card__icon">🔍</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg></div>
           <div class="feature-card__badge">SHA-256 · Web Crypto</div>
           <h3 class="feature-card__title">Duplicate Detection</h3>
           <p class="feature-card__desc">
@@ -217,7 +217,7 @@
         </div>
 
         <div class="feature-card" data-reveal data-stagger="5">
-          <div class="feature-card__icon">♿</div>
+          <div class="feature-card__icon" aria-hidden="true"><svg class="ico ico--access" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg></div>
           <div class="feature-card__badge">WCAG 2.1 AA</div>
           <h3 class="feature-card__title">Full Accessibility</h3>
           <p class="feature-card__desc">
@@ -245,22 +245,22 @@
 
       <div class="workflow__steps">
         <div class="workflow-step" data-reveal data-stagger="0">
-          <div class="workflow-step__num" aria-hidden="true">📝</div>
+          <div class="workflow-step__num" aria-hidden="true"><svg class="ico ico--file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></div>
           <h3 class="workflow-step__title">HR Issues Offer</h3>
           <p class="workflow-step__desc">ORN generated, SHA-256 fingerprint computed, Offer Gap pre-scan fires before submission.</p>
         </div>
         <div class="workflow-step" data-reveal data-stagger="1">
-          <div class="workflow-step__num" aria-hidden="true">👤</div>
+          <div class="workflow-step__num" aria-hidden="true"><svg class="ico ico--user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <h3 class="workflow-step__title">Candidate Reviews</h3>
           <p class="workflow-step__desc">Sees salary band (never raw CTC), consents to disclosure fields, accepts or declines.</p>
         </div>
         <div class="workflow-step" data-reveal data-stagger="2">
-          <div class="workflow-step__num" aria-hidden="true">🔒</div>
+          <div class="workflow-step__num" aria-hidden="true"><svg class="ico ico--lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
           <h3 class="workflow-step__title">Escrow Tracks State</h3>
           <p class="workflow-step__desc">Lifecycle moves through accepted → pre_joining → joined with actor timestamps.</p>
         </div>
         <div class="workflow-step" data-reveal data-stagger="3">
-          <div class="workflow-step__num" aria-hidden="true">🌐</div>
+          <div class="workflow-step__num" aria-hidden="true"><svg class="ico ico--globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
           <h3 class="workflow-step__title">Public Verification</h3>
           <p class="workflow-step__desc">Anyone can verify an ORN or fingerprint — no account needed. Transparency without privacy loss.</p>
         </div>
@@ -282,25 +282,25 @@
 
       <div class="roles__grid">
         <a href="pages/demo.html?role=candidate&amp;go=1" class="role-card-lg" data-reveal data-stagger="0">
-          <div class="role-card-lg__icon">👤</div>
+          <div class="role-card-lg__icon" aria-hidden="true"><svg class="ico ico--user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <h3 class="role-card-lg__title">Candidate</h3>
           <p class="role-card-lg__desc">View your offers, manage consent fields, track the lifecycle timeline, download your data (DPDP Act 2023).</p>
           <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
         <a href="pages/demo.html?role=hr&amp;go=1" class="role-card-lg" data-reveal data-stagger="1">
-          <div class="role-card-lg__icon">📋</div>
+          <div class="role-card-lg__icon" aria-hidden="true"><svg class="ico ico--clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>
           <h3 class="role-card-lg__title">HR Team</h3>
           <p class="role-card-lg__desc">Issue offers with live Offer Gap pre-scan, generate ORNs, track the full pipeline with status filters.</p>
           <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
         <a href="pages/demo.html?role=company&amp;go=1" class="role-card-lg" data-reveal data-stagger="2">
-          <div class="role-card-lg__icon">🏢</div>
+          <div class="role-card-lg__icon" aria-hidden="true"><svg class="ico ico--building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg></div>
           <h3 class="role-card-lg__title">Company</h3>
           <p class="role-card-lg__desc">Company-wide offer pipeline, SHA-256 fingerprint column, full audit log with actor attribution.</p>
           <span class="role-card-lg__cta">Open demo dashboard →</span>
         </a>
         <a href="pages/demo.html?role=admin&amp;go=1" class="role-card-lg" data-reveal data-stagger="3">
-          <div class="role-card-lg__icon">🛡</div>
+          <div class="role-card-lg__icon" aria-hidden="true"><svg class="ico ico--shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
           <h3 class="role-card-lg__title">Admin</h3>
           <p class="role-card-lg__desc">User management, fraud report review queue, system-wide audit log, manual status overrides.</p>
           <span class="role-card-lg__cta">Open demo dashboard →</span>
@@ -345,9 +345,10 @@
       <nav class="footer__col" aria-labelledby="footer-product">
         <h2 id="footer-product" class="footer__heading">Product</h2>
         <ul class="footer__links">
-          <li><a href="pages/verification.html">Verify an Offer</a></li>
-          <li><a href="pages/transparency.html">Transparency</a></li>
-          <li><a href="pages/blacklist.html">Blacklist &amp; Appeals</a></li>
+          <li><a href="pages/verification.html">Check an Offer</a></li>
+          <li><a href="pages/agents.html">AI Agents</a></li>
+          <li><a href="pages/transparency.html">Public Stats</a></li>
+          <li><a href="pages/blacklist.html">Scam Alerts &amp; Appeals</a></li>
           <li><a href="pages/demo.html">Live Demo</a></li>
         </ul>
       </nav>
@@ -388,12 +389,15 @@
   <div id="aria-live-region" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
   <!-- Scripts -->
-  <script src="js/min/state.min.js?v=e61d4cf94f"></script>
-  <script src="js/min/accessibility.min.js?v=e61d4cf94f"></script>
-  <script src="js/min/ui.min.js?v=e61d4cf94f"></script>
-  <script src="js/min/auth.min.js?v=e61d4cf94f"></script>
+  <script defer src="js/min/state.min.js?v=9226c767df"></script>
+  <script defer src="js/min/accessibility.min.js?v=9226c767df"></script>
+  <script defer src="js/min/ui.min.js?v=9226c767df"></script>
+  <script defer src="js/min/auth.min.js?v=9226c767df"></script>
 
-  <script src="js/min/pages/index.min.js?v=e61d4cf94f"></script>
-  <script src="js/min/reveal.min.js?v=e61d4cf94f"></script>
+  <script defer src="js/min/pages/index.min.js?v=9226c767df"></script>
+  <script defer src="js/min/nav.min.js?v=9226c767df"></script>
+  <script defer src="js/min/agents.min.js?v=9226c767df"></script>
+  <script defer src="js/min/chatbot.min.js?v=9226c767df"></script>
+  <script defer src="js/min/reveal.min.js?v=9226c767df"></script>
 </body>
 </html>

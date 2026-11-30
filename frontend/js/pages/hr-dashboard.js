@@ -203,4 +203,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.OfferVaultA11y.wireSettingsPanel();
   window.OfferVaultA11y.wireResetButton();
   document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
+
+  /* ── Automatic mode: risk flags update live, no button needed ─── */
+  const form = document.getElementById('issue-offer-form');
+  window.OfferVaultUI.autoRun(form, () => {
+    if (document.getElementById('ctc-lpa').value) document.getElementById('pre-scan-btn').click();
+  }, 400);
+  window.OfferVaultUI.autoRun(document.getElementById('naitei-text'), text => {
+    if (text.trim().length >= 30) document.getElementById('run-naitei-btn').click();
+    else if (!text.trim()) document.getElementById('naitei-results').textContent = '';
+  }, 600);
 });

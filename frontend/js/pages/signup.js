@@ -22,7 +22,7 @@ function init() {
   togglePw.addEventListener('click', () => {
     const show = pwInput.type === 'password';
     pwInput.type = show ? 'text' : 'password';
-    toggleIcon.textContent = show ? '🙈' : '👁';
+    toggleIcon.classList.toggle('is-visible', show);
     togglePw.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
 

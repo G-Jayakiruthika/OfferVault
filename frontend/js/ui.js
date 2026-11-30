@@ -87,6 +87,7 @@ function toast(message, type = 'info', duration = 4000) {
 
   const closeBtn = document.createElement('button');
   closeBtn.className = 'toast__close';
+  closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Dismiss notification');
   closeBtn.textContent = '×';
   closeBtn.addEventListener('click', () => dismissToast(toastEl));
@@ -111,8 +112,13 @@ function toast(message, type = 'info', duration = 4000) {
  * @param {HTMLElement} toastEl
  */
 function dismissToast(toastEl) {
+  if (!toastEl || !toastEl.isConnected) return;
   toastEl.classList.remove('toast--visible');
-  toastEl.addEventListener('transitionend', () => toastEl.remove(), { once: true });
+  // Remove after the fade — and always within 250 ms, even when there is no CSS transition
+  // (reduced motion / theme without transition), so the ✕ button can never appear to do nothing.
+  const remove = () => toastEl.remove();
+  toastEl.addEventListener('transitionend', remove, { once: true });
+  setTimeout(remove, 250);
 }
 
 /* =========================================================
@@ -247,6 +253,25 @@ const STATUS_BADGE = {
  */
 function statusBadgeClass(status) {
   return STATUS_BADGE[status] || 'secondary';
+}
+
+/**
+ * Run `action` automatically while the user types or pastes (debounced), so scanners
+ * work without pressing a button.
+ * @param {HTMLElement|null} field - input / textarea / form to watch
+ * @param {(value: string) => void} action - called with the field's current value
+ * @param {number} [delay=450] - pause (ms) after the last keystroke
+ * @returns {() => void} trigger that runs the action immediately
+ */
+function autoRun(field, action, delay = 450) {
+  if (!field) return () => {};
+  let timer = null;
+  const run = () => { clearTimeout(timer); action(field.value === undefined ? '' : field.value); };
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(run, delay); };
+  field.addEventListener('input', schedule);
+  field.addEventListener('change', schedule);
+  field.addEventListener('paste', () => setTimeout(run, 0));
+  return run;
 }
 
 /** @type {WeakMap<HTMLElement, string>} last rendered signature per container */
@@ -482,6 +507,7 @@ window.OfferVaultUI = {
   withBusy,
   renderIfChanged,
   statusBadgeClass,
+  autoRun,
   initScrollReveal,
   initRipple,
   initCounters,

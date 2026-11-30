@@ -11,7 +11,7 @@ const { assert, describe, run } = require('../helpers');
 const { start, watch } = require('../browser');
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const PUBLIC = ['/index.html', '/pages/demo.html', '/pages/verification.html', '/pages/transparency.html', '/pages/blacklist.html', '/pages/privacy.html', '/pages/login.html', '/pages/signup.html'];
+const PUBLIC = ['/index.html', '/pages/agents.html', '/pages/demo.html', '/pages/verification.html', '/pages/transparency.html', '/pages/blacklist.html', '/pages/privacy.html', '/pages/login.html', '/pages/signup.html'];
 const ROLES = ['candidate', 'hr', 'company', 'admin'];
 const VIEWPORTS = { desktop: { width: 1366, height: 860 }, mobile: { width: 390, height: 844 } };
 

@@ -98,9 +98,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    mountOfferCheck(document.getElementById('offer-agent'));
-    mountTriage(document.getElementById('triage-agent'));
+    const offerAgent = document.getElementById('offer-agent');
+    const triageAgent = document.getElementById('triage-agent');
+    mountOfferCheck(offerAgent);
+    mountTriage(triageAgent);
+    // Agents run automatically when the dashboard opens; the button re-runs them.
+    [offerAgent, triageAgent].forEach(sec => {
+      const btn = sec && sec.querySelector('[data-agent-run]');
+      if (btn) { setTimeout(() => btn.click(), 300); btn.textContent = btn.textContent.replace(/^Run /, 'Re-run '); }
+    });
   });
 
-  window.OfferVaultAgentsUI = { mountOfferCheck, mountTriage };
+  window.OfferVaultAgentsUI = { mountOfferCheck, mountTriage, card, VERDICT, ACTION };
 })();

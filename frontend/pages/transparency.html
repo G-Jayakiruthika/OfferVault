@@ -4,37 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="OfferVault public transparency dashboard: anonymised offer outcomes, verification rates and fraud statistics for India.">
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#070b16">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
-  <title>Transparency Portal — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
-  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <title>Public Stats — OfferVault</title>
+  <link rel="stylesheet" href="../css/core.min.css?v=9226c767df">
+  <link rel="stylesheet" href="../css/theme.min.css?v=9226c767df" />
+  <script src="../js/min/display.min.js?v=9226c767df"></script>
 </head>
 <body>
+  <div class="ov-preloader" id="ov-preloader" aria-hidden="true"><span class="ov-preloader__bar"></span></div>
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
   <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
 
-  <nav class="navbar" role="navigation" aria-label="Main navigation">
+  <nav class="navbar" aria-label="Main navigation">
     <div class="navbar__inner">
-      <a href="../index.html" class="navbar__brand">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1B2A"/><path d="M16 6L26 11V21L16 26L6 21V11L16 6Z" stroke="#C9A84C" stroke-width="2" fill="none"/><path d="M14 16L15.5 17.5L18.5 14.5" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <span>OfferVault</span>
+      <a href="../index.html" class="navbar__logo">
+        <span class="navbar__logo-mark" aria-hidden="true">OV</span>
+        <span class="navbar__logo-text">OfferVault</span>
       </a>
-      <ul class="navbar__links" role="list">
-        <li><a href="verification.html" class="navbar__link">Verify</a></li>
-        <li><a href="transparency.html" class="navbar__link" aria-current="page">Transparency</a></li>
-        <li><a href="blacklist.html" class="navbar__link">Blacklist</a></li>
-        <li><a href="demo.html" class="navbar__link">Demo</a></li>
+
+      <button class="navbar__toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+        <span class="navbar__toggle-bar"></span>
+      </button>
+
+      <ul class="navbar__menu navbar__links" id="nav-menu">
+        <li><a href="verification.html" class="navbar__link" title="Verify an ORN, fingerprint or offer text">Check an Offer</a></li>
+        <li><a href="agents.html" class="navbar__link" title="Offer Check, Fraud Triage and Help assistant">AI Agents</a></li>
+        <li><a href="blacklist.html" class="navbar__link" title="Companies confirmed for fake offers">Scam Alerts</a></li>
+        <li><a href="transparency.html" class="navbar__link active" title="Anonymised platform statistics" aria-current="page">Public Stats</a></li>
+        <li><a href="demo.html" class="navbar__link" title="One-click demo dashboards">Try Demo</a></li>
       </ul>
+
       <div class="navbar__actions">
-        <a href="login.html" class="btn btn-ghost btn--sm" id="nav-login">Login</a>
-        <a href="signup.html" class="btn btn-primary btn--sm">Sign Up</a>
+        <button id="theme-toggle" type="button" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode"><svg class="ico ico--sun ico-when-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ico ico--moon ico-when-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button id="font-size-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="A+ text size">A+</button>
+        <a href="login.html" class="btn btn--ghost btn--sm" id="nav-login">Sign In</a>
+        <a href="signup.html" class="btn btn--primary btn--sm">Get Started</a>
       </div>
     </div>
   </nav>
@@ -44,7 +56,7 @@
       <div class="container">
         <div class="page-hero__content">
           <div class="badge badge-success">Public Data</div>
-          <h1 id="transparency-title" class="page-hero__title">Transparency Portal</h1>
+          <h1 id="transparency-title" class="page-hero__title">Public Stats</h1>
           <p class="page-hero__desc">Anonymized, aggregate statistics about offers registered on OfferVault. No personal data is exposed. All figures reflect consented, pseudonymized records per DPDP Selective Disclosure and ISO/IEC 27701.</p>
         </div>
       </div>
@@ -129,12 +141,12 @@
         <h2 id="framework-heading" class="section-card__title">Compliance Frameworks</h2>
         <div class="framework-grid">
           <div class="framework-card">
-            <div class="framework-card__icon" aria-hidden="true">🔐</div>
+            <div class="framework-card__icon" aria-hidden="true"><svg class="ico ico--key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
             <h3>DPDP Consent &amp; DigiLocker Model</h3>
             <p>Selective Disclosure — candidates share salary bands not exact CTC; inspired by DigiLocker consent sharing.</p>
           </div>
           <div class="framework-card">
-            <div class="framework-card__icon" aria-hidden="true">🔎</div>
+            <div class="framework-card__icon" aria-hidden="true"><svg class="ico ico--search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
             <h3>Fake-Offer Gap Detection</h3>
             <p>Informal offer vs. written terms gap detection — LONG_PROBATION, JOINING_BONUS_CLAWBACK, and more.</p>
           </div>
@@ -144,7 +156,7 @@
             <p>ORN Registration Number — ORN-YYYY-COMP-XXXX-XXXX format modeled on India's GST Invoice Reference Number.</p>
           </div>
           <div class="framework-card">
-            <div class="framework-card__icon" aria-hidden="true">🔒</div>
+            <div class="framework-card__icon" aria-hidden="true"><svg class="ico ico--lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
             <h3>ISO/IEC 27701</h3>
             <p>Privacy Information Management — data minimization, consent controls, audit trails, and right to erasure.</p>
           </div>
@@ -158,9 +170,10 @@
     <div class="container footer__inner">
       <nav class="footer__nav" aria-label="Footer">
         <a href="privacy.html">Privacy &amp; Data (DPDP)</a>
-        <a href="transparency.html">Transparency</a>
-        <a href="blacklist.html">Blacklist &amp; Appeals</a>
-        <a href="verification.html">Verify an Offer</a>
+        <a href="transparency.html">Public Stats</a>
+        <a href="blacklist.html">Scam Alerts &amp; Appeals</a>
+        <a href="verification.html">Check an Offer</a>
+        <a href="agents.html">AI Agents</a>
         <a href="demo.html">Live Demo</a>
         <a href="https://github.com/G-Jayakiruthika/OfferVault" rel="noopener">GitHub</a>
       </nav>
@@ -174,13 +187,16 @@
     </div>
   </footer>
 
-  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/verification.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/api.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/pages/transparency.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
+  <script defer src="../js/min/state.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/auth.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/verification.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/ui.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/accessibility.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/api.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/pages/transparency.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/nav.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/agents.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/chatbot.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/reveal.min.js?v=9226c767df"></script>
 </body>
 </html>

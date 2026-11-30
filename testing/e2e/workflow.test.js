@@ -231,6 +231,56 @@ describe('UI helpers (busy state, render cache, hash memo)', async () => {
   assert('memoised SHA-256 is correct and stable', r.h1 === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' && r.same);
 });
 
+describe('v6 UX: menus, agents page, help chatbot, automatic scanners', async () => {
+  await go('/index.html');
+  await page.evaluate(() => { window.OfferVaultState.reset(); window.OfferVaultState.set('currentUser', null); });
+  await go('/index.html');
+  const labels = await page.$$eval('#nav-menu a', a => a.map(x => x.textContent.trim()));
+  assert('top menu uses plain-language labels', ['Check an Offer', 'AI Agents', 'Scam Alerts', 'Public Stats', 'Try Demo'].every(l => labels.includes(l)), labels.join('|'));
+  assert('preloader is removed once the page is ready', await page.$('#ov-preloader') === null);
+  assert('theme toggle uses SVG icons, not emoji', await page.$('#theme-toggle svg.ico') !== null && !/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(await page.textContent('#theme-toggle')));
+
+  await go('/pages/agents.html');
+  await page.waitForSelector('#fraud-triage-output .agent-card', { timeout: 5000 });
+  assert('agents page ranks the fraud queue automatically', (await page.$$('#fraud-triage-output .agent-card')).length > 0);
+  await page.fill('#agent-orn', 'orn-2024-fake-0099-zz0z');
+  await page.waitForSelector('#offer-check-output .agent-card', { timeout: 5000 });
+  const verdict = await page.textContent('#offer-check-output');
+  assert('Offer Check Agent runs automatically on a complete ORN (no button)', /high|risk|scam|blacklist/i.test(verdict), verdict.slice(0, 120));
+
+  await page.click('.ov-help__fab');
+  await page.fill('#ov-help-input', 'they are asking me to pay a registration fee');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  const bot = await page.$$eval('.ov-help__msg', m => m.map(x => x.textContent).join(' '));
+  assert('help assistant answers a fee-scam question from its knowledge base', /fee/i.test(bot) && /(never|scam|report)/i.test(bot));
+  await page.fill('#ov-help-input', 'check ORN-2024-TECH-0001-XJ7K');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  const bot2 = await page.$$eval('.ov-help__msg', m => m[m.length - 1].textContent);
+  assert('help assistant runs the Offer Check Agent on a pasted ORN', /ORN-2024-TECH-0001-XJ7K/.test(bot2), bot2.slice(0, 120));
+  await page.keyboard.press('Escape');
+
+  await go('/pages/verification.html');
+  await page.fill('#orn-input', 'ORN-2024-TECH-0001-XJ7K');
+  await page.waitForFunction(() => /TechCorp/.test(document.getElementById('orn-result').textContent), null, { timeout: 5000 }).catch(() => {});
+  assert('ORN lookup runs automatically once the number is complete', /ORN Verified[\s\S]*TechCorp/.test(await page.textContent('#orn-result')));
+  await page.evaluate(() => window.OfferVaultUI.toast('Please paste some text first.', 'error', 60000));
+  await page.click('.toast__close');
+  await page.waitForTimeout(400);
+  assert('toast close (×) removes the toast', (await page.$$('.toast')).length === 0);
+
+  await demoLogin('candidate');
+  await page.click('.sidebar a[href="#consent"]');
+  await page.waitForTimeout(900);
+  const active = await page.$eval('.sidebar a[href="#consent"]', a => a.classList.contains('sidebar__link--active') && a.getAttribute('aria-current') === 'location');
+  assert('dashboard sidebar link scrolls to and highlights its section', active);
+  await go('/pages/blacklist.html');
+  const back = await page.$('.back-bar a[href*="candidate/dashboard.html"]');
+  assert('public pages show a "Back to my dashboard" bar when signed in', back !== null);
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+});
+
 describe('Console', async () => {
   assert('no console / runtime errors during the whole journey', errors.length === 0, errors.slice(0, 5).join(' ; '));
 });

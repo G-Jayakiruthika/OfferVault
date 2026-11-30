@@ -36,7 +36,7 @@
   function syncControls() {
     const theme = resolveTheme();
     document.querySelectorAll('#theme-toggle').forEach(function (b) {
-      b.textContent = theme === 'dark' ? '☀️' : '🌙';
+      b.setAttribute('data-mode', theme);
       b.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       b.title = b.getAttribute('aria-label');
     });

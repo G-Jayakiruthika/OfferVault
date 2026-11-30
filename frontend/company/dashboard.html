@@ -4,19 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="OfferVault company portal: offer pipeline, SHA-256 fingerprints and audit log.">
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#070b16">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Company Dashboard — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
-  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
-  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=9226c767df">
+  <link rel="stylesheet" href="../css/theme.min.css?v=9226c767df" />
+  <script src="../js/min/display.min.js?v=9226c767df"></script>
 </head>
 <body>
+  <div class="ov-preloader" id="ov-preloader" aria-hidden="true"><span class="ov-preloader__bar"></span></div>
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
   <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
 
@@ -30,9 +31,9 @@
     <div class="settings-panel__body">
       <section class="settings-section" aria-labelledby="theme-h"><h3 id="theme-h" class="settings-section__title">Theme</h3>
         <div class="theme-switcher" role="group" aria-label="Choose theme">
-          <button class="theme-btn" data-theme="light" aria-pressed="false">☀️ Light</button>
-          <button class="theme-btn" data-theme="dark" aria-pressed="false">🌙 Dark</button>
-          <button class="theme-btn" data-theme="system" aria-pressed="false">🖥 System</button>
+          <button class="theme-btn" data-theme="light" aria-pressed="false"><svg class="ico ico--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> Light</button>
+          <button class="theme-btn" data-theme="dark" aria-pressed="false"><svg class="ico ico--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Dark</button>
+          <button class="theme-btn" data-theme="system" aria-pressed="false"><svg class="ico ico--monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg> System</button>
         </div>
       </section>
       <section class="settings-section" aria-labelledby="font-h"><h3 id="font-h" class="settings-section__title">Font Size</h3>
@@ -80,11 +81,11 @@
         </a></li>
         <li><a href="../pages/blacklist.html" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M15 9L9 15M9 9l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Blacklist Registry
+          Scam Alerts
         </a></li>
         <li><a href="../pages/transparency.html" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
-          Transparency Portal
+          Public Stats
         </a></li>
         <li><a href="../pages/privacy.html" class="sidebar__link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 7v5c0 4.97 3.4 9.63 8 11 4.6-1.37 8-6.03 8-11V7L12 2z" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -190,14 +191,17 @@
     </main>
   </div>
 
-  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/verification.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/consent.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/api.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/pages/company-dashboard.min.js?v=e61d4cf94f"></script>
-  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
+  <script defer src="../js/min/state.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/auth.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/verification.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/consent.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/ui.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/accessibility.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/api.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/pages/company-dashboard.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/nav.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/agents.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/chatbot.min.js?v=9226c767df"></script>
+  <script defer src="../js/min/reveal.min.js?v=9226c767df"></script>
 </body>
 </html>

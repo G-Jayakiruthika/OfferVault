@@ -234,4 +234,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   });
+
+  /* ── Automatic mode: no button needed ─────────────────────────── */
+  const ORN_RE = /^ORN-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  const ornInput = document.getElementById('orn-input');
+  const ornForm = document.getElementById('orn-form');
+  let lastOrn = '';
+  /** Verify as soon as a complete ORN has been typed or pasted. */
+  const checkOrnNow = () => {
+    const v = ornInput.value.toUpperCase().replace(/\s+/g, '');
+    if (v !== ornInput.value) ornInput.value = v;
+    if (ORN_RE.test(v) && v !== lastOrn) { lastOrn = v; ornForm.requestSubmit(); }
+  };
+  window.OfferVaultUI.autoRun(ornInput, checkOrnNow, 250);
+  const ornFromUrl = new URLSearchParams(location.search).get('orn');
+  if (ornFromUrl) { ornInput.value = ornFromUrl; checkOrnNow(); }
+
+  // Fingerprint + risk scan start by themselves once there is enough text
+  window.OfferVaultUI.autoRun(document.getElementById('fp-text'), text => {
+    if (text.trim().length >= 30) document.getElementById('text-fp-btn').click();
+  }, 600);
+  window.OfferVaultUI.autoRun(document.getElementById('naitei-scan-text'), text => {
+    if (text.trim().length >= 30) document.getElementById('naitei-scan-btn').click();
+  }, 600);
 });

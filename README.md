@@ -2,7 +2,7 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-510%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-548%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
@@ -37,7 +37,7 @@ OfferVault gives every offer letter an **ORN (Offer Registration Number)**, mode
 | **HR** | Issue offers with a live **fake-offer risk pre-scan**, automatic ORN + fingerprint, duplicate blocking, pipeline tracking |
 | **Company** | Company-wide pipeline across all lifecycle stages, SHA-256 column, audit log, can **appeal** a blacklist listing with evidence |
 | **Admin** | User management, fraud-report review queue, blacklist decisions, **appeals queue**, system audit log |
-| **Public (no login)** | ORN lookup, file fingerprint check, risk scanner, **Transparency dashboard**, **public blacklist** |
+| **Public (no login)** | **Check an Offer** (ORN lookup, file fingerprint, risk scanner), **AI Agents** page, **Scam Alerts** (public blacklist + appeals), **Public Stats** (transparency dashboard), **Try Demo** |
 
 ## 3. Demo credentials
 Every demo account uses the password **`demo123`**. On the [Live Demo page](https://offervault-theta.vercel.app/pages/demo.html) every account also has a one-click **Sign in** button.
@@ -58,6 +58,14 @@ Every demo account uses the password **`demo123`**. On the [Live Demo page](http
 **Sample data:** 10 users, 9 offers covering every stage (offered, accepted, pre-joining, joined, delayed, declined, revoked and one fake), consent requests, lifecycle timelines, 4 fraud reports (strong and weak evidence), 2 blacklisted companies, 1 appeal and a full audit trail. ORNs `ORN-2024-TECH-0001-XJ7K` and `ORN-2026-TECH-0087-RV2L` are genuine; `ORN-2024-FAKE-0099-ZZ0Z` belongs to a blacklisted issuer. **Settings → Reset Demo Data** restores everything.
 
 You can also create your own Candidate, HR or Company account on **Sign Up**. Admin accounts cannot be self-registered.
+
+### What's new in the final version
+- **Plain-language menus:** *Check an Offer · AI Agents · Scam Alerts · Public Stats · Try Demo* (were Verify / Transparency / Blacklist / Demo).
+- **AI Agents page** (`pages/agents.html`) — the agents are now visible to everyone: type or paste an ORN and the Offer Check Agent runs by itself; the Fraud Triage Agent ranks the demo queue on load.
+- **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 26 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
+- **Automatic scanners** — ORN lookup, fingerprinting, the risk scanner, HR pre-scan and Scam Alerts search run as you type or paste; no extra button clicks.
+- **Dashboard navigation** — sidebar links scroll to and highlight their section (scroll-spy), and public pages show a *Back to my dashboard* bar when you are signed in.
+- **New identity** — "Ink, Saffron & Jade" palette for dark and light mode (button gradients keep ≥ 4.5:1 contrast), Sora + Plus Jakarta Sans type, custom SVG icons (Lucide-style, ISC) instead of emoji, a custom desktop cursor and a slim top-bar preloader that never hides content.
 
 ### Agents
 Two explainable, rule-based agents (`frontend/js/agents.js`) run entirely in the browser. They need no API keys and give the same answer every time, and **a person always makes the final decision**.
@@ -154,18 +162,19 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 510 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 548 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
 | Unit — verification, consent, state (frontend) | `testing/unit/{verification,consent,state}.test.js` | 81 |
 | Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
 | Unit — Offer Check + Fraud Triage agents | `testing/unit/agents.test.js` | 15 |
+| Unit — Help assistant retrieval + ORN answers | `testing/unit/chatbot.test.js` | 13 |
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
 | Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 66 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 44 |
-| Accessibility — axe-core WCAG 2.1 A/AA on 12 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 170 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar | `testing/e2e/workflow.test.js` | 55 |
+| Accessibility — axe-core WCAG 2.1 A/AA on 13 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 184 |
 
 **Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.
 

@@ -29,30 +29,3 @@
   // Safety net: never leave content hidden
   setTimeout(revealAll, 1500);
 })();
-
-/* Mobile menu for pages whose navbar has no toggle button (index.html wires its own). */
-(function () {
-  'use strict';
-  function init() {
-    const links = document.querySelector('.navbar__links');
-    const inner = document.querySelector('.navbar__inner');
-    if (!links || !inner || document.getElementById('nav-toggle')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'navbar__toggle';
-    btn.setAttribute('aria-label', 'Toggle navigation menu');
-    btn.setAttribute('aria-expanded', 'false');
-    for (let i = 0; i < 3; i++) {
-      const bar = document.createElement('span');
-      bar.className = 'navbar__toggle-bar';
-      btn.appendChild(bar);
-    }
-    btn.addEventListener('click', function () {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      links.classList.toggle('navbar__menu--open', open);
-    });
-    inner.appendChild(btn);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
