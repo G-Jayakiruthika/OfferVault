@@ -49,7 +49,7 @@ Every demo account uses the password **`demo123`**. On the [Live Demo page](http
 | Candidate | Rahul Verma | `rahul@demo.com` | Joined — full lifecycle timeline |
 | Candidate | Sneha Iyer | `sneha@demo.com` | One revoked offer (reason recorded) · one delayed joining |
 | Candidate | Karthik Raja | `karthik@demo.com` | New offer with a long-probation flag |
-| HR | Priya Mehra (TechCorp India Ltd) | `hr@demo.com` | 5 offers across every stage · issue + risk pre-scan |
+| HR | Priya Mehra (TechCorp India Ltd) | `hr@demo.com` | 4 offers (accepted, pre-joining, joined, revoked) · issue + risk pre-scan |
 | HR | Vikram Rao (Nimbus Analytics Pvt Ltd) | `hr2@demo.com` | 3 offers at a second company |
 | Company | TechCorp India | `company@demo.com` | Pipeline tabs, SHA-256 fingerprints, audit log |
 | Company | Nimbus Analytics | `company2@demo.com` | Second company pipeline |
