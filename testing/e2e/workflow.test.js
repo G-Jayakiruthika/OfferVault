@@ -272,8 +272,11 @@ describe('v6 UX: menus, agents page, help chatbot, automatic scanners', async ()
 
   await demoLogin('candidate');
   await page.click('.sidebar a[href="#consent"]');
-  await page.waitForTimeout(900);
-  const active = await page.$eval('.sidebar a[href="#consent"]', a => a.classList.contains('sidebar__link--active') && a.getAttribute('aria-current') === 'location');
+  const active = await page.waitForFunction(() => {
+    const a = document.querySelector('.sidebar a[href="#consent"]');
+    const top = document.getElementById('consent').getBoundingClientRect().top;
+    return a.classList.contains('sidebar__link--active') && a.getAttribute('aria-current') === 'location' && top < window.innerHeight / 2;
+  }, null, { timeout: 5000 }).then(() => true, () => false);
   assert('dashboard sidebar link scrolls to and highlights its section', active);
   await go('/pages/blacklist.html');
   const back = await page.$('.back-bar a[href*="candidate/dashboard.html"]');

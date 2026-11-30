@@ -53,8 +53,10 @@
     const inPage = links.filter(a => (a.getAttribute('href') || '').startsWith('#'));
     const targets = inPage.map(a => [a, document.querySelector(a.getAttribute('href'))]).filter(([, s]) => s);
 
+    let spyPausedUntil = 0; // keep the clicked link highlighted while the smooth scroll runs
     targets.forEach(([a, section]) => a.addEventListener('click', e => {
       e.preventDefault();
+      spyPausedUntil = Date.now() + 1200;
       setActive(links, a);
       history.replaceState(null, '', a.getAttribute('href'));
       goTo(section);
@@ -74,6 +76,7 @@
       const visible = new Map();
       const io = new IntersectionObserver(entries => {
         entries.forEach(en => visible.set(en.target, en.isIntersecting ? en.intersectionRatio : 0));
+        if (Date.now() < spyPausedUntil) return;
         const best = targets.filter(([, s]) => visible.get(s) > 0)
           .sort((x, y) => x[1].getBoundingClientRect().top - y[1].getBoundingClientRect().top)[0];
         if (best) setActive(links, best[0]);
