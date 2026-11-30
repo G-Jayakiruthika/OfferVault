@@ -90,7 +90,7 @@ function initThreeJS() {
   /* Octahedron — shield metaphor */
   const geo  = new THREE.OctahedronGeometry(0.85, 0);
   const mat  = new THREE.MeshStandardMaterial({
-    color      : 0xfb923c,
+    color      : 0x3b82f6,
     metalness  : 0.6,
     roughness  : 0.3,
     wireframe  : false,
@@ -102,14 +102,14 @@ function initThreeJS() {
   scene.add(mesh);
 
   /* Wireframe overlay */
-  const wireMat  = new THREE.MeshBasicMaterial({ color: 0xfb923c, wireframe: true, transparent: true, opacity: 0.2 });
+  const wireMat  = new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true, transparent: true, opacity: 0.2 });
   const wireMesh = new THREE.Mesh(geo, wireMat);
   wireMesh.scale.setScalar(1.38);
   scene.add(wireMesh);
 
   /* Orbital ring */
   const ringGeo = new THREE.TorusGeometry(1.4, 0.015, 8, 80);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.5 });
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.5 });
   const ring    = new THREE.Mesh(ringGeo, ringMat);
   ring.rotation.x = Math.PI / 3;
   scene.add(ring);
@@ -122,17 +122,17 @@ function initThreeJS() {
     pPositions[i] = (Math.random() - 0.5) * 10;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-  const pMat  = new THREE.PointsMaterial({ color: 0xfb923c, size: 0.025, transparent: true, opacity: 0.5 });
+  const pMat  = new THREE.PointsMaterial({ color: 0x3b82f6, size: 0.025, transparent: true, opacity: 0.5 });
   const stars = new THREE.Points(pGeo, pMat);
   scene.add(stars);
 
   /* Lighting */
   const ambient = new THREE.AmbientLight(0xffffff, 0.4);
   scene.add(ambient);
-  const point = new THREE.PointLight(0xfb923c, 2, 10);
+  const point = new THREE.PointLight(0x3b82f6, 2, 10);
   point.position.set(2, 2, 2);
   scene.add(point);
-  const point2 = new THREE.PointLight(0x2dd4bf, 1.5, 10);
+  const point2 = new THREE.PointLight(0x34d399, 1.5, 10);
   point2.position.set(-2, -2, 2);
   scene.add(point2);
 

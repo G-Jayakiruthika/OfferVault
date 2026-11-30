@@ -365,7 +365,7 @@
 .badge-accepted  { background: var(--color-success-bg); color: var(--color-success); }
 .badge-declined  { background: var(--color-error-bg);   color: var(--color-error); }
 .badge-withdrawn { background: var(--color-warning-bg); color: var(--color-warning); }
-.badge-joined    { background: rgba(79, 70, 229,0.12);   color: #4f46e5; }
+.badge-joined    { background: rgba(79, 70, 229,0.12);   color: #2563eb; }
 .badge-pending   { background: var(--color-warning-bg); color: var(--color-warning); }
 .badge-verified  { background: var(--color-success-bg); color: var(--color-success); }
 .badge-rejected  { background: var(--color-error-bg);   color: var(--color-error); }

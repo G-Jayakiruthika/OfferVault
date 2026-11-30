@@ -65,7 +65,7 @@ You can also create your own Candidate, HR or Company account on **Sign Up**. Ad
 - **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 26 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
 - **Automatic scanners** — ORN lookup, fingerprinting, the risk scanner, HR pre-scan and Scam Alerts search run as you type or paste; no extra button clicks.
 - **Dashboard navigation** — sidebar links scroll to and highlight their section (scroll-spy), and public pages show a *Back to my dashboard* bar when you are signed in.
-- **New identity** — "Ink, Saffron & Jade" palette for dark and light mode (button gradients keep ≥ 4.5:1 contrast), Sora + Plus Jakarta Sans type, custom SVG icons (Lucide-style, ISC) instead of emoji, a custom desktop cursor and a slim top-bar preloader that never hides content.
+- **New identity** — a "Trust Blue & Verified Green" palette for dark and light mode (blue for trust, green for verified, amber for the main call to action; every text colour passes WCAG AA), Sora + Plus Jakarta Sans type, [Phosphor](https://phosphoricons.com) duotone icons (MIT) instead of emoji, a custom desktop cursor and a slim top-bar preloader that never hides content.
 
 ### Agents
 Two explainable, rule-based agents (`frontend/js/agents.js`) run entirely in the browser. They need no API keys and give the same answer every time, and **a person always makes the final decision**.
