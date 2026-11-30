@@ -12,10 +12,10 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="Try OfferVault with ready-made demo data. Open any role dashboard in one click, follow the guided walkthrough, or watch the demo video.">
   <title>Live Demo — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=1aead90595">
-  <link rel="stylesheet" href="../css/theme.min.css?v=1aead90595" />
-  <link rel="stylesheet" href="../css/pages/demo.min.css?v=1aead90595">
-  <script src="../js/min/display.min.js?v=1aead90595"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
+  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
+  <link rel="stylesheet" href="../css/pages/demo.min.css?v=e61d4cf94f">
+  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
@@ -45,7 +45,7 @@
     <!-- Intro -->
     <section class="demo-hero" data-reveal>
       <span class="demo-note">✅ No signup needed · ready-made sample data · nothing leaves your browser</span>
-      <h1>See OfferVault working, <span class="accent" style="background:var(--ov-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;">live</span></h1>
+      <h1>See OfferVault working, <span class="accent u-gradient-text">live</span></h1>
       <p>Open any dashboard with one click, follow the 5-step story of an offer letter from issue to verification, then create your own account when you are ready.</p>
       <div class="demo-hero__actions">
         <a href="#roles" class="btn btn--gold btn--lg">Open a dashboard ↓</a>
@@ -87,6 +87,69 @@
           <span class="role-tile__cred">admin@demo.com · demo123</span>
           <span class="role-tile__cta">Open admin dashboard →</span>
         </button>
+      </div>
+    </section>
+
+    <!-- All demo accounts -->
+    <section id="accounts" aria-labelledby="accounts-h">
+      <h2 id="accounts-h" class="demo-h2">All demo accounts</h2>
+      <p class="demo-sub">Every account uses the password <code>demo123</code>. Each one has its own realistic data, so you can follow different stories.</p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Demo accounts">
+        <table class="data-table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Email</th><th scope="col">What you will see</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Arjun Sharma</th><td><span class="badge badge-candidate">Candidate</span></td>
+              <td><code>candidate@demo.com</code></td><td>2 offers · pending consent request from TechCorp</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="candidate" data-demo-email="candidate@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Meera Nair</th><td><span class="badge badge-candidate">Candidate</span></td>
+              <td><code>meera@demo.com</code></td><td>Pre-joining at TechCorp · declined Nimbus · reported a fraud</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="candidate" data-demo-email="meera@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Rahul Verma</th><td><span class="badge badge-candidate">Candidate</span></td>
+              <td><code>rahul@demo.com</code></td><td>Joined TechCorp — full lifecycle timeline</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="candidate" data-demo-email="rahul@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Sneha Iyer</th><td><span class="badge badge-candidate">Candidate</span></td>
+              <td><code>sneha@demo.com</code></td><td>One revoked offer (with reason) · one delayed joining</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="candidate" data-demo-email="sneha@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Karthik Raja</th><td><span class="badge badge-candidate">Candidate</span></td>
+              <td><code>karthik@demo.com</code></td><td>New offer with a long-probation risk flag</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="candidate" data-demo-email="karthik@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Priya Mehra</th><td><span class="badge badge-hr">HR</span></td>
+              <td><code>hr@demo.com</code></td><td>TechCorp India Ltd — 5 offers across every stage</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="hr" data-demo-email="hr@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Vikram Rao</th><td><span class="badge badge-hr">HR</span></td>
+              <td><code>hr2@demo.com</code></td><td>Nimbus Analytics Pvt Ltd — 3 offers</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="hr" data-demo-email="hr2@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">TechCorp India</th><td><span class="badge badge-company">Company</span></td>
+              <td><code>company@demo.com</code></td><td>Company pipeline, SHA-256 fingerprints, audit log</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="company" data-demo-email="company@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Nimbus Analytics</th><td><span class="badge badge-company">Company</span></td>
+              <td><code>company2@demo.com</code></td><td>Second company — appeal-ready company account</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="company" data-demo-email="company2@demo.com">Sign in</button></td>
+            </tr>
+            <tr>
+              <th scope="row">Admin User</th><td><span class="badge badge-admin">Admin</span></td>
+              <td><code>admin@demo.com</code></td><td>2 pending fraud reports + 1 pending appeal to decide</td>
+              <td><button class="btn btn-primary btn--sm" type="button" data-demo-role="admin" data-demo-email="admin@demo.com">Sign in</button></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -180,11 +243,11 @@
     </div>
   </footer>
 
-  <script src="../js/min/state.min.js?v=1aead90595"></script>
-  <script src="../js/min/accessibility.min.js?v=1aead90595"></script>
-  <script src="../js/min/ui.min.js?v=1aead90595"></script>
-  <script src="../js/min/auth.min.js?v=1aead90595"></script>
-  <script src="../js/min/pages/demo.min.js?v=1aead90595"></script>
-  <script src="../js/min/reveal.min.js?v=1aead90595"></script>
+  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/pages/demo.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
 </body>
 </html>

@@ -12,10 +12,10 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <meta name="description" content="Create your OfferVault account — Offer Letter Trust & Verification Platform" />
   <title>Create Account — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=1aead90595">
-  <link rel="stylesheet" href="../css/pages/signup.min.css?v=1aead90595">
-  <link rel="stylesheet" href="../css/theme.min.css?v=1aead90595" />
-  <script src="../js/min/display.min.js?v=1aead90595"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
+  <link rel="stylesheet" href="../css/pages/signup.min.css?v=e61d4cf94f">
+  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
+  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
 </head>
 <body>
   <a href="#main-form" class="skip-to-content">Skip to sign-up form</a>
@@ -65,15 +65,15 @@
               Password
               <span class="form-label__required" aria-hidden="true">*</span>
             </label>
-            <div style="position:relative;">
-              <input id="password" name="password" type="password" class="form-input"
+            <div class="u-relative">
+              <input id="password" name="password" type="password" class="form-input u-pr-3"
                 placeholder="At least 12 characters"
                 autocomplete="new-password" required aria-required="true"
                 aria-describedby="pw-strength-label"
-                style="padding-right:3rem;" />
-              <button type="button" id="toggle-pw" class="btn btn--ghost btn--icon"
+                />
+              <button type="button" id="toggle-pw" class="btn btn--ghost btn--icon pw-toggle"
                 aria-label="Show password"
-                style="position:absolute;right:0;top:0;bottom:0;padding:0 0.75rem;background:none;border:none;">
+               >
                 <span aria-hidden="true" id="toggle-pw-icon">👁</span>
               </button>
             </div>
@@ -125,21 +125,21 @@
           </div>
 
           <!-- Company Name (shown for hr/company roles) -->
-          <div class="form-group" id="company-field" style="display:none;">
+          <div class="form-group" id="company-field" hidden>
             <label class="form-label" for="company-name">Company name</label>
             <input id="company-name" name="companyName" type="text" class="form-input"
               placeholder="Acme Corp" autocomplete="organization" />
           </div>
 
-          <button type="submit" class="btn btn--primary btn--full" id="signup-btn"
-            style="margin-top:var(--space-2);">
+          <button type="submit" class="btn btn--primary btn--full u-mt-sm" id="signup-btn"
+           >
             <span id="signup-btn-text">Create Account</span>
           </button>
         </form>
 
         <p class="terms-note">
           By creating an account you agree to our
-          <a href="./privacy.html" style="color:var(--brand-blue);">Privacy Policy</a>
+          <a class="u-link" href="./privacy.html">Privacy Policy</a>
           and consent to data processing under the DPDP Act 2023 and ISO 27701.
         </p>
 
@@ -147,7 +147,7 @@
           Already have an account?
           <a href="./login.html">Sign in</a>
         </p>
-        <p class="auth-link" style="margin-top:.6rem;">Just exploring? <a href="demo.html">Try the live demo first →</a></p>
+        <p class="auth-link u-mt-sm">Just exploring? <a href="demo.html">Try the live demo first →</a></p>
       </div>
     </section>
 
@@ -191,15 +191,15 @@
   <nav class="auth-footer-links" aria-label="Footer"><a href="privacy.html">Privacy &amp; Data</a> · <a href="demo.html">Live Demo</a> · <a href="verification.html">Verify an Offer</a></nav>
 
   <!-- Theme toggle -->
-  <button type="button" id="theme-toggle" class="btn btn--ghost btn--icon" aria-label="Toggle dark mode"
-    style="position:fixed;top:1rem;right:1rem;z-index:200;">🌙</button>
+  <button type="button" id="theme-toggle" class="btn btn--ghost btn--icon u-corner-fixed" aria-label="Toggle dark mode"
+   >🌙</button>
 
-  <script src="../js/min/state.min.js?v=1aead90595"></script>
-  <script src="../js/min/accessibility.min.js?v=1aead90595"></script>
-  <script src="../js/min/ui.min.js?v=1aead90595"></script>
-  <script src="../js/min/auth.min.js?v=1aead90595"></script>
+  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
 
-  <script src="../js/min/pages/signup.min.js?v=1aead90595"></script>
-  <script src="../js/min/reveal.min.js?v=1aead90595"></script>
+  <script src="../js/min/pages/signup.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
 </body>
 </html>

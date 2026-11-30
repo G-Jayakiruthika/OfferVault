@@ -2,7 +2,7 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-481%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-510%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
@@ -40,18 +40,32 @@ OfferVault gives every offer letter an **ORN (Offer Registration Number)**, mode
 | **Public (no login)** | ORN lookup, file fingerprint check, risk scanner, **Transparency dashboard**, **public blacklist** |
 
 ## 3. Demo credentials
-All demo accounts use the password **`demo123`**. You can also click a role on the [Live Demo page](https://offervault-theta.vercel.app/pages/demo.html) to sign in without typing.
+Every demo account uses the password **`demo123`**. On the [Live Demo page](https://offervault-theta.vercel.app/pages/demo.html) every account also has a one-click **Sign in** button.
 
-| Role | Email | Password |
-|---|---|---|
-| Candidate (Arjun Sharma) | `candidate@demo.com` | `demo123` |
-| HR (Priya Mehra, TechCorp India Ltd) | `hr@demo.com` | `demo123` |
-| Company (TechCorp India) | `company@demo.com` | `demo123` |
-| Admin | `admin@demo.com` | `demo123` |
+| Role | Name | Email | What judges will see |
+|---|---|---|---|
+| Candidate | Arjun Sharma | `candidate@demo.com` | 2 offers (one with risk flags) · a **pending consent request** · Offer Check Agent |
+| Candidate | Meera Nair | `meera@demo.com` | Pre-joining at TechCorp · declined Nimbus offer · filed a fraud report |
+| Candidate | Rahul Verma | `rahul@demo.com` | Joined — full lifecycle timeline |
+| Candidate | Sneha Iyer | `sneha@demo.com` | One revoked offer (reason recorded) · one delayed joining |
+| Candidate | Karthik Raja | `karthik@demo.com` | New offer with a long-probation flag |
+| HR | Priya Mehra (TechCorp India Ltd) | `hr@demo.com` | 5 offers across every stage · issue + risk pre-scan |
+| HR | Vikram Rao (Nimbus Analytics Pvt Ltd) | `hr2@demo.com` | 3 offers at a second company |
+| Company | TechCorp India | `company@demo.com` | Pipeline tabs, SHA-256 fingerprints, audit log |
+| Company | Nimbus Analytics | `company2@demo.com` | Second company pipeline |
+| Admin | Admin User | `admin@demo.com` | 2 pending fraud reports, 1 pending appeal, **Fraud Triage Agent**, audit log |
 
-**Sample data:** ORNs `ORN-2024-TECH-0001-XJ7K` and `ORN-2024-FINK-0017-MN3P` are genuine. `ORN-2024-FAKE-0099-ZZ0Z` belongs to a blacklisted issuer. **Settings → Reset Demo Data** restores the sample data.
+**Sample data:** 10 users, 9 offers covering every stage (offered, accepted, pre-joining, joined, delayed, declined, revoked and one fake), consent requests, lifecycle timelines, 4 fraud reports (strong and weak evidence), 2 blacklisted companies, 1 appeal and a full audit trail. ORNs `ORN-2024-TECH-0001-XJ7K` and `ORN-2026-TECH-0087-RV2L` are genuine; `ORN-2024-FAKE-0099-ZZ0Z` belongs to a blacklisted issuer. **Settings → Reset Demo Data** restores everything.
 
 You can also create your own Candidate, HR or Company account on **Sign Up**. Admin accounts cannot be self-registered.
+
+### Agents
+Two explainable, rule-based agents (`frontend/js/agents.js`) run entirely in the browser. They need no API keys and give the same answer every time, and **a person always makes the final decision**.
+
+| Agent | Where | What it does |
+|---|---|---|
+| **Offer Check Agent** | Candidate dashboard | For each offer: looks up the ORN in the registry → compares SHA-256 fingerprints for duplicates → checks the blacklist → reads the risk scan → verdict **Safe / Review / High risk** with reasons and a step-by-step trace |
+| **Fraud Triage Agent** | Admin dashboard | For each pending fraud report: measures the evidence → detects fee-scam language → checks the quoted ORN → counts earlier reports and blacklist status → ranks the queue and recommends **confirm / investigate / request evidence** |
 
 ## 4. PromptWars requirement coverage
 
@@ -70,6 +84,7 @@ You can also create your own Candidate, HR or Company account on **Sign Up**. Ad
 | Appeals | The company files an appeal with a statement + evidence → listing shows "Under appeal" → admin upholds (delists) or rejects. Every step is audited | ✅ |
 | ISO-aligned Data Privacy tab | `pages/privacy.html` — ISO/IEC 27701 PIMS overview, rights, consent controls, cookies, my data (linked from the footer) | ✅ |
 | Legal / consent / deletion controls | Consent required at sign-up; JSON data export; account erasure that pseudonymises offers so ORNs stay verifiable (DPDP Act 2023 §11–12) | ✅ |
+| Agents (explainable automation) | Offer Check Agent (candidate) and Fraud Triage Agent (admin); every result shows its reasons and steps, and a human decides | ✅ |
 | High-traffic / DB stability | Rate limits, bounded stores, memory guard, `/api/health`; load test: 2,000 concurrent verifications, 300 parallel issuances, 6,000 unique clients | ✅ |
 
 ## 5. Architecture
@@ -128,7 +143,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | **Brute force** | 10 login attempts/min/IP (429 + `Retry-After`); account lockout after 5 failures for 15 min (423); identical errors and timing for unknown user vs wrong password | Rate-limit + lockout tests |
 | **Rate limits** | Per-IP sliding window on every API (auth 10/min, fraud 20/min, offers 60/min, verify/blacklist 120/min); bucket memory guard | Load test: single-IP flood throttled at exactly 120 |
 | **CORS** | Explicit allow-list (no `*`) plus strict same-origin; disallowed origins → 403 | CORS tests |
-| **HTTPS / headers** | HSTS (2 years, preload), CSP with **no inline scripts** (`script-src 'self'` + one pinned CDN file loaded with **Subresource Integrity**), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `upgrade-insecure-requests`; CORP/COOP, X-Permitted-Cross-Domain-Policies, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP; API responses `Cache-Control: no-store` | Header tests (API + `vercel.json`) |
+| **HTTPS / headers** | HSTS (2 years, preload), CSP with **no inline scripts or styles** (`script-src 'self'`, `style-src 'self'` + one pinned CDN file loaded with **Subresource Integrity**), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `upgrade-insecure-requests`; CORP/COOP, X-Permitted-Cross-Domain-Policies, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP; API responses `Cache-Control: no-store` | Header tests (API + `vercel.json`) |
 | **SQLi** | No SQL is built from strings anywhere; all lookups are keyed by validated values. A future DB adapter must use parameterised queries | `store.js` scanned for SQL strings; SQLi payloads rejected by validators |
 | **XSS** | Strict allow-list validation (ORN regex, email, lengths); APIs return JSON only; UI renders user data with `textContent` (never `innerHTML`); CSP | XSS payload tests |
 | **Input / price validation** | CTC must be a positive number ≤ ₹10 crore; bonus ≤ CTC; probation 0–24; body ≤ 16 KB; JSON object only; `__proto__`/`constructor` keys rejected | Negative/huge/non-numeric CTC, oversized body, prototype-pollution tests |
@@ -139,21 +154,22 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 481 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 510 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
 | Unit — verification, consent, state (frontend) | `testing/unit/{verification,consent,state}.test.js` | 81 |
 | Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
+| Unit — Offer Check + Fraud Triage agents | `testing/unit/agents.test.js` | 15 |
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
-| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 64 |
+| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 66 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 34 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ | `testing/e2e/workflow.test.js` | 44 |
 | Accessibility — axe-core WCAG 2.1 A/AA on 12 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 170 |
 
 **Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.
 
-**Backend coverage (`npm run test:coverage`, c8):** 97.2% lines · 98.7% functions · 80.6% branches.
+**Backend coverage (`npm run test:coverage`, c8):** 97.3% lines · 98.7% functions · 80.8% branches.
 
 **Lighthouse 12 (mobile + desktop) on all 8 public pages:**
 - Accessibility **100**

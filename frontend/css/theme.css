@@ -1281,3 +1281,79 @@ html[data-theme="light"] input.form-input, html[data-theme="light"] .form-input 
   .auth-panel--brand .brand-tagline { margin-bottom: 0.25rem; }
   .auth-panel--brand .brand-steps { gap: 0.9rem; }
 }
+
+/* =====================================================
+   v5 — standard 4-column site footer (home page)
+   ===================================================== */
+.site-footer { padding: 3.5rem 1.5rem 1.75rem; }
+.site-footer .footer__inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 2.5rem; align-items: start;
+}
+.site-footer .footer__brand { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+.site-footer .footer__logo { margin: 0; }
+.site-footer .footer__tagline { margin: 0; max-width: 34ch; }
+.footer__cta { font-weight: 800; text-decoration: none; color: var(--ov-cyan); }
+.footer__cta:hover, .footer__cta:focus-visible { text-decoration: underline; }
+.site-footer .footer__heading { font-size: 0.8rem; margin: 0 0 1rem; }
+.site-footer .footer__links { gap: 0.7rem; }
+.site-footer .footer__links a { display: inline-block; padding: 0.1rem 0; }
+.site-footer .footer__bottom {
+  max-width: 1200px; margin: 2.5rem auto 0; padding-top: 1.5rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+@media (max-width: 900px) {
+  .site-footer .footer__inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-footer .footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .site-footer .footer__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .site-footer .footer__bottom { flex-direction: column; align-items: flex-start; }
+}
+html[data-theme="light"] .footer__cta { color: #0e7490; }
+
+/* lifecycle status badges (both themes) */
+.badge-offered, .badge-pre-joining, .badge-pre_joining { color: #a5f3fc; background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.45); }
+.badge-delayed { color: #fde68a; background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.45); }
+.badge-revoked, .badge-declined, .badge-rejected { color: #fecdd3; background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); }
+html[data-theme="light"] .badge-offered, html[data-theme="light"] .badge-pre-joining, html[data-theme="light"] .badge-pre_joining { color: #155e75; background: rgba(8, 145, 178, 0.12); border-color: rgba(8, 145, 178, 0.5); }
+html[data-theme="light"] .badge-delayed { color: #78350f; background: rgba(217, 119, 6, 0.15); border-color: rgba(217, 119, 6, 0.55); }
+html[data-theme="light"] .badge-revoked, html[data-theme="light"] .badge-declined, html[data-theme="light"] .badge-rejected { color: #881337; background: rgba(225, 29, 72, 0.11); border-color: rgba(225, 29, 72, 0.5); }
+
+/* agents */
+.agent-panel .btn { margin: 0.25rem 0 1rem; }
+.agent-output { display: grid; gap: 1rem; }
+.agent-status { color: var(--text-secondary); font-style: italic; margin: 0; }
+.agent-card { border: 1px solid var(--border-color); border-radius: 16px; padding: 1.1rem 1.25rem; background: rgba(255, 255, 255, 0.04); }
+.agent-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.agent-card__title { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.agent-card__action { margin: 0.6rem 0 0; font-weight: 700; }
+.agent-card__reasons { margin: 0.6rem 0 0.4rem; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--text-secondary); }
+.agent-card__trace summary { cursor: pointer; font-weight: 700; color: var(--text-secondary); padding: 0.3rem 0; }
+.agent-card__trace ol { margin: 0.4rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--text-muted); }
+html[data-theme="light"] .agent-card { background: #ffffff; }
+
+/* =====================================================
+   Utilities (replace inline style="" so CSP can forbid inline styles)
+   ===================================================== */
+.u-mt-sm { margin-top: 0.6rem !important; }
+.u-mt-1 { margin-top: 1rem !important; }
+.u-mt-15 { margin-top: 1.5rem !important; }
+.u-mt-2 { margin-top: 2rem !important; }
+.u-mt-3 { margin-top: 3rem !important; }
+.u-mb-3 { margin-bottom: var(--space-3) !important; }
+.u-mb-4 { margin-bottom: var(--space-4) !important; }
+.u-py-3 { padding-top: 3rem !important; padding-bottom: 3rem !important; }
+.u-pr-3 { padding-right: 3rem !important; }
+.u-center { text-align: center !important; }
+.u-center-block { text-align: center !important; margin: 0 auto !important; }
+.u-relative { position: relative !important; }
+.u-corner-fixed { position: fixed !important; top: 1rem; right: 1rem; z-index: 200; }
+.u-link { color: var(--brand-blue); }
+.u-danger { color: var(--danger) !important; }
+.u-border-danger { border: 1px solid var(--danger) !important; }
+.u-list-indent { margin-top: 0.5rem; padding-left: 1.5rem; }
+.u-gradient-text { background: var(--ov-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.pw-toggle { position: absolute !important; right: 0; top: 0; bottom: 0; padding: 0 0.75rem; background: none !important; border: none !important; }

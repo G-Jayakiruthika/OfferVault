@@ -156,6 +156,9 @@ describe('Browser hardening (static)', async () => {
   const csps = v.routes.map(r => r.headers && r.headers['Content-Security-Policy']).filter(Boolean);
   const scriptSrc = csps.map(c => (c.match(/script-src ([^;]+)/) || [])[1] || '');
   assert('CSP script-src forbids inline scripts and eval', scriptSrc.every(sv => !/unsafe-inline|unsafe-eval/.test(sv)));
+  assert('CSP style-src forbids inline styles', csps.every(c => /style-src [^;]*/.test(c) && !/style-src [^;]*unsafe-inline/.test(c)));
+  const styleAttrs = html.filter(([, t]) => /\sstyle\s*=\s*["']/i.test(t) || /<style[\s>]/i.test(t)).map(([p]) => p);
+  assert('no inline style attributes or <style> blocks', styleAttrs.length === 0, styleAttrs.join(','));
   assert('CSP pins the only third-party script to an exact URL', scriptSrc.every(sv => !/\*|https:\/\/cdnjs\.cloudflare\.com(?:\s|$)/.test(sv)));
   assert("CSP has object-src 'none', base-uri 'none', frame-ancestors 'none'", csps.every(c => /object-src 'none'/.test(c) && /frame-ancestors 'none'/.test(c)));
   const loader = fs.readFileSync(path.join(front, 'js/pages/index.js'), 'utf8');

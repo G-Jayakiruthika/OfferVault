@@ -53,7 +53,7 @@ function init() {
   roleInputs.forEach(r => {
     r.addEventListener('change', () => {
       const needsCompany = ['hr', 'company', 'admin'].includes(r.value);
-      companyField.style.display = needsCompany ? 'block' : 'none';
+      companyField.hidden = !needsCompany;
       companyInput.required = needsCompany;
     });
   });

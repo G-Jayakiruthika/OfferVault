@@ -26,6 +26,13 @@ const DEFAULT_TIMEOUT = 6_000; // fail fast → local demo fallback, UI never ha
  * @returns {Promise<{ data: any, ok: boolean, status: number }>}
  */
 async function apiFetch(path, options = {}, timeout = DEFAULT_TIMEOUT) {
+  // Protected endpoints need a server session token. The browser demo has none, so skip the
+  // round-trip (no 401 noise, instant response) and let the caller use the local demo store.
+  const sessionUser = window.OfferVaultState?.get('currentUser');
+  if (!path.startsWith('/auth') && !sessionUser?.token) {
+    return { data: null, ok: false, status: 0, isDemoFallback: true };
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
 

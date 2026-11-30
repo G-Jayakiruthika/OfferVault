@@ -132,6 +132,40 @@ describe('Admin confirms fraud → blacklist → company appeal → admin uphold
   assert('appeal decisions recorded in audit log', audit.includes('APPEAL_FILED') && audit.includes('APPEAL_UPHELD'));
 });
 
+describe('Agents (Offer Check + Fraud Triage)', async () => {
+  await demoLogin('candidate');
+  await page.click('#offer-agent [data-agent-run]');
+  await page.waitForSelector('#offer-agent .agent-card');
+  const cards = await page.$$eval('#offer-agent .agent-card', cs => cs.map(c => c.textContent));
+  assert('Offer Check Agent reviews every candidate offer', cards.length >= 2, String(cards.length));
+  assert('agent gives a verdict with score and reasons', cards.every(t => /(Safe|Review|High risk) · \d+\/100/.test(t)));
+  assert('agent shows its step-by-step trace', (await page.$$('#offer-agent .agent-card__trace li')).length >= 5);
+  await demoLogin('admin');
+  await page.click('#triage-agent [data-agent-run]');
+  await page.waitForSelector('#triage-agent .agent-card');
+  const triage = await page.$$eval('#triage-agent .agent-card', cs => cs.map(c => c.textContent));
+  assert('Fraud Triage Agent ranks the strongest report first', /QuickHire Jobs/.test(triage[0]) && /High priority/.test(triage[0]), triage[0]);
+  assert('weak report is told to bring more evidence', triage.some(t => /SkyLine Careers/.test(t) && /request more evidence/i.test(t)));
+  assert('triage leaves the decision to the admin', triage.every(t => /you make the final decision/.test(t)));
+});
+
+describe('Rich demo data + extra demo accounts', async () => {
+  const st = await page.evaluate(() => ({ users: window.OfferVaultState.get('users').length, statuses: [...new Set(window.OfferVaultState.get('offers').map(o => o.status))] }));
+  assert('10 demo accounts across all roles', st.users >= 10, String(st.users));
+  assert('offers cover every lifecycle stage', ['pending', 'accepted', 'pre-joining', 'joined', 'delayed', 'declined', 'revoked'].every(x => st.statuses.includes(x)), st.statuses.join(','));
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+  await go('/pages/demo.html');
+  await page.click('button[data-demo-email="meera@demo.com"]');
+  await page.waitForURL('**/candidate/dashboard.html');
+  await page.waitForTimeout(500);
+  const name = await page.textContent('.sidebar__user-name, .sidebar__user');
+  assert('second candidate account signs in from the demo table', /Meera Nair/.test(name), name);
+  await demoLogin('company');
+  const rows = await page.$$eval('#pipeline-tbody tr, #offers-tbody tr, table tbody tr', r => r.length);
+  assert('company pipeline shows its offers', rows >= 4, String(rows));
+  await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+});
+
 describe('Privacy: export + erasure', async () => {
   await demoLogin('candidate');
   await go('/pages/privacy.html');
@@ -154,7 +188,7 @@ describe('Navigation, theme, text size', async () => {
   await go('/index.html');
   const topNav = await page.$$eval('.navbar__menu a, .navbar__links a', a => a.map(x => x.textContent.trim()));
   assert('Privacy removed from top navigation', !topNav.some(t => /^Privacy/.test(t)));
-  assert('Privacy link present in footer', await page.$('.footer__nav a[href$="privacy.html"]') !== null);
+  assert('Privacy link present in footer', await page.$('footer a[href$="privacy.html"]') !== null);
   const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   await page.click('#theme-toggle');
   const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));

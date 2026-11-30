@@ -36,12 +36,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderPipeline(filter) {
     tbody.innerHTML = '';
-    const filtered = filter === 'all' ? myOffers : myOffers.filter(o => o.status === filter);
+    /** Pipeline tab → the stored statuses it groups. */
+    const STATUS_GROUPS = { offered: ['offered', 'pending', 'submitted'], 'pre-joining': ['pre-joining', 'pre_joining', 'delayed'] };
+    const filtered = filter === 'all' ? myOffers : myOffers.filter(o => (STATUS_GROUPS[filter] || [filter]).includes(o.status));
     pipelineEmpty.hidden = filtered.length > 0;
 
     filtered.forEach(async offer => {
       const tr = document.createElement('tr');
-      const statusClass = { offered:'info', accepted:'success', joined:'success', revoked:'danger', 'pre-joining':'warning' }[offer.status] || 'default';
+      const statusClass = window.OfferVaultUI.statusBadgeClass(offer.status);
       const fingerprint = offer.fingerprint || (offer.orn ? await window.OfferVaultVerification.generateFingerprint(JSON.stringify(offer)).then(f => f.substring(0,12) + '…') : '—');
 
       const cells = [

@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" media="print" data-async-css>
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <title>Privacy & Data Rights — OfferVault</title>
-  <link rel="stylesheet" href="../css/core.min.css?v=1aead90595">
-  <link rel="stylesheet" href="../css/theme.min.css?v=1aead90595" />
-  <script src="../js/min/display.min.js?v=1aead90595"></script>
+  <link rel="stylesheet" href="../css/core.min.css?v=e61d4cf94f">
+  <link rel="stylesheet" href="../css/theme.min.css?v=e61d4cf94f" />
+  <script src="../js/min/display.min.js?v=e61d4cf94f"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Skip to main content</a>
@@ -61,7 +61,7 @@
       </div>
     </section>
 
-    <div class="container" style="padding-top:3rem;padding-bottom:3rem;">
+    <div class="container u-py-3">
 
       <!-- Tabs -->
       <div class="tab-list" role="tablist" aria-label="Privacy sections">
@@ -77,7 +77,7 @@
         <div class="section-card">
           <h2 class="section-card__title">Privacy Information Management</h2>
           <p>OfferVault follows ISO/IEC 27701 — the international standard for Privacy Information Management Systems (PIMS) — to manage personal data securely and transparently.</p>
-          <div class="framework-grid" style="margin-top:1.5rem;">
+          <div class="framework-grid u-mt-15">
             <div class="framework-card">
               <h3>Data Minimization</h3>
               <p>We collect only what is necessary. Salary figures are stored as bands, not exact values. Names are pseudonymized in audit logs.</p>
@@ -95,9 +95,9 @@
               <p>Passwords hashed with Argon2id. Offer fingerprints use SHA-256. All sensitive fields encrypted at rest.</p>
             </div>
           </div>
-          <div style="margin-top:2rem;">
+          <div class="u-mt-2">
             <h3>Applicable Frameworks</h3>
-            <ul style="margin-top:0.5rem;padding-left:1.5rem;">
+            <ul class="u-list-indent">
               <li><strong>ISO/IEC 27701:2019</strong> — Privacy Information Management System</li>
               <li><strong>IT Act 2000 &amp; SPDI Rules 2011</strong> — Reasonable security practices for sensitive personal data</li>
               <li><strong>India DPDP Act 2023</strong> — Digital Personal Data Protection Act</li>
@@ -112,7 +112,7 @@
         <div class="section-card">
           <h2 class="section-card__title">Your Data Rights</h2>
           <p>Under the DPDP Act 2023 and ISO/IEC 27701, you have the following rights:</p>
-          <div class="rights-grid" style="margin-top:1.5rem;">
+          <div class="rights-grid u-mt-15">
             <div class="right-card">
               <div class="right-card__icon" aria-hidden="true">👁️</div>
               <h3>Right to Access</h3>
@@ -150,7 +150,7 @@
               <button class="btn btn-ghost btn--sm" id="object-btn">Submit Objection</button>
             </div>
           </div>
-          <div id="rights-action-result" aria-live="polite" style="margin-top:1rem;"></div>
+          <div class="u-mt-1" id="rights-action-result" aria-live="polite"></div>
         </div>
       </div>
 
@@ -159,11 +159,11 @@
         <div class="section-card">
           <h2 class="section-card__title">Selective Disclosure Controls (DPDP Consent)</h2>
           <p>Under the DPDP Act 2023 consent model (DigiLocker-style sharing), you control exactly which fields are shared with HR teams. Toggle any field below — changes take effect immediately.</p>
-          <div id="consent-fields-container" style="margin-top:1.5rem;">
+          <div class="u-mt-15" id="consent-fields-container">
             <!-- filled by JS -->
           </div>
         </div>
-        <div class="section-card" style="margin-top:2rem;">
+        <div class="section-card u-mt-2">
           <h2 class="section-card__title">Marketing &amp; Communication Preferences</h2>
           <div class="consent-toggles">
             <label class="consent-toggle">
@@ -184,7 +184,7 @@
               <span class="toggle-track" aria-hidden="true"></span>
             </label>
           </div>
-          <button class="btn btn-primary" style="margin-top:1rem;" id="save-prefs-btn">Save Preferences</button>
+          <button class="btn btn-primary u-mt-1" id="save-prefs-btn">Save Preferences</button>
         </div>
       </div>
 
@@ -193,7 +193,7 @@
         <div class="section-card">
           <h2 class="section-card__title">Cookie Policy</h2>
           <p>OfferVault uses cookies in accordance with the India's DPDP Act 2023 and IT Act 2000. We do <strong>not</strong> use tracking, advertising, or third-party analytics cookies.</p>
-          <table class="data-table" style="margin-top:1.5rem;">
+          <table class="data-table u-mt-15">
             <thead>
               <tr>
                 <th scope="col">Cookie Name</th>
@@ -229,11 +229,11 @@
               </tr>
             </tbody>
           </table>
-          <div style="margin-top:1.5rem;">
+          <div class="u-mt-15">
             <h3>No Third-Party Cookies</h3>
             <p>We do not use Google Analytics, Facebook Pixel, or any other third-party tracking scripts. All functionality is first-party.</p>
           </div>
-          <button class="btn btn-ghost" style="margin-top:1rem;" id="reset-cookie-btn">Reset Cookie Consent</button>
+          <button class="btn btn-ghost u-mt-1" id="reset-cookie-btn">Reset Cookie Consent</button>
         </div>
       </div>
 
@@ -245,13 +245,13 @@
             <!-- filled by JS -->
           </div>
         </div>
-        <div class="section-card" style="margin-top:2rem;">
+        <div class="section-card u-mt-2">
           <h2 class="section-card__title">Unsubscribe</h2>
           <p>To unsubscribe from all OfferVault communications, click below. This does not delete your account.</p>
           <button class="btn btn-ghost" id="unsubscribe-btn">Unsubscribe from All Communications</button>
         </div>
-        <div class="section-card" style="margin-top:2rem;" style="border:1px solid var(--danger);">
-          <h2 class="section-card__title" style="color:var(--danger);">Danger Zone</h2>
+        <div class="section-card u-mt-2 u-border-danger">
+          <h2 class="section-card__title u-danger">Danger Zone</h2>
           <p>Permanently delete your account and all associated data. This action cannot be undone and will remove your offers, consent records, and audit history.</p>
           <button class="btn btn-danger" id="delete-account-btn">Delete My Account</button>
         </div>
@@ -280,13 +280,13 @@
     </div>
   </footer>
 
-  <script src="../js/min/state.min.js?v=1aead90595"></script>
-  <script src="../js/min/auth.min.js?v=1aead90595"></script>
-  <script src="../js/min/consent.min.js?v=1aead90595"></script>
-  <script src="../js/min/ui.min.js?v=1aead90595"></script>
-  <script src="../js/min/accessibility.min.js?v=1aead90595"></script>
-  <script src="../js/min/api.min.js?v=1aead90595"></script>
-  <script src="../js/min/pages/privacy.min.js?v=1aead90595"></script>
-  <script src="../js/min/reveal.min.js?v=1aead90595"></script>
+  <script src="../js/min/state.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/auth.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/consent.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/ui.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/accessibility.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/api.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/pages/privacy.min.js?v=e61d4cf94f"></script>
+  <script src="../js/min/reveal.min.js?v=e61d4cf94f"></script>
 </body>
 </html>

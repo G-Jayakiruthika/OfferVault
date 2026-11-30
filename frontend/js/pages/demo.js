@@ -12,9 +12,17 @@
     admin:     { email: 'admin@demo.com',     to: '../admin/dashboard.html' }
   };
 
-  async function enter(role) {
-    const acc = ACCOUNTS[role];
-    if (!acc) return;
+  /** Dashboard path for each role. */
+  const HOME = { candidate: '../candidate/dashboard.html', hr: '../hr/dashboard.html', company: '../company/dashboard.html', admin: '../admin/dashboard.html' };
+
+  /**
+   * Sign in to a demo account and open its dashboard.
+   * @param {string} role - candidate | hr | company | admin
+   * @param {string} [email] - a specific demo account (defaults to the role's main account)
+   */
+  async function enter(role, email) {
+    const acc = email ? { email, to: HOME[role] } : ACCOUNTS[role];
+    if (!acc || !acc.to) return;
     const status = document.getElementById('demo-status');
     status.textContent = 'Opening ' + role + ' dashboard…';
     status.classList.add('show');
@@ -30,7 +38,7 @@
 
   document.addEventListener('click', function (e) {
     const roleBtn = e.target.closest('[data-demo-role]');
-    if (roleBtn) { e.preventDefault(); enter(roleBtn.getAttribute('data-demo-role')); return; }
+    if (roleBtn) { e.preventDefault(); enter(roleBtn.getAttribute('data-demo-role'), roleBtn.getAttribute('data-demo-email') || undefined); return; }
 
     const copyBtn = e.target.closest('[data-copy],[data-copy-el]');
     if (copyBtn) {

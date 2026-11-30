@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   } else {
     myOffers.forEach(offer => {
       const tr = document.createElement('tr');
-      const statusClass = { verified:'success', pending:'warning', offered:'info', accepted:'success', joined:'success', revoked:'danger' }[offer.status] || 'default';
+      const statusClass = window.OfferVaultUI.statusBadgeClass(offer.status);
       const flags = window.OfferVaultVerification.naiteiDiffScan(offer);
 
       const cells = [

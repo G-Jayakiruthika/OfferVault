@@ -232,6 +232,23 @@ async function withBusy(button, action, busyLabel = 'Working…') {
   }
 }
 
+/** Badge colour for every offer / verification status, shared by all dashboards. */
+const STATUS_BADGE = {
+  verified: 'success', accepted: 'success', joined: 'success',
+  pending: 'warning', submitted: 'info', offered: 'info', 'pre-joining': 'info', pre_joining: 'info',
+  delayed: 'warning', withdrawn: 'secondary', expired: 'secondary',
+  declined: 'danger', rejected: 'danger', revoked: 'danger',
+};
+
+/**
+ * Badge modifier for a lifecycle status (falls back to a neutral badge).
+ * @param {string} status
+ * @returns {string} e.g. 'success', 'warning', 'danger'
+ */
+function statusBadgeClass(status) {
+  return STATUS_BADGE[status] || 'secondary';
+}
+
 /** @type {WeakMap<HTMLElement, string>} last rendered signature per container */
 const _renderSignatures = new WeakMap();
 
@@ -464,6 +481,7 @@ window.OfferVaultUI = {
   closeModal,
   withBusy,
   renderIfChanged,
+  statusBadgeClass,
   initScrollReveal,
   initRipple,
   initCounters,

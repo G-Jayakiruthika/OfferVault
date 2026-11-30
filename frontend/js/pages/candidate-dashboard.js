@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     container.hidden = false;
     myOffers.forEach(offer => {
       const tr = document.createElement('tr');
-      const statusClass = { verified: 'success', pending: 'warning', rejected: 'danger', submitted: 'info', revoked: 'danger' }[offer.status] || 'default';
+      const statusClass = window.OfferVaultUI.statusBadgeClass(offer.status);
       const flags = window.OfferVaultVerification.naiteiDiffScan(offer);
       const flagText = flags.length > 0 ? `⚠️ ${flags.length} flag${flags.length > 1 ? 's' : ''}` : '✅ Clear';
 
