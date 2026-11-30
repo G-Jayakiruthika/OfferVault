@@ -278,9 +278,15 @@ describe('v6 UX: menus, agents page, help chatbot, automatic scanners', async ()
     return a.classList.contains('sidebar__link--active') && a.getAttribute('aria-current') === 'location' && top < window.innerHeight / 2;
   }, null, { timeout: 5000 }).then(() => true, () => false);
   assert('dashboard sidebar link scrolls to and highlights its section', active);
-  await go('/pages/blacklist.html');
+  await page.click('.sidebar a[href="../pages/blacklist.html"]');
+  await page.waitForURL('**/pages/blacklist.html');
+  await page.waitForTimeout(300);
   const back = await page.$('.back-bar a[href*="candidate/dashboard.html"]');
-  assert('public pages show a "Back to my dashboard" bar when signed in', back !== null);
+  assert('Scam Alerts opened from the dashboard sidebar shows "Back to my dashboard"', back !== null);
+  await go('/index.html');
+  assert('home page never shows the dashboard back bar', await page.$('.back-bar') === null);
+  await go('/pages/transparency.html');
+  assert('public pages opened directly do not show the back bar', await page.$('.back-bar') === null);
   await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
 });
 

@@ -2,7 +2,7 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-548%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-550%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
@@ -162,7 +162,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 548 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 550 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
@@ -173,7 +173,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
 | Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 66 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar | `testing/e2e/workflow.test.js` | 55 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar | `testing/e2e/workflow.test.js` | 57 |
 | Accessibility — axe-core WCAG 2.1 A/AA on 13 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 184 |
 
 **Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.

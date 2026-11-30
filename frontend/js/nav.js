@@ -45,6 +45,8 @@
   }
 
   /** Wire the dashboard sidebar: click-to-scroll + scroll-spy. */
+  const FROM_DASH = 'ov_from_dashboard';
+
   function initSidebar() {
     const sidebar = document.querySelector('.sidebar');
     if (!sidebar) return;
@@ -70,7 +72,10 @@
     });
 
     // Public pages opened from the sidebar get a small "opens page" hint for clarity
-    links.filter(a => /\.\.\/pages\//.test(a.getAttribute('href') || '')).forEach(a => a.classList.add('sidebar__link--external'));
+    links.filter(a => /\.\.\/pages\//.test(a.getAttribute('href') || '')).forEach(a => {
+      a.classList.add('sidebar__link--external');
+      a.addEventListener('click', () => { try { sessionStorage.setItem(FROM_DASH, location.pathname); } catch (e) { /* storage blocked */ } });
+    });
 
     if ('IntersectionObserver' in window && targets.length) {
       const visible = new Map();
@@ -93,9 +98,20 @@
   /** Public pages: show "Back to my dashboard" when signed in. */
   function initBackBar() {
     if (document.querySelector('.sidebar')) return;
+    let from = null;
+    try { from = sessionStorage.getItem(FROM_DASH); } catch (e) { /* storage blocked */ }
+    const isHome = !/\/pages\//.test(location.pathname);
     const user = currentUser();
     const nav = document.querySelector('.navbar');
-    if (!user || !nav || !ROLE_LABEL[user.role]) return;
+    // Only when the page was opened from a dashboard sidebar — never on the home page
+    if (!from || isHome || !user || !nav || !ROLE_LABEL[user.role]) {
+      try { sessionStorage.removeItem(FROM_DASH); } catch (e) { /* storage blocked */ }
+      return;
+    }
+    // Leaving through the top menu or footer ends the "came from dashboard" trip
+    document.querySelectorAll('.navbar a, footer a').forEach(a => a.addEventListener('click', () => {
+      try { sessionStorage.removeItem(FROM_DASH); } catch (e) { /* storage blocked */ }
+    }));
     const prefix = /\/pages\//.test(location.pathname) ? '../' : '';
     const bar = document.createElement('div');
     bar.className = 'back-bar';
