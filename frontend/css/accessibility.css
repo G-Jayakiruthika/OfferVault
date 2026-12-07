@@ -347,5 +347,5 @@ td a {
   font-family: var(--font-mono);
 }
 .contrast-badge.pass-aa   { background: var(--color-success-bg); color: var(--color-success); }
-.contrast-badge.pass-aaa  { background: rgba(79, 70, 229,0.12);   color: #2563eb; }
+.contrast-badge.pass-aaa  { background: rgba(79, 70, 229,0.12);   color: #136f7f; }
 .contrast-badge.fail      { background: var(--color-error-bg);   color: var(--color-error); }

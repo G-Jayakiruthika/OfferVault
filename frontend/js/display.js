@@ -21,7 +21,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
   }
   const prefs = load();
-  if (!prefs.theme) prefs.theme = 'dark';
+  if (!prefs.theme) prefs.theme = 'light';
   if (SIZES.indexOf(prefs.fontSize) < 0) prefs.fontSize = 'default';
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* storage blocked */ } }

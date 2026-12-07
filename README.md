@@ -2,7 +2,7 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-550%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-724%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
@@ -37,7 +37,8 @@ OfferVault gives every offer letter an **ORN (Offer Registration Number)**, mode
 | **HR** | Issue offers with a live **fake-offer risk pre-scan**, automatic ORN + fingerprint, duplicate blocking, pipeline tracking |
 | **Company** | Company-wide pipeline across all lifecycle stages, SHA-256 column, audit log, can **appeal** a blacklist listing with evidence |
 | **Admin** | User management, fraud-report review queue, blacklist decisions, **appeals queue**, system audit log |
-| **Public (no login)** | **Check an Offer** (ORN lookup, file fingerprint, risk scanner), **AI Agents** page, **Scam Alerts** (public blacklist + appeals), **Public Stats** (transparency dashboard), **Try Demo** |
+| **Public (no login)** | **Check an Offer** (ORN lookup, file fingerprint, risk scanner), **A11y Lens** (accessibility lab), **AI Agents** page, **Scam Alerts** (public blacklist + appeals), **Public Stats** (transparency dashboard), **Try Demo** |
+| **Everyone** | Home, About, Services, Prices and Contact pages explaining the platform |
 
 ## 3. Demo credentials
 Every demo account uses the password **`demo123`**. On the [Live Demo page](https://offervault-theta.vercel.app/pages/demo.html) every account also has a one-click **Sign in** button.
@@ -59,10 +60,26 @@ Every demo account uses the password **`demo123`**. On the [Live Demo page](http
 
 You can also create your own Candidate, HR or Company account on **Sign Up**. Admin accounts cannot be self-registered.
 
+### December 2026 redesign
+- **SaaS look:** teal-blue `#0F4C5C` and peach-beige `#F7D7B8` on white and light-blue backgrounds, dark navy text and a neon-green call to action. Headings use JetBrains Mono, body text Plus Jakarta Sans. Every colour is a CSS variable in `frontend/css/saas.css`, with a matching dark mode.
+- **Navbar:** white, rounded and sticky. Home · About · Services · Prices · Pages (dropdown with every tool) · Contact, plus a green **Get a Demo** button. It shrinks and gains a shadow on scroll, and becomes a hamburger menu on tablets and phones.
+- **Hero:** a large teal section with an organic SVG wave cutting into the white section below, a word-by-word headline reveal, a neon-green button with an underline accent, and a line-art illustration of a person at a dashboard with floating doodles. A switch shows the **second hero variant**: a glossy chrome sphere on a teal-blue gradient (also used on the Services page).
+- **New pages:** About (mission, values, timeline), Services (six service cards, split section with the product-tour video and a play button, checklist, pricing, testimonials), Prices (monthly/annual switch, plan comparison, FAQ) and Contact (form + help routes).
+- **Motion:** GSAP + ScrollTrigger and Lenis smooth scrolling, all **self-hosted** (`frontend/js/vendor/`, so the strict CSP still allows only `'self'`). Fade-up and stagger reveals on every section, a morphing and self-drawing wave, floating doodles, parallax blobs, counting numbers, card lift with a green glow, sliding-fill buttons and a page-load intro. Everything switches off for `prefers-reduced-motion` and the site's own *Reduce motion* setting. Endless loops start only after the page has loaded, so they don't slow the first paint.
+- **Shared chrome:** the navbar and footer live once in `scripts/partials/` and are stamped into every public page by `npm run build` (`scripts/layout.js`), which also marks the current page.
+
+### A11y Lens (new feature)
+Developers often skip accessibility. **A11y Lens** (`pages/a11y-lens.html`) lets anyone paste a URL or paste/upload HTML and CSS and see a **split-screen live preview**: the original page next to a simulation of **protanopia, deuteranopia, tritanopia, cataracts or dyslexia**.
+- **Grading:** every text/background colour pair (including `var()`, gradients, media queries, `<style>` blocks and inline `style=""`) gets a WCAG 2.1 contrast ratio for normal vision and for each colour-blindness type, and the page gets a 0–100 score.
+- **Auto-fix:** each failing text colour is moved to the nearest shade of the same hue that reaches 4.5:1 for normal vision *and* all three simulations. The tool outputs the exact fixed CSS (a `:root` palette plus per-selector rules) that you can copy or download.
+- **Database role:** scanned URLs, audit scores and saved colour-safe palettes are stored through `backend/utils/lens-store.js`. The matching PostgreSQL tables are in `backend/db/schema.sql`, and the browser keeps a local copy of your history.
+- **Safety:** URLs are fetched server-side with an SSRF guard (`backend/utils/safe-fetch.js`): http/https only, standard ports, no credentials, and every DNS answer must be a public address. The socket connects to the checked address (no DNS rebinding), redirects are re-checked (max 3), and there are size and time limits. Previews are sanitised (no scripts, handlers, frames or `javascript:` links) and served with a `sandbox` CSP that only OfferVault can frame.
+- **Engine:** `frontend/js/a11y-lens-core.js` runs in both the browser and Node. Colour-blindness uses the Machado, Oliveira & Fernandes (2009) matrices in linear RGB.
+
 ### What's new in the final version
 - **Plain-language menus:** *Check an Offer · AI Agents · Scam Alerts · Public Stats · Try Demo* (were Verify / Transparency / Blacklist / Demo).
 - **AI Agents page** (`pages/agents.html`) — the agents are now visible to everyone: type or paste an ORN and the Offer Check Agent runs by itself; the Fraud Triage Agent ranks the demo queue on load.
-- **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 26 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
+- **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 28 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
 - **Automatic scanners** — ORN lookup, fingerprinting, the risk scanner, HR pre-scan and Scam Alerts search run as you type or paste; no extra button clicks.
 - **Dashboard navigation** — sidebar links scroll to and highlight their section (scroll-spy), and public pages show a *Back to my dashboard* bar when you are signed in.
 - **New identity** — a "Trust Blue & Verified Green" palette for dark and light mode (blue for trust, green for verified, amber for the main call to action; every text colour passes WCAG AA), Sora + Plus Jakarta Sans type, [Phosphor](https://phosphoricons.com) duotone icons (MIT) instead of emoji, a custom desktop cursor and a slim top-bar preloader that never hides content.
@@ -98,18 +115,23 @@ Two explainable, rule-based agents (`frontend/js/agents.js`) run entirely in the
 ## 5. Architecture
 
 ```
-frontend/  (static HTML/CSS/JS — no framework, no build step)
-  index.html · pages/{demo,verification,transparency,blacklist,privacy,login,signup}.html
+frontend/  (static HTML/CSS/JS — no framework)
+  index.html · pages/{about,services,pricing,contact,a11y-lens,agents,demo,verification,transparency,blacklist,privacy,login,signup}.html
   candidate/ hr/ company/ admin/ dashboards
   js/        shared modules: state.js (demo store) · auth.js · api.js · verification.js · consent.js · appeals.js · ui.js · display.js · accessibility.js
   js/pages/  one controller per page (no inline <script> anywhere)
-  css/       design tokens + components + theme layer;  css/pages/ page-specific styles
+  js/motion.js (GSAP + ScrollTrigger + Lenis) · js/site.js (hero switch, pricing, video, contact) · js/a11y-lens-core.js
+  js/vendor/ gsap · ScrollTrigger · lenis (self-hosted, not edited)
+  css/       design tokens + components + theme layer + saas.css (redesign layer);  css/pages/ page-specific styles
   js/min/, *.min.css  build output from `npm run build` (served to browsers)
 backend/  (Vercel serverless functions, Node 18+)
-  api/auth.js · offers.js · verify.js · fraud.js · privacy.js
+  api/auth.js · offers.js · verify.js · fraud.js · privacy.js · a11y.js
+  utils/safe-fetch.js — SSRF-safe fetcher for A11y Lens · utils/lens-store.js — scans + palettes
+  db/schema.sql       — PostgreSQL tables for A11y Lens
   utils/security.js  — tokens, cookies, CORS, CSRF, rate limiting, headers, body validation
   utils/store.js     — repository (statuses, transitions, fingerprints, hash-chained audit)
   utils/validation.js · utils/hash.js (Argon2id)
+scripts/  build.js (minify + cache-bust) · layout.js + partials/ (shared navbar and footer)
 testing/  unit · integration · security · load · e2e (browser) · a11y (axe) · server.js
 ```
 
@@ -137,6 +159,10 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | GET | `/api/privacy/export` · DELETE `/api/privacy/erase` | owner | DPDP access / erasure |
 | GET | `/api/privacy/audit` | admin | Hash-chained audit log |
 | GET | `/api/health` | public | Liveness |
+| POST | `/api/a11y/scan` | public | A11y Lens audit of `{ url }` or `{ html, css }` → score, graded pairs, fixed CSS; the scan is stored |
+| GET | `/api/a11y/scans` · `/api/a11y/palettes` | public | Recent scans · saved palettes |
+| POST | `/api/a11y/palettes` | public | Save a colour-safe palette `{ name, colors, css }` |
+| POST | `/api/a11y/preview` | public (same-origin form) | Sanitised, sandboxed preview HTML with an optional vision simulation |
 
 ## 7. Security report
 
@@ -162,7 +188,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 550 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 724 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
@@ -170,21 +196,23 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | Unit — validation, hashing, store indexes, security helpers (backend) | `testing/unit/backend-utils.test.js` | 62 |
 | Unit — Offer Check + Fraud Triage agents | `testing/unit/agents.test.js` | 15 |
 | Unit — Help assistant retrieval + ORN answers | `testing/unit/chatbot.test.js` | 13 |
+| Unit — A11y Lens engine (colour maths, simulations, fixes, CSS extraction, sanitiser, dyslexia view) | `testing/unit/a11y-lens.test.js` | 30 |
 | API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
-| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / SRI / no inline scripts | `testing/security/security.test.js` | 66 |
+| API integration — A11y Lens scans, palettes, previews, URL scans of a stub site | `testing/integration/a11y.test.js` | 34 |
+| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / no inline or third-party scripts, SSRF guard, sandboxed previews | `testing/security/security.test.js` | 80 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar | `testing/e2e/workflow.test.js` | 57 |
-| Accessibility — axe-core WCAG 2.1 A/AA on 13 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 184 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar → new navbar, Pages dropdown, hero variants, GSAP/Lenis, pricing switch, video, contact form, mobile menu → A11y Lens scan, previews, simulations, saved palette, SSRF refusal | `testing/e2e/workflow.test.js` | 83 |
+| Accessibility — axe-core WCAG 2.1 A/AA on 18 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 254 |
 
 **Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.
 
-**Backend coverage (`npm run test:coverage`, c8):** 97.3% lines · 98.7% functions · 80.8% branches.
+**Backend coverage (`npm run test:coverage`, c8):** 97.5% lines · 99.0% functions · 81.0% branches.
 
-**Lighthouse 12 (mobile + desktop) on all 8 public pages:**
+**Lighthouse 12 (mobile + desktop) on the public pages:**
 - Accessibility **100**
 - SEO **100**
 - Best Practices **100**
-- Performance **91–100**, measured on an uncompressed local server (Vercel adds Brotli in production)
+- Performance **84–100** (home page 84–92 with its GSAP intro, other pages 89–100), measured on an uncompressed local server (Vercel adds Brotli in production)
 
 The four signed-in dashboards are audited with axe-core in the a11y suite (0 WCAG A/AA violations, 0 console errors).
 
@@ -197,10 +225,12 @@ Fixes made: favicon, meta descriptions, non-blocking Google Fonts (`media="print
 - **Lean payloads:** `GET /api/offers` returns summary fields only (no lifecycle / notes). Full detail comes from `GET /api/offers/:orn`, and public verification returns a band-only record.
 - **Never-hanging UI:** every API call has a 6-second `AbortController` timeout with an instant rule-based local fallback. Core actions (issue offer, report fraud, verify ORN) lock their button with a busy label and ignore double clicks (`OfferVaultUI.withBusy`).
 - **Caching in the browser:** SHA-256 digests are memoised (bounded cache). The blacklist table re-renders only when its data changes (`OfferVaultUI.renderIfChanged`).
-- **Build:** `npm run build` (esbuild) minifies CSS 146 KB → 108 KB (6 requests → 2) and JS 95 KB → 49 KB. Pages load content-hashed URLs, so Vercel serves them with a one-year `immutable` cache and Brotli compression.
+- **Build:** `npm run build` (esbuild) minifies CSS 216 KB → 166 KB (7 requests → 3) and JS 283 KB → 172 KB (GSAP, ScrollTrigger and Lenis ship pre-minified from `js/vendor/`). Pages load content-hashed URLs, so Vercel serves them with a one-year `immutable` cache and Brotli compression.
 - **Front-end performance:** non-blocking web fonts; three.js is loaded only on desktop, after idle and never with reduced motion; the demo video uses `preload="none"`; animations are composited-only.
 
 ## 9. Run locally
+
+You need Node.js 18 or newer and Git.
 
 ```bash
 git clone https://github.com/G-Jayakiruthika/OfferVault.git
@@ -211,6 +241,9 @@ node testing/server.js 8080      # production-like server (frontend + real API +
 npm run build                    # minify CSS/JS + update asset URLs (after editing frontend/css or frontend/js)
 npm test                         # lint + all suites (browser suites use your installed Chrome; set CHROME_PATH if needed)
 ```
+
+Then open <http://localhost:8080>. Try **Get a Demo** for the four dashboards, and **Pages → A11y Lens → Load a sample with problems** for the accessibility lab.
+To change the navbar or footer, edit `scripts/partials/header.html` or `footer.html` and run `npm run build`.
 
 ## 10. Deploying to Vercel
 Pushing to `main` deploys automatically. In **Vercel → Project → Settings → Environment Variables** set:
@@ -224,6 +257,8 @@ See [SECURITY.md](SECURITY.md) and `/.well-known/security.txt`.
 - The API's repository is **in-memory per serverless instance** (the interface is ready for Postgres via `DATABASE_URL`). The browser demo uses `localStorage`, so data is per-browser. Use **Reset Demo Data** to restore it.
 - The browser demo store hashes sign-up passwords with salted PBKDF2-SHA256 (Web Crypto, 210k iterations). Argon2id runs on the server API.
 - Rate limits are per instance. A shared store (e.g. Upstash Redis) is the next step for multi-region limits.
+- A11y Lens scans and palettes use the same in-memory repository on the server (`backend/db/schema.sql` holds the matching Postgres tables), plus a copy in your browser. URL scans read the page's HTML and up to 6 linked stylesheets; colours set by JavaScript at runtime are not seen. Cataracts and dyslexia views are empathy approximations, not medical simulations.
+- Pricing on the Prices page is planned pricing for after the pilot; testimonials are illustrative stories based on the demo accounts.
 
 ---
 Built for India 🇮🇳 — DPDP Act 2023 · ISO/IEC 27701 · WCAG 2.1 AA · [MIT License](LICENSE)

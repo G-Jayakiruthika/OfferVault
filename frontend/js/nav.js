@@ -2,6 +2,7 @@
  * @fileoverview Site navigation helpers shared by every page.
  *  - Dashboards: sidebar links scroll smoothly to their section, highlight the active item
  *    (scroll-spy) and briefly flash the section you land on.
+ *  - Public pages: mobile menu, the "Pages" dropdown and the sticky navbar that shrinks on scroll.
  *  - Public pages: when signed in, a "Back to my dashboard" bar appears under the navbar,
  *    so leaving a dashboard for Scam Alerts / Public Stats is never a dead end.
  * Reads the signed-in user from the shared demo store key without depending on load order.
@@ -30,6 +31,7 @@
     links.forEach(a => {
       const on = a === link;
       a.classList.toggle(ACTIVE, on);
+      a.classList.toggle('active', on); // the page link starts with .active in the HTML; only one item stays lit
       if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
   }
@@ -141,6 +143,30 @@
     menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   }
 
+  /** "Pages" dropdown: click / Enter / Space toggles, Escape or an outside click closes. */
+  function initDropdown() {
+    const btn = document.getElementById('nav-pages-btn');
+    if (!btn) return;
+    const item = btn.closest('.nav-dd');
+    const set = open => { btn.setAttribute('aria-expanded', String(open)); item.classList.toggle('is-open', open); };
+    btn.addEventListener('click', e => { e.stopPropagation(); set(btn.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('click', e => { if (!item.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    });
+    item.addEventListener('focusout', e => { if (e.relatedTarget && !item.contains(e.relatedTarget)) set(false); });
+  }
+
+  /** Sticky navbar shrinks slightly and gains a shadow once the page scrolls. */
+  function initStickyHeader() {
+    const header = document.getElementById('sa-header');
+    if (!header) return;
+    let ticking = false;
+    const update = () => { header.classList.toggle('is-scrolled', window.scrollY > 24); ticking = false; };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
   /** Fade out the page preloader as soon as the DOM is usable (CSS also hides it on its own). */
   function hidePreloader() {
     const pre = document.getElementById('ov-preloader');
@@ -149,7 +175,7 @@
     setTimeout(function () { pre.remove(); }, 400);
   }
 
-  function init() { hidePreloader(); initMenuToggle(); initSidebar(); initBackBar(); }
+  function init() { hidePreloader(); initMenuToggle(); initDropdown(); initStickyHeader(); initSidebar(); initBackBar(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.OfferVaultNav = { hidePreloader: hidePreloader, currentUser };
 })();

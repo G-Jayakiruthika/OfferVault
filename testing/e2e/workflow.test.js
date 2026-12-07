@@ -186,8 +186,8 @@ describe('Privacy: export + erasure', async () => {
 
 describe('Navigation, theme, text size', async () => {
   await go('/index.html');
-  const topNav = await page.$$eval('.navbar__menu a, .navbar__links a', a => a.map(x => x.textContent.trim()));
-  assert('Privacy removed from top navigation', !topNav.some(t => /^Privacy/.test(t)));
+  const topNav = await page.$$eval('#nav-menu > li > a, #nav-menu > li > button', a => a.map(x => x.textContent.trim()));
+  assert('top bar is Home · About · Services · Prices · Pages · Contact', ['Home', 'About', 'Services', 'Prices', 'Pages', 'Contact'].every((l, i) => topNav[i] === l), topNav.join('|'));
   assert('Privacy link present in footer', await page.$('footer a[href$="privacy.html"]') !== null);
   const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   await page.click('#theme-toggle');
@@ -235,8 +235,8 @@ describe('v6 UX: menus, agents page, help chatbot, automatic scanners', async ()
   await go('/index.html');
   await page.evaluate(() => { window.OfferVaultState.reset(); window.OfferVaultState.set('currentUser', null); });
   await go('/index.html');
-  const labels = await page.$$eval('#nav-menu a', a => a.map(x => x.textContent.trim()));
-  assert('top menu uses plain-language labels', ['Check an Offer', 'AI Agents', 'Scam Alerts', 'Public Stats', 'Try Demo'].every(l => labels.includes(l)), labels.join('|'));
+  const labels = await page.$$eval('#nav-pages .nav-dd__title', a => a.map(x => x.textContent.trim()));
+  assert('Pages menu lists every tool in plain language', ['Check an Offer', 'A11y Lens', 'AI Agents', 'Scam Alerts', 'Public Stats', 'Try Demo'].every(l => labels.includes(l)), labels.join('|'));
   assert('preloader is removed once the page is ready', await page.$('#ov-preloader') === null);
   assert('theme toggle uses SVG icons, not emoji', await page.$('#theme-toggle svg.ico') !== null && !/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(await page.textContent('#theme-toggle')));
 
@@ -288,6 +288,71 @@ describe('v6 UX: menus, agents page, help chatbot, automatic scanners', async ()
   await go('/pages/transparency.html');
   assert('public pages opened directly do not show the back bar', await page.$('.back-bar') === null);
   await page.evaluate(() => window.OfferVaultState.set('currentUser', null));
+});
+
+describe('Redesign: navbar, hero, pages, motion', async () => {
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await go('/index.html');
+  await page.evaluate(() => { localStorage.removeItem('offervault_display'); localStorage.removeItem('ov_hero_variant'); });
+  await go('/index.html');
+  await page.click('#nav-pages-btn');
+  await page.waitForTimeout(300);
+  assert('Pages dropdown opens with aria-expanded', await page.getAttribute('#nav-pages-btn', 'aria-expanded') === 'true' && await page.isVisible('#nav-pages a[href$="a11y-lens.html"]'));
+  await page.keyboard.press('Escape');
+  assert('Escape closes the Pages dropdown', await page.getAttribute('#nav-pages-btn', 'aria-expanded') === 'false');
+  await page.mouse.wheel(0, 900); await page.waitForTimeout(700);
+  assert('navbar shrinks with a shadow after scrolling', await page.$eval('#sa-header', h => h.classList.contains('is-scrolled')));
+  assert('hero headline is revealed word by word', (await page.$$('#hero-title .sa-word')).length >= 6);
+  assert('hero has the curved wave and floating doodles', await page.$('.sa-hero .sa-wave__fill[data-morph]') !== null && (await page.$$('.sa-hero .sa-doodle')).length >= 4);
+  await page.click('[data-variant-btn="sphere"]');
+  assert('hero switches to the chrome-sphere variant', await page.getAttribute('[data-hero]', 'data-variant') === 'sphere' && await page.isVisible('.sa-sphere'));
+  await page.click('[data-variant-btn="lineart"]');
+  assert('GSAP + ScrollTrigger + Lenis loaded from our own origin', await page.evaluate(() => Boolean(window.gsap && window.ScrollTrigger && window.Lenis)));
+  assert('service cards: Data Analysis, Optimization, Content Tracking, Risk Management', (await page.$$eval('.sa-card__tag', t => t.map(x => x.textContent.trim().toLowerCase()))).join('|') === 'data analysis|optimization|content tracking|risk management');
+  await page.click('[data-billing="annual"]');
+  assert('annual billing switch updates prices', (await page.textContent('.sa-price--featured [data-price-monthly]')).trim() === '₹3,999');
+  await page.click('.sa-play');
+  assert('play button starts the product tour video', await page.$eval('.sa-media', m => m.classList.contains('is-playing')));
+  for (const p of ['about', 'services', 'pricing', 'contact', 'a11y-lens']) {
+    await go(`/pages/${p}.html`);
+    const ok = await page.$('#sa-header .navbar__link.active, #sa-header .nav-dd__btn.active') !== null && await page.$('footer.sa-footer') !== null && await page.$('h1') !== null;
+    assert(`${p}.html: shared navbar (current page highlighted), h1 and footer`, ok);
+  }
+  await go('/pages/contact.html');
+  await page.fill('#c-name', 'Asha'); await page.fill('#c-email', 'asha@example.com'); await page.fill('#c-msg', 'Please demo OfferVault for our placement cell.');
+  await page.click('#contact-form button[type="submit"]');
+  assert('contact form confirms the message', /Thanks, Asha/.test(await page.textContent('#contact-status')));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go('/index.html');
+  await page.click('#nav-toggle');
+  assert('mobile: hamburger opens the menu', await page.isVisible('#nav-menu a[href$="about.html"]'));
+  await page.setViewportSize({ width: 1366, height: 860 });
+});
+
+describe('A11y Lens', async () => {
+  await go('/pages/a11y-lens.html?sample');
+  await page.waitForFunction(() => document.getElementById('lens-score-num').textContent.trim() !== '–', null, { timeout: 8000 }).catch(() => {});
+  const score = Number(await page.textContent('#lens-score-num'));
+  assert('sample page is scanned automatically and scored 0–100', score >= 0 && score < 60, String(score));
+  assert('every colour pair is graded with three colour-blindness checks', (await page.$$('#lens-table tr')).length >= 6);
+  assert('fixed palette CSS is generated', /:root \{/.test(await page.textContent('#lens-css-out')));
+  await page.waitForTimeout(800);
+  const orig = page.frame({ name: 'lens-original' });
+  assert('original preview renders the page in a sandboxed frame', orig && /Spring Hiring Drive/.test(await orig.textContent('body')) && await page.getAttribute('#lens-frame-original', 'sandbox') === '');
+  await page.click('[data-mode="protanopia"]'); await page.waitForTimeout(900);
+  const sim = page.frame({ name: 'lens-sim' });
+  assert('protanopia view applies the colour matrix inside the preview', sim && /feColorMatrix/.test(await sim.content()));
+  await page.click('[data-mode="dyslexia"]'); await page.waitForTimeout(900);
+  const dys = page.frame({ name: 'lens-sim' });
+  assert('dyslexia view scrambles the text', dys && !/Freshers and experienced candidates welcome/.test(await dys.textContent('body')));
+  await page.fill('#lens-pal-name', 'E2E palette');
+  await page.click('#lens-save'); await page.waitForTimeout(800);
+  assert('palette is saved and listed', /E2E palette/.test(await page.textContent('#lens-palettes')));
+  assert('scan appears in Recent scans', /Pasted HTML\/CSS/.test(await page.textContent('#lens-scans')));
+  await page.click('#lens-tab-url');
+  await page.fill('#lens-url', 'http://169.254.169.254/latest/meta-data/');
+  await page.click('#lens-url-form button[type="submit"]'); await page.waitForTimeout(800);
+  assert('private / metadata URLs are refused with a clear message', /private or local network/.test(await page.textContent('#lens-status')));
 });
 
 describe('Console', async () => {

@@ -29,7 +29,8 @@ async function start() {
 function watch(page) {
   const errors = [];
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
-  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|cdnjs|ERR_NAME_NOT_RESOLVED|ERR_INTERNET_DISCONNECTED|401 \(Unauthorized\)/.test(m.text() + (m.location().url || ''))) errors.push(`console: ${m.text()} @ ${m.location().url}`); });
+  // 401 = signed-out API probe, 422 = A11y Lens refusing a private URL on purpose
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|cdnjs|ERR_NAME_NOT_RESOLVED|ERR_INTERNET_DISCONNECTED|401 \(Unauthorized\)|422 \(Unprocessable Entity\)/.test(m.text() + (m.location().url || ''))) errors.push(`console: ${m.text()} @ ${m.location().url}`); });
   page.on('dialog', d => d.accept());
   return errors;
 }

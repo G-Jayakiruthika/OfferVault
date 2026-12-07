@@ -141,7 +141,7 @@
   border-radius: var(--border-radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-sm);
-  color: #059669;
+  color: #0f8a57;
   margin-bottom: var(--space-4);
 }
 .pw-strength {
@@ -191,7 +191,7 @@
 }
 .role-card:has(input:checked) {
   border-color: var(--brand-blue);
-  background: rgba(37,99,235,0.05);
+  background: rgba(19, 111, 127,0.05);
 }
 .role-card:hover { border-color: var(--brand-blue); }
 .role-card__icon { font-size: 1.5rem; }

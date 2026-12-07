@@ -15,6 +15,9 @@ const fraud = require('../../backend/api/fraud');
 const S = require('../../backend/utils/security');
 const hash = require('../../backend/utils/hash');
 const store = require('../../backend/utils/store');
+const a11y = require('../../backend/api/a11y');
+const { checkUrl, isPrivateIp, safeFetch } = require('../../backend/utils/safe-fetch');
+const lensCore = require('../../frontend/js/a11y-lens-core');
 
 const ROOT = path.join(__dirname, '..', '..');
 const T = {};
@@ -132,7 +135,7 @@ describe('Secrets + debug hygiene', async () => {
   const SECRET_RE = /(sk_live_|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|xox[bp]-|AIza[0-9A-Za-z_-]{30,})/;
   const leaked = tracked.filter(f => /\.(js|json|html|md|example)$/.test(f) && !f.includes('security.test.js')).filter(f => SECRET_RE.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   assert('no API keys / private keys in tracked files', leaked.length === 0, leaked.join(','));
-  const src = ['auth', 'offers', 'verify', 'fraud', 'privacy'].map(n => fs.readFileSync(path.join(ROOT, 'backend/api', `${n}.js`), 'utf8')).join('\n');
+  const src = ['auth', 'offers', 'verify', 'fraud', 'privacy', 'a11y'].map(n => fs.readFileSync(path.join(ROOT, 'backend/api', `${n}.js`), 'utf8')).join('\n');
   assert('no console.log / debugger in API code', !/console\.log|debugger/.test(src));
   assert('no hard-coded signing secret', !/demo_signature/.test(src + fs.readFileSync(path.join(ROOT, 'backend/utils/security.js'), 'utf8')));
   assert('no eval / new Function', !/\beval\(|new Function\(/.test(src));
@@ -153,21 +156,53 @@ describe('Browser hardening (static)', async () => {
   assert('no inline event-handler attributes (onclick=, onload= …)', handlers.length === 0, handlers.join(','));
   assert('no javascript: URLs', !html.some(([, t]) => /href\s*=\s*["']javascript:/i.test(t)));
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
-  const csps = v.routes.map(r => r.headers && r.headers['Content-Security-Policy']).filter(Boolean);
+  // The A11y Lens preview route renders third-party pages in a sandbox, so it has its own policy (checked below)
+  const csps = v.routes.filter(r => r.src !== '/api/a11y/preview').map(r => r.headers && r.headers['Content-Security-Policy']).filter(Boolean);
+  const previewCsp = (v.routes.find(r => r.src === '/api/a11y/preview') || { headers: {} }).headers['Content-Security-Policy'] || '';
+  assert('A11y Lens preview CSP is a sandbox (no scripts, no forms) framed only by OfferVault', /^sandbox;/.test(previewCsp) && /default-src 'none'/.test(previewCsp) && !/script-src/.test(previewCsp) && /form-action 'none'/.test(previewCsp) && /frame-ancestors 'self'/.test(previewCsp));
   const scriptSrc = csps.map(c => (c.match(/script-src ([^;]+)/) || [])[1] || '');
   assert('CSP script-src forbids inline scripts and eval', scriptSrc.every(sv => !/unsafe-inline|unsafe-eval/.test(sv)));
   assert('CSP style-src forbids inline styles', csps.every(c => /style-src [^;]*/.test(c) && !/style-src [^;]*unsafe-inline/.test(c)));
   const styleAttrs = html.filter(([, t]) => /\sstyle\s*=\s*["']/i.test(t) || /<style[\s>]/i.test(t)).map(([p]) => p);
   assert('no inline style attributes or <style> blocks', styleAttrs.length === 0, styleAttrs.join(','));
-  assert('CSP pins the only third-party script to an exact URL', scriptSrc.every(sv => !/\*|https:\/\/cdnjs\.cloudflare\.com(?:\s|$)/.test(sv)));
+  assert("CSP script-src is 'self' only (every script, including GSAP and Lenis, is self-hosted)", scriptSrc.every(sv => sv.trim() === "'self'"));
   assert("CSP has object-src 'none', base-uri 'none', frame-ancestors 'none'", csps.every(c => /object-src 'none'/.test(c) && /frame-ancestors 'none'/.test(c)));
-  const loader = fs.readFileSync(path.join(front, 'js/pages/index.js'), 'utf8');
-  assert('third-party script loaded with Subresource Integrity (sha384) + CORS', /sha384-[A-Za-z0-9+/=]{64}/.test(loader) && /crossOrigin = 'anonymous'/.test(loader));
+  const remoteScripts = html.filter(([, t]) => /<script[^>]+src=["']https?:/i.test(t)).map(([p]) => p);
+  assert('no third-party <script src> on any page (no CDN supply-chain risk)', remoteScripts.length === 0, remoteScripts.join(','));
   assert('security.txt published (RFC 9116)', /Contact:/.test(fs.readFileSync(path.join(front, '.well-known/security.txt'), 'utf8')));
   assert('SECURITY.md disclosure policy present', fs.existsSync(path.join(ROOT, 'SECURITY.md')));
   const userTextSinks = fs.readdirSync(path.join(front, 'js/pages')).map(f => fs.readFileSync(path.join(front, 'js/pages', f), 'utf8'))
     .join('\n').match(/innerHTML\s*=\s*`[^`]*\$\{(?!\s*(?:pre|i|n|count|pct|w)\b)[^}]*(?:name|email|company|desc|reason|statement|evidence|orn)[^}]*\}/gi) || [];
   assert('no user-supplied strings interpolated into innerHTML', userTextSinks.length === 0, userTextSinks.slice(0, 3).join(' | '));
+});
+
+describe('A11y Lens: SSRF and preview isolation', async () => {
+  const blocked = ['http://127.0.0.1/', 'http://localhost/', 'http://10.0.0.5/', 'http://192.168.1.1/', 'http://169.254.169.254/latest/meta-data/',
+    'http://[::1]/', 'http://0.0.0.0/', 'http://2130706433/', 'file:///etc/passwd', 'ftp://example.com/', 'gopher://example.com/',
+    'http://user:pass@example.com/', 'http://example.com:6379/', 'http://printer.local/', 'http://metadata.internal/'];
+  const allBlocked = blocked.filter(u => checkUrl(u).ok);
+  assert(`URL checker rejects ${blocked.length} private, local or non-web addresses`, allBlocked.length === 0, allBlocked.join(','));
+  assert('public https URL is accepted', checkUrl('https://example.com/careers').ok);
+  assert('private IPv4 / IPv6 / mapped ranges detected', ['10.1.2.3', '172.20.0.1', '100.64.1.1', '::1', 'fe80::1', 'fd00::1', '::ffff:127.0.0.1', '::ffff:7f00:1'].every(isPrivateIp));
+  assert('public addresses allowed', !['8.8.8.8', '1.1.1.1', '2606:4700:4700::1111'].some(isPrivateIp));
+  const viaFetch = await safeFetch('http://169.254.169.254/latest/meta-data/');
+  assert('cloud metadata endpoint cannot be fetched', !viaFetch.ok);
+  const r = await call(a11y, { method: 'POST', url: '/api/a11y/scan', body: { url: 'http://127.0.0.1:80/admin' } });
+  assert('scan API refuses a loopback URL (422)', r.statusCode === 422, String(r.statusCode));
+  const form = await call(a11y, { method: 'POST', url: '/api/a11y/scan', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'html=x' });
+  assert('scan API requires JSON (CSRF-safe)', form.statusCode === 415, String(form.statusCode));
+  const p = await call(a11y, { method: 'POST', url: '/api/a11y/preview', body: { html: '<p onclick="alert(1)">Hi</p><script>alert(2)</script><iframe src="https://evil.example"></iframe><a href="javascript:alert(3)">x</a>' } });
+  const out = p._body || p.body || '';
+  assert('preview strips scripts, event handlers, frames and javascript: links', !/<script|onclick|<iframe|javascript:/i.test(out) && /Hi/.test(out), out.slice(0, 120));
+  const h = n => (p.headers && (p.headers[n] || p.headers[n.toLowerCase()])) || (p.getHeader && p.getHeader(n));
+  assert('preview response carries the sandbox CSP and SAMEORIGIN framing', /^sandbox;/.test(String(h('Content-Security-Policy'))) && h('X-Frame-Options') === 'SAMEORIGIN');
+  const big = await call(a11y, { method: 'POST', url: '/api/a11y/scan', body: { html: 'x'.repeat(700 * 1024) } });
+  assert('oversized scan body rejected (413)', big.statusCode === 413, String(big.statusCode));
+  const badPal = await call(a11y, { method: 'POST', url: '/api/a11y/palettes', body: { name: 'x', colors: [{ hex: 'red;}body{background:url(x)' }], css: 'a{}' } });
+  assert('palette colours must be strict hex values', badPal.statusCode === 400);
+  const prod = execSync(`node -e "const s=require('./backend/utils/safe-fetch');s._allowLoopbackForTests(true);process.stdout.write(String(s.checkUrl('http://127.0.0.1/').ok))"`, { cwd: ROOT, env: { ...process.env, NODE_ENV: 'production' } }).toString();
+  assert('test-only loopback switch is inert in production', prod === 'false', prod);
+  assert('sanitizer neutralises data:text/html links', !/data:text\/html/i.test(lensCore.sanitizeHtml('<a href="data:text/html,<script>alert(1)</script>">x</a>')));
 });
 
 run('OfferVault — Security tests');

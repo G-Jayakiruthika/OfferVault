@@ -165,7 +165,7 @@
   transition: border-color var(--transition-fast), background var(--transition-fast);
   text-align: left;
 }
-.demo-btn:hover { border-color: var(--brand-blue); background: rgba(37,99,235,0.04); }
+.demo-btn:hover { border-color: var(--brand-blue); background: rgba(19, 111, 127,0.04); }
 .demo-btn__role {
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
