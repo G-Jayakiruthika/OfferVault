@@ -157,6 +157,64 @@
     item.addEventListener('focusout', e => { if (e.relatedTarget && !item.contains(e.relatedTarget)) set(false); });
   }
 
+  /** Phosphor "sign-out" icon built with DOM calls (no innerHTML). */
+  function signOutIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 256 256');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    [
+      ['M224,56V200a16,16,0,0,1-16,16H48V40H208A16,16,0,0,1,224,56Z', '0.2'],
+      ['M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z', null]
+    ].forEach(([d, opacity]) => {
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      if (opacity) path.setAttribute('opacity', opacity);
+      svg.appendChild(path);
+    });
+    return svg;
+  }
+
+  /**
+   * Signed in → the navbar's "Sign In" becomes a chip with the user's initials, name and role that
+   * opens their dashboard, plus a sign-out button. Signed out → nothing changes.
+   */
+  function initAuthNav() {
+    const user = currentUser();
+    if (!user || !ROLE_LABEL[user.role]) return;
+    const root = /\/(pages|candidate|hr|company|admin)\//.test(location.pathname) ? '../' : '';
+    const dash = `${root}${user.role}/dashboard.html`;
+    document.querySelectorAll('[data-nav-signin]').forEach(link => {
+      link.href = dash;
+      link.classList.add('sa-user');
+      link.setAttribute('aria-label', `Open my ${ROLE_LABEL[user.role]} dashboard (signed in as ${user.name || user.email})`);
+      link.textContent = '';
+      const av = document.createElement('span');
+      av.className = 'sa-user__avatar';
+      av.textContent = String(user.avatar || (user.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2)).toUpperCase();
+      const who = document.createElement('span');
+      who.className = 'sa-user__who';
+      const name = document.createElement('span');
+      name.className = 'sa-user__name';
+      name.textContent = (user.name || user.email).split(' ')[0];
+      const role = document.createElement('span');
+      role.className = 'sa-user__role';
+      role.textContent = ROLE_LABEL[user.role];
+      who.append(name, role);
+      link.append(av, who);
+      const out = document.createElement('button');
+      out.type = 'button';
+      out.className = 'sa-user__out';
+      out.setAttribute('data-logout', '');
+      out.setAttribute('aria-label', 'Sign out');
+      out.title = 'Sign out';
+      out.appendChild(signOutIcon());
+      link.after(out);
+    });
+  }
+
   /** Sticky navbar shrinks slightly and gains a shadow once the page scrolls. */
   function initStickyHeader() {
     const header = document.getElementById('sa-header');
@@ -175,7 +233,7 @@
     setTimeout(function () { pre.remove(); }, 400);
   }
 
-  function init() { hidePreloader(); initMenuToggle(); initDropdown(); initStickyHeader(); initSidebar(); initBackBar(); }
+  function init() { hidePreloader(); initMenuToggle(); initDropdown(); initStickyHeader(); initAuthNav(); initSidebar(); initBackBar(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.OfferVaultNav = { hidePreloader: hidePreloader, currentUser };
 })();

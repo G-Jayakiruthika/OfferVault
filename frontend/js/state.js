@@ -12,7 +12,7 @@
 const STORAGE_KEY = 'offervault_v1';
 
 /** Bump when the demo seed changes: older saved demo data is replaced, display preferences are kept. */
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 /** Per-browser settings that survive a demo-data upgrade. */
 const KEPT_ON_UPGRADE = ['theme', 'fontSize', 'reduceMotion', 'highContrast', 'cookieConsent'];
@@ -42,6 +42,18 @@ function getDefaultState() {
   };
 }
 
+/**
+ * Demo HR verification record with automatic check results.
+ * @returns {object}
+ */
+function hrv(status, workEmail, designation, companyName, cin, at, decidedBy, note) {
+  const engine = (typeof window !== 'undefined' && window.OfferVaultHR) || null;
+  const result = engine ? engine.checkRecruiter({ workEmail, companyName, cin, blacklist: [] }) : {};
+  const rec = Object.assign({ status, workEmail, designation, cin, submittedAt: at }, result);
+  if (status !== 'pending') Object.assign(rec, { decidedAt: at, decidedBy, note });
+  return rec;
+}
+
 /** @returns {Array} Demo user accounts for all roles */
 function getDemoUsers() {
   return [
@@ -50,8 +62,10 @@ function getDemoUsers() {
     { id: 'u6',  name: 'Rahul Verma',      email: 'rahul@demo.com',     role: 'candidate', passwordHash: 'demo', avatar: 'RV', company: null, joinedAt: '2026-08-28T10:00:00Z' },
     { id: 'u7',  name: 'Sneha Iyer',       email: 'sneha@demo.com',     role: 'candidate', passwordHash: 'demo', avatar: 'SI', company: null, joinedAt: '2026-10-01T10:00:00Z' },
     { id: 'u8',  name: 'Karthik Raja',     email: 'karthik@demo.com',   role: 'candidate', passwordHash: 'demo', avatar: 'KR', company: null, joinedAt: '2026-11-05T10:00:00Z' },
-    { id: 'u2',  name: 'Priya Mehra',      email: 'hr@demo.com',        role: 'hr',        passwordHash: 'demo', avatar: 'PM', company: 'TechCorp India Ltd',       companyName: 'TechCorp India Ltd',       companyId: 'u3' },
-    { id: 'u9',  name: 'Vikram Rao',       email: 'hr2@demo.com',       role: 'hr',        passwordHash: 'demo', avatar: 'VR', company: 'Nimbus Analytics Pvt Ltd', companyName: 'Nimbus Analytics Pvt Ltd', companyId: 'u10' },
+    { id: 'u2',  name: 'Priya Mehra',      email: 'hr@demo.com',        role: 'hr',        passwordHash: 'demo', avatar: 'PM', company: 'TechCorp India Ltd',       companyName: 'TechCorp India Ltd',       companyId: 'u3', hrVerification: hrv('verified', 'priya.mehra@techcorp.in', 'Talent Acquisition Lead', 'TechCorp India Ltd', 'U72200KA2015PTC081234', '2026-09-01T09:00:00Z', 'TechCorp India (Company)', 'Confirmed by TechCorp HR head') },
+    { id: 'u9',  name: 'Vikram Rao',       email: 'hr2@demo.com',       role: 'hr',        passwordHash: 'demo', avatar: 'VR', company: 'Nimbus Analytics Pvt Ltd', companyName: 'Nimbus Analytics Pvt Ltd', companyId: 'u10', hrVerification: hrv('verified', 'vikram.rao@nimbusanalytics.in', 'HR Manager', 'Nimbus Analytics Pvt Ltd', 'U74999MH2018PTC305512', '2026-09-10T09:00:00Z', 'Admin User (Platform admin)', 'Domain and CIN checked') },
+    { id: 'u11', name: 'Anita Joshi',      email: 'anita.hr@demo.com',  role: 'hr',        passwordHash: 'demo', avatar: 'AJ', company: 'Nimbus Analytics Pvt Ltd', companyName: 'Nimbus Analytics Pvt Ltd', companyId: 'u10', hrVerification: hrv('pending', 'anita.joshi@nimbusanalytics.in', 'Campus Recruiter', 'Nimbus Analytics Pvt Ltd', 'U74999MH2018PTC305512', '2026-12-06T08:30:00Z') },
+    { id: 'u12', name: 'Kiran Das',        email: 'kiran.hr@demo.com',  role: 'hr',        passwordHash: 'demo', avatar: 'KD', company: 'TechCorp India Ltd',       companyName: 'TechCorp India Ltd',       companyId: null,  hrVerification: hrv('pending', 'techcorp.hiring.desk@gmail.com', 'Senior HR', 'TechCorp India Ltd', 'TECHCORP2024', '2026-12-07T19:45:00Z') },
     { id: 'u3',  name: 'TechCorp India',   email: 'company@demo.com',   role: 'company',   passwordHash: 'demo', avatar: 'TC', company: 'TechCorp India Ltd',       companyName: 'TechCorp India Ltd' },
     { id: 'u10', name: 'Nimbus Analytics', email: 'company2@demo.com',  role: 'company',   passwordHash: 'demo', avatar: 'NA', company: 'Nimbus Analytics Pvt Ltd', companyName: 'Nimbus Analytics Pvt Ltd' },
     { id: 'u4',  name: 'Admin User',       email: 'admin@demo.com',     role: 'admin',     passwordHash: 'demo', avatar: 'AD', company: null },

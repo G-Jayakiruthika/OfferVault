@@ -54,6 +54,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Deep links: privacy.html#tab-cookies (or #cookies) opens that tab
+  const openTab = name => {
+    const btn = document.querySelector(`.tab-btn[data-tab="${CSS.escape(name)}"]`);
+    if (!btn) return;
+    btn.click();
+    document.getElementById(`tab-${name}`)?.scrollIntoView({ block: 'start' });
+  };
+  const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)).replace(/^tab-/, ''); if (h) openTab(h); };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-open-tab]');
+    if (a) { e.preventDefault(); history.replaceState(null, '', `#tab-${a.dataset.openTab}`); openTab(a.dataset.openTab); }
+  });
+
   // Consent fields (DPDP Consent selective disclosure)
   const consentContainer = document.getElementById('consent-fields-container');
   if (consentContainer && window.OfferVaultConsent) {

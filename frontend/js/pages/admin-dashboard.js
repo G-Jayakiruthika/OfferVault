@@ -167,3 +167,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   
 
 document.addEventListener("DOMContentLoaded",()=>window.OfferVaultAppeals.mountAdmin(document.getElementById("appeals-list"),document.getElementById("appeals-count")));
+
+document.addEventListener('DOMContentLoaded', () => window.OfferVaultHR && window.OfferVaultHR.mountAdmin(document.getElementById('hrv-list'), document.getElementById('hrv-count')));

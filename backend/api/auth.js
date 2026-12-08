@@ -12,11 +12,14 @@ const { hashPassword, verifyPassword, needsRehash } = require('../utils/hash');
 const { validateEmail, validatePassword, validateRole, sanitizeText } = require('../utils/validation');
 const S = require('../utils/security');
 const store = require('../utils/store');
+const recruiters = require('../utils/recruiters');
 
 /** Demo accounts. The password is hashed with Argon2id at cold start — never stored in plain text. */
 const DEMO_ACCOUNTS = [
   { email: 'candidate@demo.com', name: 'Arjun Sharma', role: 'candidate' },
   { email: 'hr@demo.com', name: 'Priya Mehra', role: 'hr', companyName: 'TechCorp India Ltd' },
+  { email: 'anita.hr@demo.com', name: 'Anita Joshi', role: 'hr', companyName: 'Nimbus Analytics Pvt Ltd' },
+  { email: 'kiran.hr@demo.com', name: 'Kiran Das', role: 'hr', companyName: 'TechCorp India Ltd' },
   { email: 'company@demo.com', name: 'TechCorp India', role: 'company', companyName: 'TechCorp India Ltd' },
   { email: 'admin@demo.com', name: 'Platform Admin', role: 'admin' },
 ];
@@ -40,7 +43,11 @@ const LOCK_AFTER = 5;
 const LOCK_MS = 15 * 60 * 1000;
 
 const delay = () => new Promise(r => setTimeout(r, 150 + Math.floor(Math.random() * 100)));
-const publicUser = u => ({ email: u.email, name: u.name, role: u.role, companyName: u.companyName || null });
+const publicUser = u => {
+  const out = { email: u.email, name: u.name, role: u.role, companyName: u.companyName || null };
+  if (u.role === 'hr') { const r = recruiters.get(u.email); out.hrStatus = r ? r.status : 'pending'; }
+  return out;
+};
 
 async function handler(req, res) {
   if (!S.applyBaseSecurity(req, res, 'GET, POST')) return undefined;
@@ -112,6 +119,20 @@ async function handleRegister(body, res) {
   else if (roleRes.value === 'admin') errors.push('Admin accounts cannot be self-registered');
   if (!nameRes.valid) errors.push(nameRes.error);
   if (body.consent !== true) errors.push('You must accept the privacy notice (DPDP Act 2023 consent)');
+  let hr = null;
+  if (roleRes.valid && roleRes.value === 'hr') {
+    // Recruiter verification: HR sign-ups must say who they work for, so it can be checked
+    const company = sanitizeText(body.companyName || '', 200);
+    const designation = sanitizeText(body.designation || '', 100);
+    const cin = sanitizeText(String(body.cin || '').toUpperCase(), 40);
+    const gstin = sanitizeText(String(body.gstin || '').toUpperCase(), 40);
+    const work = body.workEmail ? validateEmail(body.workEmail) : emailRes;
+    if (!company.valid || !company.value) errors.push('HR accounts need the company name');
+    if (!designation.valid || !designation.value) errors.push('HR accounts need a designation');
+    if (!cin.valid || !cin.value) errors.push('HR accounts need the company CIN');
+    if (!work.valid) errors.push('Enter a valid work email');
+    if (!errors.length) hr = { companyName: company.value, designation: designation.value, cin: cin.value, gstin: gstin.valid ? gstin.value : '', workEmail: work.value };
+  }
   if (errors.length) return S.send(res, 400, { errors });
 
   if (USERS.has(emailRes.value)) {
@@ -129,6 +150,10 @@ async function handleRegister(body, res) {
   };
   USERS.set(newUser.email, newUser);
   store.audit(newUser.email, 'REGISTER', newUser.role);
+  if (hr) {
+    const rec = recruiters.register(Object.assign({ email: newUser.email, name: newUser.name }, hr), store.isBlacklisted(hr.companyName) ? [hr.companyName] : []);
+    if (!rec) return S.send(res, 503, { error: 'Recruiter registry is at capacity' });
+  }
 
   const token = S.signToken(newUser);
   res.setHeader('Set-Cookie', S.sessionCookie(token));

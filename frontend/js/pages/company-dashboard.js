@@ -133,3 +133,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.OfferVaultA11y.wireResetButton();
   document.getElementById('logout-btn')?.addEventListener('click', () => window.OfferVaultAuth.logout());
 });
+
+document.addEventListener('DOMContentLoaded', () => window.OfferVaultHR && window.OfferVaultState.get('currentUser') && window.OfferVaultHR.mountCompany(document.getElementById('hr-team-list'), document.getElementById('hr-team-count')));

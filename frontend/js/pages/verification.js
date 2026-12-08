@@ -5,6 +5,7 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  window.OfferVaultHR?.mountPublic(document.getElementById('recruiter-email'), document.getElementById('recruiter-result'));
   window.OfferVaultA11y.applyStoredPreferences();
   window.OfferVaultUI.initPage();
 
@@ -52,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ['CTC Band', window.OfferVaultVerification.salaryBandLabel(found)],
         ['Status', found.status],
         ['Issued At', found.issuedAt ? new Date(found.issuedAt).toLocaleDateString() : 'Demo'],
+        ['Issued by', window.OfferVaultHR ? window.OfferVaultHR.issuerLine(found) : '—'],
       ];
       content.appendChild(title);
       const dl = document.createElement('dl');

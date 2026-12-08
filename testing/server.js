@@ -16,6 +16,7 @@ const handlers = {
   auth: require('../backend/api/auth'), offers: require('../backend/api/offers'),
   verify: require('../backend/api/verify'), fraud: require('../backend/api/fraud'),
   privacy: require('../backend/api/privacy'), a11y: require('../backend/api/a11y'),
+  recruiters: require('../backend/api/recruiters'),
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.webp': 'image/webp', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 
@@ -29,7 +30,7 @@ function server() {
   return http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split('?')[0]);
     applyHeaders(urlPath, res);
-    const m = urlPath.match(/^\/api\/(auth|offers|verify|fraud|privacy|health|a11y)/);
+    const m = urlPath.match(/^\/api\/(auth|offers|verify|fraud|privacy|health|a11y|recruiters)/);
     if (m) {
       let raw = '';
       req.on('data', c => { raw += c; if (raw.length > 1024 * 1024) req.destroy(); });

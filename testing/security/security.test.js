@@ -16,6 +16,7 @@ const S = require('../../backend/utils/security');
 const hash = require('../../backend/utils/hash');
 const store = require('../../backend/utils/store');
 const a11y = require('../../backend/api/a11y');
+const recruitersApi = require('../../backend/api/recruiters');
 const { checkUrl, isPrivateIp, safeFetch } = require('../../backend/utils/safe-fetch');
 const lensCore = require('../../frontend/js/a11y-lens-core');
 
@@ -203,6 +204,27 @@ describe('A11y Lens: SSRF and preview isolation', async () => {
   const prod = execSync(`node -e "const s=require('./backend/utils/safe-fetch');s._allowLoopbackForTests(true);process.stdout.write(String(s.checkUrl('http://127.0.0.1/').ok))"`, { cwd: ROOT, env: { ...process.env, NODE_ENV: 'production' } }).toString();
   assert('test-only loopback switch is inert in production', prod === 'false', prod);
   assert('sanitizer neutralises data:text/html links', !/data:text\/html/i.test(lensCore.sanitizeHtml('<a href="data:text/html,<script>alert(1)</script>">x</a>')));
+});
+
+describe('HR verification — anti-impersonation controls', async () => {
+  const anon = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', body: { decision: 'approve' } });
+  assert('401 approving a recruiter without a token', anon.statusCode === 401);
+  const kiranLogin = await call(auth, { method: 'POST', url: '/api/auth', body: { email: 'kiran.hr@demo.com', password: 'demo123' } });
+  const kiran = kiranLogin.body.token;
+  const self = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', token: kiran, body: { decision: 'approve' } });
+  assert('403 an HR cannot approve itself', self.statusCode === 403);
+  const forged = await call(offers, { method: 'POST', url: '/api/offers', token: kiran, body: { companyName: 'Some Other Co', candidateEmail: 'v@example.com', roleTitle: 'Dev', ctc: 600000, joiningDate: '2027-04-01' } });
+  assert('403 unverified HR cannot issue under any company name', forged.statusCode === 403);
+  const pub = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/check?email=hr@demo.com' });
+  const body = JSON.stringify(pub.body);
+  assert('public lookup never returns CIN, checks or login email', !/U72200|checks|hr@demo\.com/.test(body));
+  const adminLogin = await call(auth, { method: 'POST', url: '/api/auth', body: { email: 'admin@demo.com', password: 'demo123' } });
+  const longNote = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', token: adminLogin.body.token, body: { decision: 'reject', note: 'x'.repeat(301) } });
+  assert('400 on oversized review note', longNote.statusCode === 400);
+  const xss = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', token: adminLogin.body.token, body: { decision: 'reject', note: '<img src=x onerror=alert(1)>' } });
+  assert('note stored as plain text (rendered with textContent in the UI)', xss.statusCode === 200 && xss.body.recruiter.note === '<img src=x onerror=alert(1)>');
+  const src = fs.readFileSync(path.join(__dirname, '../../frontend/js/hr-verify.js'), 'utf8');
+  assert('hr-verify UI uses no innerHTML', !/innerHTML|insertAdjacentHTML|outerHTML/.test(src));
 });
 
 run('OfferVault — Security tests');

@@ -2,7 +2,7 @@
  * @fileoverview Shared site chrome: injects the navbar (scripts/partials/header.html) and
  * footer (scripts/partials/footer.html) into every public page, between
  * <!-- ov:header --> / <!-- ov:footer --> markers, and marks the current page's link.
- * Dashboards keep their own sidebar layout and are not touched. Runs as the first step
+ * Dashboards keep their sidebar layout and get the compact footer (partials/footer-dashboard.html). Runs as the first step
  * of `npm run build`; edit the partials, never the copies inside the pages.
  */
 'use strict';
@@ -49,9 +49,20 @@ function inject(html, name, legacyRe, content) {
   throw new Error(`No ${name} slot found`);
 }
 
+const DASHBOARDS = ['candidate', 'hr', 'company', 'admin'].map(r => `${r}/dashboard.html`);
+
 function run() {
   const header = fs.readFileSync(path.join(PARTIALS, 'header.html'), 'utf8').trim();
   const footer = fs.readFileSync(path.join(PARTIALS, 'footer.html'), 'utf8').trim();
+  const dashFooter = fs.readFileSync(path.join(PARTIALS, 'footer-dashboard.html'), 'utf8').trim();
+  DASHBOARDS.forEach(page => {
+    const file = path.join(FRONT, page);
+    let html = fs.readFileSync(file, 'utf8');
+    // first run: slot the footer in just before </main>; later runs refresh the marked block
+    if (!/<!-- ov:dashfooter -->/.test(html)) html = html.replace(/(\n\s*)<\/main>/, '$1  <!-- ov:dashfooter -->\n      <!-- /ov:dashfooter -->$1</main>');
+    html = inject(html, 'dashfooter', /$^/, dashFooter);
+    fs.writeFileSync(file, html);
+  });
   const pages = publicPages();
   pages.forEach(page => {
     const file = path.join(FRONT, page);

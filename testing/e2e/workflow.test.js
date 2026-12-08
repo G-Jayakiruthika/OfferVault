@@ -309,10 +309,20 @@ describe('Redesign: navbar, hero, pages, motion', async () => {
   await page.click('[data-variant-btn="lineart"]');
   assert('GSAP + ScrollTrigger + Lenis loaded from our own origin', await page.evaluate(() => Boolean(window.gsap && window.ScrollTrigger && window.Lenis)));
   assert('service cards: Data Analysis, Optimization, Content Tracking, Risk Management', (await page.$$eval('.sa-card__tag', t => t.map(x => x.textContent.trim().toLowerCase()))).join('|') === 'data analysis|optimization|content tracking|risk management');
+  assert('navbar has Sign In next to Get a Demo', await page.isVisible('#nav-signin') && /login\.html$/.test(await page.getAttribute('#nav-signin', 'href')));
+  assert('one-click persona bar links to every role demo', (await page.$$eval('.sa-persona a', as => as.map(a => a.getAttribute('href')).filter(h => /role=(candidate|hr|company|admin)&go=1/.test(h)).length)) === 4);
+  assert('home has no pricing table or product video (each lives on its own page)', !(await page.$('[data-billing]')) && !(await page.$('.sa-play')));
+  assert('home warns about the six scam signs', (await page.$$('.sa-flag')).length === 6);
+  assert('footer has no copyright line', !/©/.test(await page.textContent('footer.sa-footer')));
+  await go('/pages/pricing.html');
   await page.click('[data-billing="annual"]');
   assert('annual billing switch updates prices', (await page.textContent('.sa-price--featured [data-price-monthly]')).trim() === '₹3,999');
+  await go('/pages/services.html');
   await page.click('.sa-play');
   assert('play button starts the product tour video', await page.$eval('.sa-media', m => m.classList.contains('is-playing')));
+  assert('services page explains what each role gets', (await page.$$('.sa-role')).length === 4);
+  await go('/pages/about.html');
+  assert('inner pages have a breadcrumb back to Home', await page.$('.sa-crumbs a[href$="index.html"]') !== null);
   for (const p of ['about', 'services', 'pricing', 'contact', 'a11y-lens']) {
     await go(`/pages/${p}.html`);
     const ok = await page.$('#sa-header .navbar__link.active, #sa-header .nav-dd__btn.active') !== null && await page.$('footer.sa-footer') !== null && await page.$('h1') !== null;
@@ -327,6 +337,30 @@ describe('Redesign: navbar, hero, pages, motion', async () => {
   await page.click('#nav-toggle');
   assert('mobile: hamburger opens the menu', await page.isVisible('#nav-menu a[href$="about.html"]'));
   await page.setViewportSize({ width: 1366, height: 860 });
+});
+
+describe('HR verification (anti-impersonation)', async () => {
+  await go('/pages/demo.html');
+  await page.click('[data-demo-email="kiran.hr@demo.com"]');
+  await page.waitForURL('**/hr/dashboard.html'); await page.waitForTimeout(500);
+  assert('unverified HR sees the verification banner with failed checks', /Waiting for verification/.test(await page.textContent('#hr-verify-status')) && (await page.$$('#hr-verify-status .is-bad')).length >= 2);
+  assert('unverified HR cannot use the issue form', await page.$eval('#candidate-email', e => e.disabled));
+  assert('dashboard has a footer with site links', await page.$('.sa-dash-footer a[href$="verification.html"]') !== null);
+  await demoLogin('admin');
+  await go('/admin/dashboard.html#hr-verification');
+  assert('admin HR queue lists pending recruiters first', /Waiting for verification/.test(await page.textContent('#hrv-list .hrv-card:first-child')));
+  await page.fill('#hrv-note-u12', 'Gmail address and invalid CIN');
+  await page.click('button[aria-label="Reject Kiran Das"]');
+  assert('admin rejects an impersonator', /Verification refused/.test(await page.textContent('#hrv-list')));
+  await demoLogin('company');
+  assert('company sees its own HR team', (await page.$$('#hr-team-list .hrv-card')).length >= 1);
+  await go('/pages/verification.html');
+  await page.fill('#recruiter-email', 'priya.mehra@techcorp.in'); await page.waitForTimeout(600);
+  assert('public recruiter check: verified HR', /Verified recruiter/.test(await page.textContent('#recruiter-result')));
+  await page.fill('#recruiter-email', 'someone.hr@gmail.com'); await page.waitForTimeout(600);
+  assert('public recruiter check warns about webmail strangers', /free email address/.test(await page.textContent('#recruiter-result')));
+  await go('/index.html');
+  assert('signed-in user chip replaces Sign In in the navbar', await page.$('.sa-user') !== null);
 });
 
 describe('A11y Lens', async () => {

@@ -220,9 +220,10 @@ async function login(email, password) {
  * @param {string} data.password
  * @param {string} data.role
  * @param {string} [data.company]
+ * @param {{workEmail:string,designation:string,cin:string,gstin?:string}} [data.hr] recruiter details (HR only)
  * @returns {Promise<{ success: boolean, error?: string }>}
  */
-async function signup({ name, email, password, role, company }) {
+async function signup({ name, email, password, role, company, hr }) {
   const cleanEmail = sanitize(email);
   const cleanName  = sanitize(name);
 
@@ -251,6 +252,12 @@ async function signup({ name, email, password, role, company }) {
     company: sanitize(company || ''),
     createdAt: new Date().toISOString(),
   };
+  if (role === 'hr') {
+    const d = hr || {};
+    newUser.companyName = newUser.company;
+    const details = { workEmail: sanitize(d.workEmail || cleanEmail), designation: sanitize(d.designation || 'HR'), cin: sanitize(d.cin || ''), gstin: sanitize(d.gstin || ''), companyName: newUser.company };
+    newUser.hrVerification = window.OfferVaultHR ? window.OfferVaultHR.newRecord(details) : Object.assign({ status: 'pending', submittedAt: newUser.createdAt }, details);
+  }
 
   const { set: stateSet } = window.OfferVaultState;
   stateSet('users', prev => [...(prev || []), newUser]);

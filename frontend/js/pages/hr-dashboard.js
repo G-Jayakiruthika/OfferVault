@@ -18,6 +18,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (nameEl) nameEl.textContent = user.name || user.email;
   if (avatarEl) avatarEl.textContent = (user.name || user.email || 'H')[0].toUpperCase();
 
+  // Recruiter verification: unverified HR accounts cannot issue offers
+  const issueForm = document.getElementById('issue-offer-form');
+  const verified = !window.OfferVaultHR || window.OfferVaultHR.canIssue(user);
+  if (window.OfferVaultHR) window.OfferVaultHR.mountHr(document.getElementById('hr-verify-status'), issueForm);
+  document.getElementById('open-issue-modal-btn')?.addEventListener('click', () => {
+    document.getElementById('issue-offer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => document.getElementById('candidate-email')?.focus({ preventScroll: true }), 400);
+  });
+  if (!verified) {
+    const openBtn = document.getElementById('open-issue-modal-btn');
+    if (openBtn) { openBtn.disabled = true; openBtn.title = 'Available once your HR account is verified'; }
+  }
+
   // Load offers
   const offers = await window.OfferVaultAPI.getOffers();
   const myOffers = (offers || []).filter(o => o.hrId === user.id);
@@ -85,8 +98,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Issue offer form
-  document.getElementById('issue-offer-form')?.addEventListener('submit', e => {
+  issueForm?.addEventListener('submit', e => {
     e.preventDefault();
+    if (!verified) { window.OfferVaultUI.toast('Your HR account must be verified before you can issue offers.', 'warning'); return; }
     const submitBtn = e.target.querySelector('button[type="submit"]');
     window.OfferVaultUI.withBusy(submitBtn, async () => {
     const candidateEmail = document.getElementById('candidate-email').value.trim();

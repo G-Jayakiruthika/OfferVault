@@ -55,6 +55,12 @@ function init() {
       const needsCompany = ['hr', 'company', 'admin'].includes(r.value);
       companyField.hidden = !needsCompany;
       companyInput.required = needsCompany;
+      const isHr = r.value === 'hr';
+      const hrFields = document.getElementById('hr-fields');
+      if (hrFields) {
+        hrFields.hidden = !isHr;
+        ['hr-work-email', 'hr-designation', 'hr-cin'].forEach(id => { document.getElementById(id).required = isHr; });
+      }
     });
   });
 
@@ -89,6 +95,18 @@ function init() {
     if (!role) {
       return showError('Please select an account type.');
     }
+    let hr;
+    if (role === 'hr') {
+      hr = {
+        workEmail: document.getElementById('hr-work-email').value.trim(),
+        designation: document.getElementById('hr-designation').value.trim(),
+        cin: document.getElementById('hr-cin').value.trim().toUpperCase(),
+        gstin: document.getElementById('hr-gstin').value.trim().toUpperCase(),
+      };
+      if (!company || !hr.workEmail || !hr.designation || !hr.cin) {
+        return showError('HR accounts need a company name, work email, designation and CIN.');
+      }
+    }
 
     btn.disabled = true;
     btnText.textContent = 'Creating account…';
@@ -97,10 +115,13 @@ function init() {
       const result = await window.OfferVaultAuth.signup({
         name, email, password, role,
         company: company || undefined,
+        hr,
       });
 
       if (result.success) {
-        sucBox.textContent = '✓ Account created! Signing you in…';
+        sucBox.textContent = role === 'hr'
+          ? '✓ Account created. Your recruiter verification is pending — you can explore the dashboard now.'
+          : '✓ Account created! Signing you in…';
         sucBox.style.display = 'block';
         setTimeout(() => redirectByRole(role), 1200);
       } else {

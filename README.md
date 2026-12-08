@@ -2,7 +2,7 @@
 
 **PromptWars 2026 · Hack2Skill · Codex Monarch Community**
 
-[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-724%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml/badge.svg)](https://github.com/G-Jayakiruthika/OfferVault/actions/workflows/ci.yml) ![Tests](https://img.shields.io/badge/tests-791%20passing-brightgreen) ![Coverage](https://img.shields.io/badge/backend%20coverage-97%25-brightgreen) ![Lighthouse a11y](https://img.shields.io/badge/accessibility-100-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 🔗 **Live app:** https://offervault-theta.vercel.app  
 ▶️ **Live demo (no sign-up):** https://offervault-theta.vercel.app/pages/demo.html — one-click dashboards, guided 5-step story and a captioned demo video  
@@ -61,12 +61,22 @@ Every demo account uses the password **`demo123`**. On the [Live Demo page](http
 You can also create your own Candidate, HR or Company account on **Sign Up**. Admin accounts cannot be self-registered.
 
 ### December 2026 redesign
-- **SaaS look:** teal-blue `#0F4C5C` and peach-beige `#F7D7B8` on white and light-blue backgrounds, dark navy text and a neon-green call to action. Headings use JetBrains Mono, body text Plus Jakarta Sans. Every colour is a CSS variable in `frontend/css/saas.css`, with a matching dark mode.
-- **Navbar:** white, rounded and sticky. Home · About · Services · Prices · Pages (dropdown with every tool) · Contact, plus a green **Get a Demo** button. It shrinks and gains a shadow on scroll, and becomes a hamburger menu on tablets and phones.
-- **Hero:** a large teal section with an organic SVG wave cutting into the white section below, a word-by-word headline reveal, a neon-green button with an underline accent, and a line-art illustration of a person at a dashboard with floating doodles. A switch shows the **second hero variant**: a glossy chrome sphere on a teal-blue gradient (also used on the Services page).
+- **SaaS look:** teal-blue `#0F4C5C` and peach-beige `#F7D7B8` on white and light-blue backgrounds, dark navy text, and peach call-to-action buttons with teal text (no other accent colour). Headings use JetBrains Mono, body text Plus Jakarta Sans. Every colour is a CSS variable in `frontend/css/saas.css`, with a matching dark mode.
+- **Navbar:** white, rounded and sticky. Home · About · Services · Prices · Pages (dropdown with every tool) · Contact, plus **Sign In** and a peach **Get a Demo** button. Once you sign in, Sign In becomes a chip with your name, role and a sign-out button. Above the navbar, a one-click bar opens any demo role (Candidate, HR, Company, Admin). It shrinks and gains a shadow on scroll, and becomes a hamburger menu on tablets and phones.
+- **Hero:** a large teal section with an organic SVG wave cutting into the white section below, a word-by-word headline reveal, a peach button with an underline accent, and a line-art illustration of a person at a dashboard with floating doodles. A switch shows the **second hero variant**: a glossy chrome sphere on a teal-blue gradient (also used on the Services page).
 - **New pages:** About (mission, values, timeline), Services (six service cards, split section with the product-tour video and a play button, checklist, pricing, testimonials), Prices (monthly/annual switch, plan comparison, FAQ) and Contact (form + help routes).
-- **Motion:** GSAP + ScrollTrigger and Lenis smooth scrolling, all **self-hosted** (`frontend/js/vendor/`, so the strict CSP still allows only `'self'`). Fade-up and stagger reveals on every section, a morphing and self-drawing wave, floating doodles, parallax blobs, counting numbers, card lift with a green glow, sliding-fill buttons and a page-load intro. Everything switches off for `prefers-reduced-motion` and the site's own *Reduce motion* setting. Endless loops start only after the page has loaded, so they don't slow the first paint.
+- **Motion:** GSAP + ScrollTrigger and Lenis smooth scrolling, all **self-hosted** (`frontend/js/vendor/`, so the strict CSP still allows only `'self'`). Fade-up and stagger reveals on every section, a morphing and self-drawing wave, floating doodles, parallax blobs, counting numbers, card lift with a soft peach glow, sliding-fill buttons and a page-load intro. Everything switches off for `prefers-reduced-motion` and the site's own *Reduce motion* setting. Endless loops start only after the page has loaded, so they don't slow the first paint.
 - **Shared chrome:** the navbar and footer live once in `scripts/partials/` and are stamped into every public page by `npm run build` (`scripts/layout.js`), which also marks the current page.
+
+### HR verification (anti-impersonation)
+Many job scams start with someone *pretending* to be a company's HR. On OfferVault an HR account **cannot issue offers until it is verified**.
+- **Sign-up:** HR accounts give their work email, designation and the company's CIN (GSTIN optional).
+- **Automatic checks** (`frontend/js/hr-verify.js`, shared by the browser and the API): work email is not free webmail (Gmail, Yahoo, Outlook, Rediffmail …), the email domain matches the company, the CIN has the MCA format, the GSTIN format, and the company is not on Scam Alerts. Each account gets a risk level and a recommendation.
+- **Who decides:** the company approves or rejects its own HR team (*My HR Team* on the company dashboard); platform admins see every HR account (*HR Verification* on the admin dashboard). Every decision is written to the audit log.
+- **Locked until verified:** pending or rejected HR accounts see why on their dashboard, and the issue form is disabled. The API enforces the same rule (`403 HR_NOT_VERIFIED`).
+- **Anyone can check a recruiter:** *Check an Offer → Verify a Recruiter* looks up an email as you type and warns about free-mail strangers. ORN results also show whether the issuer was a verified recruiter.
+- **Demo:** `anita.hr@demo.com` (honest, waiting for approval) and `kiran.hr@demo.com` (claims TechCorp with a Gmail address and a fake CIN). Password `demo123`.
+- **API:** `GET /api/recruiters/check?email=` (public, masked), `GET /api/recruiters/me`, `GET /api/recruiters/queue` (admin/company), `PATCH /api/recruiters/:email` `{ decision, note }`.
 
 ### A11y Lens (new feature)
 Developers often skip accessibility. **A11y Lens** (`pages/a11y-lens.html`) lets anyone paste a URL or paste/upload HTML and CSS and see a **split-screen live preview**: the original page next to a simulation of **protanopia, deuteranopia, tritanopia, cataracts or dyslexia**.
@@ -79,7 +89,7 @@ Developers often skip accessibility. **A11y Lens** (`pages/a11y-lens.html`) lets
 ### What's new in the final version
 - **Plain-language menus:** *Check an Offer · AI Agents · Scam Alerts · Public Stats · Try Demo* (were Verify / Transparency / Blacklist / Demo).
 - **AI Agents page** (`pages/agents.html`) — the agents are now visible to everyone: type or paste an ORN and the Offer Check Agent runs by itself; the Fraud Triage Agent ranks the demo queue on load.
-- **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 28 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
+- **Help 24/7 assistant** on every page (`js/chatbot.js`) — answers from a built-in knowledge base of 29 topics (fee scams, risk flags, salary bands, appeals, your data, demo logins…) and runs the Offer Check Agent when you paste an ORN. Works offline, no API key.
 - **Automatic scanners** — ORN lookup, fingerprinting, the risk scanner, HR pre-scan and Scam Alerts search run as you type or paste; no extra button clicks.
 - **Dashboard navigation** — sidebar links scroll to and highlight their section (scroll-spy), and public pages show a *Back to my dashboard* bar when you are signed in.
 - **New identity** — a "Trust Blue & Verified Green" palette for dark and light mode (blue for trust, green for verified, amber for the main call to action; every text colour passes WCAG AA), Sora + Plus Jakarta Sans type, [Phosphor](https://phosphoricons.com) duotone icons (MIT) instead of emoji, a custom desktop cursor and a slim top-bar preloader that never hides content.
@@ -161,6 +171,9 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | GET | `/api/health` | public | Liveness |
 | POST | `/api/a11y/scan` | public | A11y Lens audit of `{ url }` or `{ html, css }` → score, graded pairs, fixed CSS; the scan is stored |
 | GET | `/api/a11y/scans` · `/api/a11y/palettes` | public | Recent scans · saved palettes |
+| GET | `/api/recruiters/check?email=` | public | Is this a verified recruiter? (masked, no CIN) |
+| GET | `/api/recruiters/me` · `/api/recruiters/queue` | HR · admin/company | My verification · review queue |
+| PATCH | `/api/recruiters/:email` | admin / own company | Approve or reject a recruiter |
 | POST | `/api/a11y/palettes` | public | Save a colour-safe palette `{ name, colors, css }` |
 | POST | `/api/a11y/preview` | public (same-origin form) | Sanitised, sandboxed preview HTML with an optional vision simulation |
 
@@ -188,7 +201,7 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 
 ## 8. Verification report
 
-**Automated tests — `npm test` (ESLint with zero warnings, then 724 checks, all passing):**
+**Automated tests — `npm test` (ESLint with zero warnings, then 791 checks, all passing):**
 
 | Suite | File | Checks |
 |---|---|---|
@@ -197,11 +210,12 @@ testing/  unit · integration · security · load · e2e (browser) · a11y (axe)
 | Unit — Offer Check + Fraud Triage agents | `testing/unit/agents.test.js` | 15 |
 | Unit — Help assistant retrieval + ORN answers | `testing/unit/chatbot.test.js` | 13 |
 | Unit — A11y Lens engine (colour maths, simulations, fixes, CSS extraction, sanitiser, dyslexia view) | `testing/unit/a11y-lens.test.js` | 30 |
-| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 61 |
+| Unit — HR verification engine (free-mail list, domain match, CIN/GSTIN, blacklist, risk score) | `testing/unit/hr-verify.test.js` | 27 |
+| API integration — full OfferTrust workflows | `testing/integration/api.test.js` | 78 |
 | API integration — A11y Lens scans, palettes, previews, URL scans of a stub site | `testing/integration/a11y.test.js` | 34 |
-| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / no inline or third-party scripts, SSRF guard, sandboxed previews | `testing/security/security.test.js` | 80 |
+| Security — tokens, RBAC/IDOR, CORS/CSRF, injection, rate limit, headers, secrets, CSP / no inline or third-party scripts, SSRF guard, sandboxed previews | `testing/security/security.test.js` | 87 |
 | Load & resilience | `testing/load/load.test.js` | 11 |
-| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar → new navbar, Pages dropdown, hero variants, GSAP/Lenis, pricing switch, video, contact form, mobile menu → A11y Lens scan, previews, simulations, saved palette, SSRF refusal | `testing/e2e/workflow.test.js` | 83 |
+| Browser E2E (real Chrome) — sign-up → HR issue → duplicate block → candidate band → fraud report with evidence → public verify → admin blacklist → company appeal → admin uphold → export → erasure → theme / A+ → menus, AI Agents page, Help assistant, auto ORN check, toast close, sidebar highlight, back bar → new navbar, Pages dropdown, hero variants, GSAP/Lenis, pricing switch, video, contact form, mobile menu → Sign In, one-click role bar, breadcrumbs, no duplicate pricing/video on Home → HR verification: unverified HR locked out, admin rejects an impersonator, company HR team, public recruiter check → A11y Lens scan, previews, simulations, saved palette, SSRF refusal | `testing/e2e/workflow.test.js` | 99 |
 | Accessibility — axe-core WCAG 2.1 A/AA on 18 pages × light/dark × desktop/mobile, plus zero console errors, meta description, favicon, no mobile horizontal scroll | `testing/a11y/a11y.test.js` | 254 |
 
 **Continuous integration:** `.github/workflows/ci.yml` checks the build is up to date, then runs lint, every suite (including headless-Chrome E2E and axe) and coverage on each push and pull request.

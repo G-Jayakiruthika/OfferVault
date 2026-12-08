@@ -15,6 +15,7 @@ const crypto = require('crypto');
 const { validateOrn, validateOfferPayload, sanitizeText } = require('../utils/validation');
 const S = require('../utils/security');
 const store = require('../utils/store');
+const recruiters = require('../utils/recruiters');
 
 /**
  * ORN format: ORN-{YEAR}-{COMP4}-{RAND4}-{RAND4} (modelled on India's GST IRN).
@@ -115,6 +116,7 @@ function getOffer(res, user, orn) {
 
 function createOffer(res, user, body) {
   if (!['hr', 'company'].includes(user.role)) return S.send(res, 403, { error: 'Only HR or company users may issue offers' });
+  if (!recruiters.canIssue(user)) return S.send(res, 403, { error: 'Your HR account is not verified yet. Your company or an OfferVault admin must approve it before you can issue offers.', code: 'HR_NOT_VERIFIED' });
   if (store.offers.size >= store.MAX_OFFERS) return S.send(res, 503, { error: 'Offer registry is at capacity' });
 
   const validation = validateOfferPayload(body);

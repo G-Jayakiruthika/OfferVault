@@ -19,7 +19,7 @@
 .role-tile__desc { margin: 0; font-size: .93rem; line-height: 1.55; color: var(--text-secondary); }
 .role-tile__cred { margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--text-muted); word-break: break-all; }
 .role-tile__cta { font-weight: 800; color: #0b3a47; }
-[data-theme="dark"] .role-tile__cta { color: #8ff5b5; }
+[data-theme="dark"] .role-tile__cta { color: #fbe3cc; }
 
 .story { display: grid; gap: 1rem; counter-reset: s; }
 .story-step { display: grid; grid-template-columns: 56px 1fr auto; gap: 1.1rem; align-items: center; padding: 1.2rem 1.4rem; border-radius: 20px;

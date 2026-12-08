@@ -1685,7 +1685,7 @@ tbody tr:hover { background: var(--bg-elevated); }
 .risk-badge--medium { background: rgba(245,158,11,0.12); color: #d97706; }
 .risk-badge--high   { background: rgba(220,38,38,0.12); color: #dc2626; }
 
-[data-theme="dark"] .risk-badge--low    { background: rgba(5,150,105,0.2); color: #45f28a; }
+[data-theme="dark"] .risk-badge--low    { background: rgba(5,150,105,0.2); color: #f7d7b8; }
 [data-theme="dark"] .risk-badge--medium { background: rgba(245,158,11,0.2); color: #f7d7b8; }
 [data-theme="dark"] .risk-badge--high   { background: rgba(220,38,38,0.2); color: #f87171; }
 

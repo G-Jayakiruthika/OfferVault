@@ -13,6 +13,7 @@ const verify = require('../../backend/api/verify');
 const fraud = require('../../backend/api/fraud');
 const privacy = require('../../backend/api/privacy');
 const store = require('../../backend/utils/store');
+const recruitersApi = require('../../backend/api/recruiters');
 
 const T = {};
 async function login(email) {
@@ -139,6 +140,48 @@ describe('Fraud report → admin → blacklist → appeal', async () => {
   assert('appeal upheld removes listing', up.statusCode === 200 && up.body.report.status === 'dismissed');
   const bl3 = await call(fraud, { method: 'GET', url: '/api/fraud?q=quickjobs' });
   assert('company removed from blacklist', bl3.body.results.length === 0);
+});
+
+describe('HR (recruiter) verification', async () => {
+  const pub = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/check?email=priya.mehra@techcorp.in' });
+  assert('public check: verified recruiter', pub.statusCode === 200 && pub.body.status === 'verified');
+  assert('public check masks the email and hides the CIN', /\*\*\*@techcorp\.in$/.test(pub.body.workEmail) && !('cin' in pub.body));
+  const fake = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/check?email=random.hr@gmail.com' });
+  assert('public check: unknown webmail flagged', fake.body.status === 'unknown' && fake.body.webmail === true);
+  const badEmail = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/check?email=not-an-email' });
+  assert('public check: 400 on invalid email', badEmail.statusCode === 400);
+
+  const kiran = await login('kiran.hr@demo.com');
+  const me = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/me', token: kiran });
+  assert('HR sees own pending status with checks', me.statusCode === 200 && me.body.recruiter.status === 'pending' && me.body.recruiter.risk === 'high');
+  const blocked = await call(offers, { method: 'POST', url: '/api/offers', token: kiran, body: { companyName: 'TechCorp India Ltd', candidateEmail: 'victim@example.com', roleTitle: 'Engineer', ctc: 900000, joiningDate: '2027-03-01' } });
+  assert('unverified HR cannot issue offers (403 HR_NOT_VERIFIED)', blocked.statusCode === 403 && blocked.body.code === 'HR_NOT_VERIFIED');
+
+  const candQ = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/queue', token: T.candidate });
+  assert('candidate cannot read the queue', candQ.statusCode === 403);
+  const compQ = await call(recruitersApi, { method: 'GET', url: '/api/recruiters/queue', token: T.company });
+  assert('company sees only HRs naming it', compQ.statusCode === 200 && compQ.body.recruiters.every(r => r.companyName === 'TechCorp India Ltd') && compQ.body.recruiters.some(r => r.email === 'kiran.hr@demo.com'));
+  const crossCo = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/anita.hr@demo.com', token: T.company, body: { decision: 'approve' } });
+  assert('company cannot verify another company\'s HR', crossCo.statusCode === 403);
+  const badDecision = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', token: T.admin, body: { decision: 'maybe' } });
+  assert('400 on unknown decision', badDecision.statusCode === 400);
+  const rej = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/kiran.hr@demo.com', token: T.company, body: { decision: 'reject', note: 'Not our employee' } });
+  assert('company rejects an impersonator', rej.statusCode === 200 && rej.body.recruiter.status === 'rejected');
+
+  const anita = await login('anita.hr@demo.com');
+  const before = await call(offers, { method: 'POST', url: '/api/offers', token: anita, body: { companyName: 'Nimbus Analytics Pvt Ltd', candidateEmail: 'fresher1@example.com', roleTitle: 'Analyst', ctc: 700000, joiningDate: '2027-03-01' } });
+  assert('pending HR blocked before approval', before.statusCode === 403);
+  const ok = await call(recruitersApi, { method: 'PATCH', url: '/api/recruiters/anita.hr@demo.com', token: T.admin, body: { decision: 'approve', note: 'Domain and CIN checked' } });
+  assert('admin approves a recruiter', ok.statusCode === 200 && ok.body.recruiter.status === 'verified' && /Platform admin/.test(ok.body.recruiter.decidedBy));
+  const after = await call(offers, { method: 'POST', url: '/api/offers', token: anita, body: { companyName: 'Nimbus Analytics Pvt Ltd', candidateEmail: 'fresher1@example.com', roleTitle: 'Analyst', ctc: 700000, joiningDate: '2027-03-01' } });
+  assert('verified HR can issue offers', after.statusCode === 201, String(after.statusCode));
+
+  const regNoCin = await call(auth, { method: 'POST', url: '/api/auth/register', body: { email: 'newhr@example.com', password: 'StrongPass123', role: 'hr', name: 'New HR', consent: true, companyName: 'Acme Pvt Ltd' } });
+  assert('HR registration without CIN/designation rejected', regNoCin.statusCode === 400);
+  const reg = await call(auth, { method: 'POST', url: '/api/auth/register', body: { email: 'newhr@example.com', password: 'StrongPass123', role: 'hr', name: 'New HR', consent: true, companyName: 'Acme Pvt Ltd', designation: 'Recruiter', cin: 'U72200KA2015PTC081234', workEmail: 'newhr@acme.in' } });
+  assert('HR registration creates a pending recruiter', reg.statusCode === 201 && reg.body.user.hrStatus === 'pending');
+  const actions = store.auditLog.map(e => e.action);
+  assert('approve and reject decisions are audited', actions.includes('HR_VERIFIED') && actions.includes('HR_REJECTED'));
 });
 
 describe('DPDP rights + audit chain', async () => {
