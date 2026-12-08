@@ -313,7 +313,8 @@ describe('Redesign: navbar, hero, pages, motion', async () => {
   assert('one-click persona bar links to every role demo', (await page.$$eval('.sa-persona a', as => as.map(a => a.getAttribute('href')).filter(h => /role=(candidate|hr|company|admin)&go=1/.test(h)).length)) === 4);
   assert('home has no pricing table or product video (each lives on its own page)', !(await page.$('[data-billing]')) && !(await page.$('.sa-play')));
   assert('home warns about the six scam signs', (await page.$$('.sa-flag')).length === 6);
-  assert('footer has no copyright line', !/©/.test(await page.textContent('footer.sa-footer')));
+  assert('footer shows © 2026 OfferVault', /© 2026 OfferVault/.test(await page.textContent('footer.sa-footer')));
+  assert('home links new visitors to the step-by-step guide', await page.isVisible('.sa-hero__guide'));
   await go('/pages/pricing.html');
   await page.click('[data-billing="annual"]');
   assert('annual billing switch updates prices', (await page.textContent('.sa-price--featured [data-price-monthly]')).trim() === '₹3,999');

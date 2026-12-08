@@ -136,6 +136,40 @@
     });
   }
 
+  /** Section headings reveal word by word as they scroll into view. */
+  function titles(gsap) {
+    gsap.utils.toArray('.sa-title').forEach(h => {
+      if (h.closest('[data-hero]')) return;
+      const words = splitWords(h);
+      if (!words.length) return;
+      gsap.from(words, {
+        yPercent: 60, opacity: 0, rotationX: -50, duration: 0.7, ease: 'power3.out', stagger: 0.045,
+        scrollTrigger: { trigger: h, start: 'top 88%', once: true },
+      });
+    });
+  }
+
+  /** The chrome sphere leans towards the pointer (desktop pointers only). */
+  function sphereTilt() {
+    if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+    document.querySelectorAll('.sa-sphere-wrap').forEach(wrap => {
+      const zone = wrap.closest('section') || wrap;
+      let frame = 0;
+      zone.addEventListener('pointermove', e => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const r = wrap.getBoundingClientRect();
+          const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / r.width));
+          const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / r.height));
+          wrap.style.setProperty('--sa-tilt-x', `${(x * 16).toFixed(1)}deg`);
+          wrap.style.setProperty('--sa-tilt-y', `${(-y * 12).toFixed(1)}deg`);
+        });
+      });
+      zone.addEventListener('pointerleave', () => { wrap.style.setProperty('--sa-tilt-x', '0deg'); wrap.style.setProperty('--sa-tilt-y', '0deg'); });
+    });
+  }
+
   function start() {
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
@@ -145,6 +179,13 @@
     const lenis = smoothScroll(gsap, ScrollTrigger);
     intro(gsap);
     onScroll(gsap, ScrollTrigger);
+    // Heading reveals, the shimmer on coloured words and the sphere tilt start once the page is idle,
+    // so they never add to first paint or blocking time.
+    const idle = fn => {
+      const go = () => setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : fn()), 300);
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    };
+    idle(() => { titles(gsap); ScrollTrigger.refresh(); sphereTilt(); root.classList.add('sa-live'); });
     window.OfferVaultMotion = { lenis, splitWords };
   }
 

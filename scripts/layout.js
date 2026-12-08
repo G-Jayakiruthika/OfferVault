@@ -69,6 +69,10 @@ function run() {
     let html = fs.readFileSync(file, 'utf8');
     html = inject(html, 'header', /<nav class="navbar"[\s\S]*?<\/nav>/, render(header, page));
     html = inject(html, 'footer', /<footer class="footer[^"]*"[\s\S]*?<\/footer>/, render(footer, page));
+    // motion / colour / hover layer: loaded without blocking first paint (display.js switches media to all)
+    if (!/css\/pages\/fx(\.min)?\.css/.test(html)) {
+      html = html.replace(/(<link rel="stylesheet" href="((?:\.\.\/)?)css\/saas(?:\.min)?\.css[^"]*">)/, '$1\n  <link rel="stylesheet" href="$2css/pages/fx.css" media="print" data-async-css>');
+    }
     fs.writeFileSync(file, html);
   });
   return pages.length;
